@@ -133,9 +133,14 @@ function plot() {
       line:{color:index?"#ac6438":"#087b74",width:1.5},yaxis:index?"y2":"y",connectgaps:false,
       hovertemplate:"%{x} s · %{y} "+units[key]+"<extra>%{fullData.name}</extra>"};
   });
-  const shapes = review.phases.concat(review.events).map(row=>({type:"rect",xref:"x",yref:"paper",
-    x0:row.start_s,x1:row.end_s,y0:0,y1:1,line:{width:0},fillcolor:row.phase?"#358e81":"#ce793e",
-    opacity:row.phase?0.07:0.16,layer:"below"}));
+  const shapes = review.phases.concat(review.events).map(row=>{
+    const bounds = {xref:"x",yref:"paper",x0:row.start_s,x1:row.end_s,y0:0,y1:1,layer:"below"};
+    const color = row.phase ? "#358e81" : "#ce793e";
+    if(row.start_s===row.end_s) {
+      return {...bounds,type:"line",line:{width:2,color,dash:row.phase?"solid":"dot"},opacity:0.85};
+    }
+    return {...bounds,type:"rect",line:{width:0},fillcolor:color,opacity:row.phase?0.07:0.16};
+  });
   const axis = key => ({title:{text:pretty(key)+" ("+units[key]+")"},automargin:true,gridcolor:"#dfe8e9"});
   const layout={height:460,margin:{l:62,r:14,t:8,b:52},dragmode:"select",selectdirection:"h",
     plot_bgcolor:"#f5f9f8",paper_bgcolor:"white",showlegend:false,hovermode:"x unified",shapes,

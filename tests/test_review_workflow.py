@@ -99,7 +99,24 @@ def test_edit_compare_reconcile_and_export(source, tmp_path):
             page.select_option("#kind", "event_coverage")
             page.click("#full")
             page.click("#save")
+            # Isolated samples have no horizontal duration; verify both types paint a stroke.
+            for kind in ("phases", "events"):
+                page.select_option("#kind", kind)
+                page.fill("#start", "4.25")
+                page.fill("#end", "4.25")
+                if kind == "events":
+                    page.fill("#category", "isolated spike")
+                page.click("#save")
+                page.wait_for_function("""() => {
+                    const shape = document.querySelector(".shape-group path");
+                    return shape && parseFloat(getComputedStyle(shape).strokeWidth)>0 &&
+                      shape.getBBox().width===0 && shape.getBBox().height>0;
+                }""")
+                row = page.locator("#ledger tr", has_text="4.25 s")
+                row.get_by_role("button", name="Remove").click()
+                page.wait_for_function("() => !document.querySelector('.shape-group path')")
             page.select_option("#kind", "phases")
+            page.click("#full")
             page.select_option("#phase", "cruise")
             page.locator('#evidence-fields input[value="altitude"]').check()
             page.fill("#note", "exercise only")
