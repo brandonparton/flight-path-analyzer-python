@@ -10,9 +10,10 @@ import pandas as pd
 from .external_sources import ALFA, CMU_DOI
 from .external_validation import alfa_predictions, onset_alerts
 from .models import Sample, load_model
+from .telemetry import Flight
 
 
-def collection_days(samples: list[Sample]) -> tuple[list[str], dict[str, list[str]]]:
+def collection_days(samples: list[Sample] | list[Flight]) -> tuple[list[str], dict[str, list[str]]]:
     # Retain entire provider-named field campaigns even when the ROS clock
     # disagrees. Also reject any recorded UTC date split between two folds.
     assigned: dict[str, str] = {}
