@@ -59,3 +59,45 @@ def test_disturbances_are_localized_and_all_categories_available():
 def test_invalid_configurations(kwargs):
     with pytest.raises(ValueError):
         generate_flight(4, **kwargs)
+
+
+def test_operator_selected_injections_preserve_clean_truth_and_intervals():
+    injections = [
+        {
+            "category": "pitch_excursion",
+            "start_s": 150,
+            "end_s": 165,
+            "severity": 0.5,
+            "direction": -1,
+        },
+        {"category": "missing_telemetry", "start_s": 500, "end_s": 510},
+    ]
+    clean = generate_flight(17, duration_s=600, anomalies=False)
+    experiment = generate_flight(17, duration_s=600, injections=injections)
+    assert experiment == generate_flight(17, duration_s=600, injections=injections)
+    assert clean["flight_id"] != experiment["flight_id"]
+    assert [e["samples"] for e in experiment["events"]] == [4, 3]
+    assert experiment["events"][0]["signed_amplitude"] == -2
+    assert all(row["pitch"] is None for row in experiment["records"] if 500 <= row["time"] <= 510)
+    assert experiment["records"][0] == clean["records"][0]
+    faster = generate_flight(
+        17, duration_s=600, climb_factor=0.7, descent_factor=0.8, anomalies=False
+    )
+    assert sum(r["flight_phase"] == "climb" for r in faster["records"]) < sum(
+        r["flight_phase"] == "climb" for r in clean["records"]
+    )
+
+
+@pytest.mark.parametrize(
+    "event",
+    [
+        {"category": "bogus", "start_s": 10, "end_s": 20},
+        {"category": "sensor_spike", "start_s": 10, "end_s": 20},
+        {"category": "pitch_excursion", "start_s": 2, "end_s": 10},
+        {"category": "pitch_excursion", "start_s": 5, "end_s": 10, "severity": 0},
+        {"category": "pitch_excursion", "start_s": 5, "end_s": 10, "direction": False},
+    ],
+)
+def test_explicit_injections_reject_ambiguous_labels(event):
+    with pytest.raises(ValueError):
+        generate_flight(3, injections=[event])

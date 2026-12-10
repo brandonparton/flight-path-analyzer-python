@@ -38,47 +38,86 @@ DISTURBANCES = {
 }
 
 
+def _inject(frame, kind, rows, severity, magnitude):
+    field = DISTURBANCES[kind][0]
+    if kind == "fuel_flow_bias":
+        magnitude *= float(frame["fuel_rate"].median())
+    shape = np.sin(np.linspace(0, np.pi, len(rows) + 2)[1:-1])
+    if kind == "sensor_drift":
+        shape = np.linspace(1 / len(rows), 1, len(rows))
+    elif kind == "airspeed_oscillation":
+        shape = np.cos(np.linspace(0, 3 * np.pi, len(rows)))
+    elif kind == "sensor_spike":
+        rows = rows[:1]
+        shape = np.ones(1)
+    if kind == "missing_telemetry":
+        frame.loc[rows, field] = np.nan
+    else:
+        frame.loc[rows, field] += magnitude * shape
+        if field == "heading":
+            frame.loc[rows, field] %= 360
+    times = frame.loc[rows, "time"]
+    return {
+        "category": str(kind),
+        "fields": [field],
+        "start_s": float(times.iloc[0]),
+        "end_s": float(times.iloc[-1]),
+        "duration_s": float(times.iloc[-1] - times.iloc[0]),
+        "severity": severity,
+        "signed_amplitude": None if kind == "missing_telemetry" else float(magnitude),
+        "samples": len(rows),
+    }
+
+
+def _configured_events(frame: pd.DataFrame, injections: list[dict]) -> list[dict]:
+    if not isinstance(injections, list) or not 1 <= len(injections) <= 100:
+        raise ValueError("Explicit injections require an array of 1 to 100 events")
+    events = []
+    t = frame.time.to_numpy()
+    for spec in injections:
+        fields = {"category", "start_s", "end_s", "severity", "direction"}
+        if (
+            not isinstance(spec, dict)
+            or set(spec) - fields
+            or not {"category", "start_s", "end_s"} <= set(spec)
+        ):
+            raise ValueError(
+                "Each injection needs category, start_s, end_s and optional severity and direction"
+            )
+        kind, start, end = spec["category"], spec["start_s"], spec["end_s"]
+        strength, direction = spec.get("severity", 1), spec.get("direction", 1)
+        if not isinstance(kind, str) or kind not in DISTURBANCES:
+            raise ValueError("Unknown injection category")
+        if not all(
+            type(v) in (int, float) and np.isfinite(v) for v in (start, end, strength, direction)
+        ):
+            raise ValueError("Injection times, severity and direction must be finite numbers")
+        if direction not in (-1, 1) or not 0 < strength <= 10:
+            raise ValueError("Use direction -1 or 1 and a severity in (0, 10]")
+        if start > end or start not in t or end not in t:
+            raise ValueError("Injection bounds must be ordered, exact flight sample times")
+        rows = np.flatnonzero((t >= start) & (t <= end))
+        if kind == "sensor_spike" and len(rows) != 1:
+            raise ValueError("A sensor spike occupies one sample")
+        events.append(
+            _inject(frame, kind, rows, strength, direction * strength * DISTURBANCES[kind][1])
+        )
+    return events
+
+
 def _disturb(frame: pd.DataFrame, rng: np.random.Generator, count: int) -> list[dict]:
     events = []
     # Separate placement bands preserve event identity across different sample rates.
     bands = np.array_split(np.arange(2, len(frame) - 2), count)
     kinds = rng.choice(list(DISTURBANCES), size=count, replace=False)
     for band, kind in zip(bands, kinds, strict=True):
-        field, unit_scale = DISTURBANCES[kind]
+        _, unit_scale = DISTURBANCES[kind]
         size = min(len(band), max(1, int(rng.uniform(0.04, 0.27) * len(band))))
         start = int(rng.choice(band[: len(band) - size + 1]))
         rows = np.arange(start, start + size)
         severity = float(rng.uniform(0.55, 2.4))
         magnitude = severity * unit_scale * rng.choice([-1.0, 1.0])
-        if kind == "fuel_flow_bias":
-            magnitude *= float(frame["fuel_rate"].median())
-        shape = np.sin(np.linspace(0, np.pi, size + 2)[1:-1])
-        if kind == "sensor_drift":
-            shape = np.linspace(1 / size, 1, size)
-        elif kind == "airspeed_oscillation":
-            shape = np.cos(np.linspace(0, 3 * np.pi, size))
-        elif kind == "sensor_spike":
-            rows = rows[:1]
-            shape = np.ones(1)
-        if kind == "missing_telemetry":
-            frame.loc[rows, field] = np.nan
-        else:
-            frame.loc[rows, field] += magnitude * shape
-            if field == "heading":
-                frame.loc[rows, field] %= 360
-        times = frame.loc[rows, "time"]
-        events.append(
-            {
-                "category": str(kind),
-                "fields": [field],
-                "start_s": float(times.iloc[0]),
-                "end_s": float(times.iloc[-1]),
-                "duration_s": float(times.iloc[-1] - times.iloc[0]),
-                "severity": severity,
-                "signed_amplitude": None if kind == "missing_telemetry" else float(magnitude),
-                "samples": len(rows),
-            }
-        )
+        events.append(_inject(frame, kind, rows, severity, magnitude))
     return events
 
 
@@ -94,6 +133,9 @@ def generate_flight(
     wind_kt: float | None = None,
     fuel_multiplier: float = 1.0,
     event_count: int = 3,
+    injections: list[dict] | None = None,
+    climb_factor: float = 1.0,
+    descent_factor: float = 1.0,
 ) -> dict[str, Any]:
     """Generate one labeled flight. Cruise height is relative to the route's field elevation."""
     if profile not in PROFILES or route not in ROUTES:
@@ -114,6 +156,15 @@ def generate_flight(
         fuel_multiplier=fuel_multiplier,
         event_count=event_count,
     )
+    if not all(0.65 <= value <= 1.25 for value in (climb_factor, descent_factor)):
+        raise ValueError("Climb and descent duration factors must be within 0.65 to 1.25")
+    if climb_factor != 1.0 or descent_factor != 1.0:
+        settings.update(climb_factor=climb_factor, descent_factor=descent_factor)
+    if injections is not None:
+        if not anomalies:
+            raise ValueError("Explicit injections conflict with clean flight generation")
+        settings["injections"] = injections
+        settings["event_count"] = len(injections) if isinstance(injections, list) else 0
     digest = hashlib.sha256(json.dumps(settings, sort_keys=True).encode()).hexdigest()[:12]
     rng = np.random.default_rng(seed)
     speed, climb, flow, capacity = PROFILES[profile]
@@ -122,8 +173,8 @@ def generate_flight(
     dt = np.diff(times, prepend=0)
     ground = min(90, 0.044 * duration_s) * rng.uniform(0.8, 1.2)
     takeoff = min(55, 0.039 * duration_s) * rng.uniform(0.85, 1.15)
-    ascent = min(950, 0.23 * duration_s) * rng.uniform(0.83, 1.13)
-    descent = min(1050, 0.235 * duration_s) * rng.uniform(0.85, 1.16)
+    ascent = min(950, 0.23 * duration_s) * rng.uniform(0.83, 1.13) * climb_factor
+    descent = min(1050, 0.235 * duration_s) * rng.uniform(0.85, 1.16) * descent_factor
     approach = min(185, 0.096 * duration_s) * rng.uniform(0.85, 1.18)
     landing = min(60, 0.041 * duration_s)
     boundaries = np.array(
@@ -138,6 +189,8 @@ def generate_flight(
             duration_s,
         ]
     )
+    if np.any(np.diff(boundaries) <= 0):
+        raise ValueError("Climb and descent consume the available cruise duration")
     heights = climb * ascent / 60 * rng.uniform(0.83, 1.12)
     height = heights if cruise_height_ft is None else float(cruise_height_ft)
     if not 100 <= height <= climb * ascent / 60 * 1.75:
@@ -199,7 +252,11 @@ def generate_flight(
             "flight_phase": np.take(PHASES, phase_num),
         }
     )
-    events = _disturb(frame, rng, event_count) if anomalies else []
+    events = (
+        _configured_events(frame, injections)
+        if injections is not None
+        else (_disturb(frame, rng, event_count) if anomalies else [])
+    )
     return {
         "flight_id": f"sim-{seed}-{digest}",
         "source": "synthetic",
