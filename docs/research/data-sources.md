@@ -1,6 +1,6 @@
 # Data sources for offline post-flight analysis
 
-Use the bundled simulation for a quick run, NASA ATom for the first measured flight, and a paired simulator run to evaluate whether an alert distinguishes a known disturbance from its control. Public ADS-B archives can then test how the analyzer behaves when positions are sparse and onboard channels are missing. This review checked provider documentation, collection metadata and release listings on December 9, 2026. External telemetry has not been downloaded or run through the analyzer.
+The bundled simulation supports a quick run. A historical NOAA HDOB segment provides an executed measured-data import check. NASA ATom is a candidate for a longer flight profile, and paired simulator runs can test whether an alert distinguishes a known disturbance from its control. Public ADS-B archives can exercise sparse positions and missing onboard channels. This review checked provider documentation, collection metadata and release listings on December 9–10, 2026. [NOAA import results and reproduction steps](external-validation.md)
 
 ## What is already in the repository
 
