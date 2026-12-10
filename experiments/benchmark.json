@@ -1,6 +1,7 @@
 {
   "dataset": "synthetic",
-  "experiment_version": 1,
+  "experiment_kind": "generated",
+  "experiment_version": 2,
   "model_version": 1,
   "config": {
     "train_flights": 32,
@@ -23,7 +24,8 @@
         "route": "valley",
         "duration_s": 1830,
         "rows": 367,
-        "events": 0
+        "events": 0,
+        "content_sha256": "38af61bf0f0a80963e465bac6fce830a43b24997b141165e1c06458dc1734127"
       },
       {
         "flight_id": "sim-732-30238cfb42ff",
@@ -32,7 +34,8 @@
         "route": "valley",
         "duration_s": 950,
         "rows": 191,
-        "events": 0
+        "events": 0,
+        "content_sha256": "ea96255c91fe3e1968ce16bac9a7454aa8d8d36dea1a39593df0549e1bd7be45"
       },
       {
         "flight_id": "sim-733-d5152e807efe",
@@ -41,7 +44,8 @@
         "route": "coastal",
         "duration_s": 2185,
         "rows": 438,
-        "events": 0
+        "events": 0,
+        "content_sha256": "cbf28304234083f9f3ef3bb251386d449a2ee59e51b9aa2842e3894254e286dc"
       },
       {
         "flight_id": "sim-734-85e2d45eb140",
@@ -50,7 +54,8 @@
         "route": "coastal",
         "duration_s": 1305,
         "rows": 262,
-        "events": 0
+        "events": 0,
+        "content_sha256": "210e5f738ec29cafa2dd34fd6545f8c0f62b4a6ca7bd1fda4f7414282fa895bf"
       },
       {
         "flight_id": "sim-735-4a501a9f4d59",
@@ -59,7 +64,8 @@
         "route": "valley",
         "duration_s": 1180,
         "rows": 237,
-        "events": 0
+        "events": 0,
+        "content_sha256": "81e5310130e02a34d94887e65e4f32d8abd4aac9d5d5dc85e97990d62e596d9e"
       },
       {
         "flight_id": "sim-736-c8e6cc0965cc",
@@ -68,7 +74,8 @@
         "route": "valley",
         "duration_s": 1280,
         "rows": 257,
-        "events": 0
+        "events": 0,
+        "content_sha256": "3c150ce0f5b8af67337b97c7a1eb54c966e8b11b1e148f54304da13268ac2028"
       },
       {
         "flight_id": "sim-737-0be82ab79545",
@@ -77,7 +84,8 @@
         "route": "coastal",
         "duration_s": 1310,
         "rows": 263,
-        "events": 0
+        "events": 0,
+        "content_sha256": "96177593c37106fd5c4c23964c84b1739b5f4f01de81a32e07c21c883ec5ca26"
       },
       {
         "flight_id": "sim-738-5f31ca2d4694",
@@ -86,7 +94,8 @@
         "route": "coastal",
         "duration_s": 1830,
         "rows": 367,
-        "events": 0
+        "events": 0,
+        "content_sha256": "086d7a5cefa22eda5dc53fbcca00f1504b1e6c1d8229d3c9e29eae337ce85243"
       },
       {
         "flight_id": "sim-739-d2e3974c4ab3",
@@ -95,7 +104,8 @@
         "route": "valley",
         "duration_s": 2400,
         "rows": 481,
-        "events": 0
+        "events": 0,
+        "content_sha256": "7ff19b2d0231cea38b17f2c90559c9726b37cb2b5af9193ff1a1cd5a4bf6e04f"
       },
       {
         "flight_id": "sim-740-521a32a31a4e",
@@ -104,7 +114,8 @@
         "route": "valley",
         "duration_s": 1060,
         "rows": 213,
-        "events": 0
+        "events": 0,
+        "content_sha256": "5979a58f586100a894fcc0566373d87f1e9700e2d05b0de95fa606eceb889a4e"
       },
       {
         "flight_id": "sim-741-57f4c54feeb7",
@@ -113,7 +124,8 @@
         "route": "coastal",
         "duration_s": 1630,
         "rows": 327,
-        "events": 0
+        "events": 0,
+        "content_sha256": "c63b0c46637cd7ad9bf0ffe79f609a89d067b0bbf2857fec1137cde7cb9fc817"
       },
       {
         "flight_id": "sim-742-1b24b701b194",
@@ -122,7 +134,8 @@
         "route": "coastal",
         "duration_s": 1540,
         "rows": 309,
-        "events": 0
+        "events": 0,
+        "content_sha256": "5862f3002ddee7be5b22262147ea693e5b9fbd898b5400a6550df1d44c99d2b6"
       },
       {
         "flight_id": "sim-743-51d35eb4882e",
@@ -131,7 +144,8 @@
         "route": "valley",
         "duration_s": 1700,
         "rows": 341,
-        "events": 0
+        "events": 0,
+        "content_sha256": "e1cb698a6ac7862c763233e882caf83d1f8d9486986723c0426565348364eed8"
       },
       {
         "flight_id": "sim-744-e7bbe0d0fed0",
@@ -140,7 +154,8 @@
         "route": "valley",
         "duration_s": 2410,
         "rows": 483,
-        "events": 0
+        "events": 0,
+        "content_sha256": "eab6ab4c6a81d551c9a1c2ca1c3f6e51beaf6c2a57f9931ba086cb5562d2de24"
       },
       {
         "flight_id": "sim-745-113c89f15022",
@@ -149,7 +164,8 @@
         "route": "coastal",
         "duration_s": 2040,
         "rows": 409,
-        "events": 0
+        "events": 0,
+        "content_sha256": "24cbc58af663bb9ba8d86a5183323b5538bbd3e4058ea0eaf5350e6db1097090"
       },
       {
         "flight_id": "sim-746-b671b2f3b136",
@@ -158,7 +174,8 @@
         "route": "coastal",
         "duration_s": 1805,
         "rows": 362,
-        "events": 0
+        "events": 0,
+        "content_sha256": "e4626313adab05634abfa0460aa6a601167bbd23c0e24f4229040dfb8ac747d1"
       },
       {
         "flight_id": "sim-747-977660a3a62b",
@@ -167,7 +184,8 @@
         "route": "valley",
         "duration_s": 820,
         "rows": 165,
-        "events": 0
+        "events": 0,
+        "content_sha256": "749548955f2433e720490f94bf48d3c6f7f1ea5e7d5cb31ae0fd5e9de36785da"
       },
       {
         "flight_id": "sim-748-b91fb22d3af5",
@@ -176,7 +194,8 @@
         "route": "valley",
         "duration_s": 1765,
         "rows": 354,
-        "events": 0
+        "events": 0,
+        "content_sha256": "f0d8248ff3d923de6d0849018108214133b1dbebcae6d9136c52aa331eae7692"
       },
       {
         "flight_id": "sim-749-eede3fa5fc38",
@@ -185,7 +204,8 @@
         "route": "coastal",
         "duration_s": 1175,
         "rows": 236,
-        "events": 0
+        "events": 0,
+        "content_sha256": "2db52a61456416456c373a25b01276c99fa475f57b3aa15204bc34a8677e0c79"
       },
       {
         "flight_id": "sim-750-479a26ca99ee",
@@ -194,7 +214,8 @@
         "route": "coastal",
         "duration_s": 1640,
         "rows": 329,
-        "events": 0
+        "events": 0,
+        "content_sha256": "0c2cd477a2db4060a8d2f830ff9b556af0dc44bf03db973f2b9e10c07d20cdec"
       },
       {
         "flight_id": "sim-751-6142ae87965f",
@@ -203,7 +224,8 @@
         "route": "valley",
         "duration_s": 2405,
         "rows": 482,
-        "events": 0
+        "events": 0,
+        "content_sha256": "298d33f4e38db8d7325bf9686c24aa5bc7e8d851552b15e78ba5dae6c566fd67"
       },
       {
         "flight_id": "sim-752-1ee4c6ad88f8",
@@ -212,7 +234,8 @@
         "route": "valley",
         "duration_s": 1340,
         "rows": 269,
-        "events": 0
+        "events": 0,
+        "content_sha256": "b7441d883a7fd70b3d123170f112727365f1913fe14f166be3f3df7c5be15385"
       },
       {
         "flight_id": "sim-753-3bcf0f3699b8",
@@ -221,7 +244,8 @@
         "route": "coastal",
         "duration_s": 1235,
         "rows": 248,
-        "events": 0
+        "events": 0,
+        "content_sha256": "923c7cdce57a29ef4c7cd87af143fc9fbe12fac0c28b476be47449959902f758"
       },
       {
         "flight_id": "sim-754-d6ba428e6126",
@@ -230,7 +254,8 @@
         "route": "coastal",
         "duration_s": 1510,
         "rows": 303,
-        "events": 0
+        "events": 0,
+        "content_sha256": "a950b631ba3322bdf03e1ead47dd0e052c87f2093436d397163b5da754654ae1"
       },
       {
         "flight_id": "sim-755-2be76c19fba5",
@@ -239,7 +264,8 @@
         "route": "valley",
         "duration_s": 1605,
         "rows": 322,
-        "events": 0
+        "events": 0,
+        "content_sha256": "f87a918d9e24fcbb7ff1029de711461553431195479a8fbcb160aa209f788847"
       },
       {
         "flight_id": "sim-756-dfd7d9051056",
@@ -248,7 +274,8 @@
         "route": "valley",
         "duration_s": 1725,
         "rows": 346,
-        "events": 0
+        "events": 0,
+        "content_sha256": "8abac4a57750b62759832fd5039492decd9d6b58f05b6092d8645bb543c8f8ad"
       },
       {
         "flight_id": "sim-757-ae764dfd67d2",
@@ -257,7 +284,8 @@
         "route": "coastal",
         "duration_s": 2495,
         "rows": 500,
-        "events": 0
+        "events": 0,
+        "content_sha256": "d006c3dce857a3332a4779ea08bd81f436d749570ed575adb3b5522ebeb0de85"
       },
       {
         "flight_id": "sim-758-e7599b19cbb9",
@@ -266,7 +294,8 @@
         "route": "coastal",
         "duration_s": 2000,
         "rows": 401,
-        "events": 0
+        "events": 0,
+        "content_sha256": "9501aea1beefa41f0cfd0a4dbd5768eba03e9a3bc3d52ccd636d6d2be282180f"
       },
       {
         "flight_id": "sim-759-0525b307fe43",
@@ -275,7 +304,8 @@
         "route": "valley",
         "duration_s": 2055,
         "rows": 412,
-        "events": 0
+        "events": 0,
+        "content_sha256": "e73c8b886069dd630370ebbdbbed0a82ea411d0c1d8d054e78639e74df00f878"
       },
       {
         "flight_id": "sim-760-904e00f5080d",
@@ -284,7 +314,8 @@
         "route": "valley",
         "duration_s": 1155,
         "rows": 232,
-        "events": 0
+        "events": 0,
+        "content_sha256": "93944998e02f8c1f7265f47c74ca93ec144ddee6ddc625299ff17e4469bd439a"
       },
       {
         "flight_id": "sim-761-056a955e97b6",
@@ -293,7 +324,8 @@
         "route": "coastal",
         "duration_s": 2030,
         "rows": 407,
-        "events": 0
+        "events": 0,
+        "content_sha256": "6eeda21875959a2dca0b6508701a368c149204a524a60ec1946d4a6b6e8064c8"
       },
       {
         "flight_id": "sim-762-3c11368151cc",
@@ -302,7 +334,8 @@
         "route": "coastal",
         "duration_s": 1465,
         "rows": 294,
-        "events": 0
+        "events": 0,
+        "content_sha256": "96d43e3ce3716888fc384cb0b7f7a7bef6e9c55d0a63fa2bb9aaa78e42a1465e"
       }
     ],
     "validation": [
@@ -313,7 +346,8 @@
         "route": "valley",
         "duration_s": 2310,
         "rows": 463,
-        "events": 0
+        "events": 0,
+        "content_sha256": "e21e02a6696c7c7f7aed4afab251a053c80ac93398d0be6a0bae7f2c523d9be5"
       },
       {
         "flight_id": "sim-764-6c71d7ee5db0",
@@ -322,7 +356,8 @@
         "route": "valley",
         "duration_s": 1925,
         "rows": 386,
-        "events": 3
+        "events": 3,
+        "content_sha256": "2e4267ef51e5d7716202004f485471a06da57ca29fae3fddee66e33dd2c2e8e6"
       },
       {
         "flight_id": "sim-765-9f8493d541c4",
@@ -331,7 +366,8 @@
         "route": "coastal",
         "duration_s": 2420,
         "rows": 485,
-        "events": 3
+        "events": 3,
+        "content_sha256": "e51ab3696443e1044fe581a8a5741615333e784f9e83ac13bbc744531c1c0ed5"
       },
       {
         "flight_id": "sim-766-47bdaf5f7d37",
@@ -340,7 +376,8 @@
         "route": "coastal",
         "duration_s": 2265,
         "rows": 454,
-        "events": 3
+        "events": 3,
+        "content_sha256": "efe2b9e039322190eabbb4c21ba8234a751cc4d3ed5ee00d6673eafdacd44868"
       },
       {
         "flight_id": "sim-767-b6c2e6ab7837",
@@ -349,7 +386,8 @@
         "route": "valley",
         "duration_s": 1440,
         "rows": 289,
-        "events": 3
+        "events": 3,
+        "content_sha256": "fbaa244457bebd46a75573305415e34d010999860027bf72f3d5d149b80ca25e"
       },
       {
         "flight_id": "sim-768-e79065dca4dc",
@@ -358,7 +396,8 @@
         "route": "valley",
         "duration_s": 1970,
         "rows": 395,
-        "events": 0
+        "events": 0,
+        "content_sha256": "247e673e490e7144c769807e876764d299e2c4a7cdb5d34d8835eae72cc2a583"
       },
       {
         "flight_id": "sim-769-0d0d06cc6d8e",
@@ -367,7 +406,8 @@
         "route": "coastal",
         "duration_s": 1770,
         "rows": 355,
-        "events": 3
+        "events": 3,
+        "content_sha256": "f595416adbd35eba61a61a6959ff72d40fc8e1114885d6ca48e398879e167127"
       },
       {
         "flight_id": "sim-770-c9abaf857c88",
@@ -376,7 +416,8 @@
         "route": "coastal",
         "duration_s": 2215,
         "rows": 444,
-        "events": 3
+        "events": 3,
+        "content_sha256": "0ecceb34083a7fb8eb5e6a5242568bae5c5cd79538a570ca3cb5a75188501841"
       },
       {
         "flight_id": "sim-771-48aaeb9e0a87",
@@ -385,7 +426,8 @@
         "route": "valley",
         "duration_s": 1690,
         "rows": 339,
-        "events": 3
+        "events": 3,
+        "content_sha256": "6047ce7b6fbce2332273b1f184ee3c39ab3190e30ab2eff76e1e3207352ca8b6"
       },
       {
         "flight_id": "sim-772-9cfe2916a46c",
@@ -394,7 +436,8 @@
         "route": "valley",
         "duration_s": 910,
         "rows": 183,
-        "events": 3
+        "events": 3,
+        "content_sha256": "968ee432cb912f8e53599e3450ff5f3fa919f114f9733684190a8ca1b7e26d05"
       },
       {
         "flight_id": "sim-773-f6c3559bf20f",
@@ -403,7 +446,8 @@
         "route": "coastal",
         "duration_s": 2230,
         "rows": 447,
-        "events": 0
+        "events": 0,
+        "content_sha256": "8e89b58fbd9977f4f4ce2d2efab5bc1565ccbe619fb7c63de77c71cdc15bbfe9"
       },
       {
         "flight_id": "sim-774-c589c7130e28",
@@ -412,7 +456,8 @@
         "route": "coastal",
         "duration_s": 1905,
         "rows": 382,
-        "events": 3
+        "events": 3,
+        "content_sha256": "efb40dd10bca8219c114c780670b74d32163678605202519118901b454febc09"
       }
     ],
     "test": [
@@ -423,7 +468,8 @@
         "route": "plateau",
         "duration_s": 1720,
         "rows": 345,
-        "events": 0
+        "events": 0,
+        "content_sha256": "8b04dcabb39d646c05a751ab34c7afb52768d24a00fec2a4dc268758c9e6be20"
       },
       {
         "flight_id": "sim-1732-4453272a570f",
@@ -432,7 +478,8 @@
         "route": "plateau",
         "duration_s": 2335,
         "rows": 468,
-        "events": 3
+        "events": 3,
+        "content_sha256": "738d9683044ad6899b2036763e9d6ad94e72c947d9068bc6d3a901cfd547f738"
       },
       {
         "flight_id": "sim-1733-a3e9e528d2e4",
@@ -441,7 +488,8 @@
         "route": "coastal",
         "duration_s": 1005,
         "rows": 202,
-        "events": 3
+        "events": 3,
+        "content_sha256": "ebb518fe899ce0e295e557f6e8c10648b84211df3a71344295001c5bf7c20787"
       },
       {
         "flight_id": "sim-1734-24b67d80d654",
@@ -450,7 +498,8 @@
         "route": "coastal",
         "duration_s": 1100,
         "rows": 221,
-        "events": 3
+        "events": 3,
+        "content_sha256": "cce7f12f7c330026d5ccf2561c993ec8a34c87f46a1a312a1443c29398c39452"
       },
       {
         "flight_id": "sim-1735-30e13c098614",
@@ -459,7 +508,8 @@
         "route": "plateau",
         "duration_s": 2045,
         "rows": 410,
-        "events": 3
+        "events": 3,
+        "content_sha256": "9d4c87826daf6487dd915ad4cd9cf6c1bf7bfaabfe3418cedf10fed9f1f454cd"
       },
       {
         "flight_id": "sim-1736-1f88ffb2a439",
@@ -468,7 +518,8 @@
         "route": "plateau",
         "duration_s": 1415,
         "rows": 284,
-        "events": 0
+        "events": 0,
+        "content_sha256": "2907644ff6eccc1f84a8aa741c34e13c99ef394550fcb715a98ba61550451cff"
       },
       {
         "flight_id": "sim-1737-d27b6314e3c9",
@@ -477,7 +528,8 @@
         "route": "coastal",
         "duration_s": 1975,
         "rows": 396,
-        "events": 3
+        "events": 3,
+        "content_sha256": "cc5ce5b9d8f0a3ee47998c9fe8496c8277e789ada40a3ad378b16cfd2ed005c4"
       },
       {
         "flight_id": "sim-1738-7e5f2ea9afd7",
@@ -486,7 +538,8 @@
         "route": "coastal",
         "duration_s": 2480,
         "rows": 497,
-        "events": 3
+        "events": 3,
+        "content_sha256": "05da5a0b8a26930a04311165de31540533731997b35a70e1e27ae9ebe18cf4a7"
       },
       {
         "flight_id": "sim-1739-97667f2067f0",
@@ -495,7 +548,8 @@
         "route": "plateau",
         "duration_s": 940,
         "rows": 189,
-        "events": 3
+        "events": 3,
+        "content_sha256": "fd693768299987c8c99503da57f6f66b83226a62699fa761f34b8a3102716694"
       },
       {
         "flight_id": "sim-1740-53c5be61bf6e",
@@ -504,7 +558,8 @@
         "route": "plateau",
         "duration_s": 1430,
         "rows": 287,
-        "events": 3
+        "events": 3,
+        "content_sha256": "b815b7d9e3b6213bff32d081c897b92e2fa3a7d4c7e51192f03b305571084525"
       },
       {
         "flight_id": "sim-1741-f6be833c5bbd",
@@ -513,7 +568,8 @@
         "route": "coastal",
         "duration_s": 1345,
         "rows": 270,
-        "events": 0
+        "events": 0,
+        "content_sha256": "bdfd91b72a5f373abc30cf28c8f12a3cf6db818012b845471904fcd43f59d8eb"
       },
       {
         "flight_id": "sim-1742-8b6083be19a1",
@@ -522,7 +578,8 @@
         "route": "coastal",
         "duration_s": 2335,
         "rows": 468,
-        "events": 3
+        "events": 3,
+        "content_sha256": "e49a057526dad8227f501e667a5416a25dbfe361a8e20aefa28d9a53c5ee6124"
       },
       {
         "flight_id": "sim-1743-7b41a996c19f",
@@ -531,7 +588,8 @@
         "route": "plateau",
         "duration_s": 2080,
         "rows": 417,
-        "events": 3
+        "events": 3,
+        "content_sha256": "df8bd37e306e1a3d45b2b47c98b9b35953aaec893f9a37337c8c903f78209a51"
       },
       {
         "flight_id": "sim-1744-2e333df6e335",
@@ -540,7 +598,8 @@
         "route": "plateau",
         "duration_s": 975,
         "rows": 196,
-        "events": 3
+        "events": 3,
+        "content_sha256": "bbe7d81917b6aba606cd9d394146ac07d908c8809b459898de9e3913cee28928"
       },
       {
         "flight_id": "sim-1745-6bc7657ff8c4",
@@ -549,7 +608,8 @@
         "route": "coastal",
         "duration_s": 865,
         "rows": 174,
-        "events": 3
+        "events": 3,
+        "content_sha256": "f0311acfe6dc1a2d7679d0c5770cef4c08d3586c98c28e6c2481f068920091cf"
       },
       {
         "flight_id": "sim-1746-17c324d2da21",
@@ -558,7 +618,8 @@
         "route": "coastal",
         "duration_s": 1335,
         "rows": 268,
-        "events": 0
+        "events": 0,
+        "content_sha256": "1bdc283dc61605de0f06ac415a63af5b03e1aead7ec8814528890e3b6e0a17e9"
       },
       {
         "flight_id": "sim-1747-035632f6de7a",
@@ -567,7 +628,8 @@
         "route": "plateau",
         "duration_s": 1970,
         "rows": 395,
-        "events": 3
+        "events": 3,
+        "content_sha256": "f324e4a6a649aac5a73200167186573ef8f9400637bae7b65c4d487f64595f3b"
       },
       {
         "flight_id": "sim-1748-b7f62422039a",
@@ -576,7 +638,8 @@
         "route": "plateau",
         "duration_s": 1205,
         "rows": 242,
-        "events": 3
+        "events": 3,
+        "content_sha256": "310fd2818babfcdc82162f2c3dc0b343e1cb8936b48329f5b50b127f3fbf7a68"
       }
     ]
   },
@@ -633,10 +696,10 @@
     "altitude_change": 0.14802745448903826
   },
   "timing": {
-    "preparation_s": 0.9997912999242544,
-    "training_and_calibration_s": 1.710672500077635,
-    "evaluation_s": 1.2883609998971224,
-    "median_analysis_ms_per_test_flight": 41.796049976255745,
+    "preparation_s": 1.2980612000683323,
+    "training_and_calibration_s": 1.6600509999552742,
+    "evaluation_s": 1.3211370999924839,
+    "median_analysis_ms_per_test_flight": 43.40694996062666,
     "raw_frame_bytes": 2989599
   },
   "classification": {
@@ -4404,5 +4467,5 @@
       }
     }
   },
-  "model_sha256": "d74c3f86650b02e976a4f91b85dad241611c9924da300113af3121cecba06485"
+  "model_sha256": "75af16b8c221b0812f505a8b2d6a1fc100d8061d7ad141b983d6902440d478ff"
 }

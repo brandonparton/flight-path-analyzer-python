@@ -3,9 +3,11 @@
 import argparse
 import hashlib
 import json
+import os
 import platform
 from collections import Counter
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from time import perf_counter
 from typing import Any
 
@@ -33,7 +35,6 @@ from sklearn.tree import DecisionTreeClassifier
 
 from .features import PHASE_FEATURES, TARGETS, rule_phases, supported
 from .models import (
-    DETECTORS,
     PHASES,
     Sample,
     analyze,
@@ -59,6 +60,24 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "trees": 80,
     "normal_quantile": 0.99,
 }
+EXPERIMENT_VERSION = 2
+
+
+def flight_content_digest(flight: dict) -> str:
+    """Hash ordered observations, labels, event parameters and generator metadata."""
+
+    def canonical(value):
+        if isinstance(value, float):
+            rounded = round(value, 7)
+            return int(rounded) if rounded.is_integer() else rounded
+        if isinstance(value, dict):
+            return {k: canonical(v) for k, v in value.items()}
+        if isinstance(value, list):
+            return [canonical(v) for v in value]
+        return value
+
+    payload = json.dumps(canonical(flight), sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
 def prepare_splits(config):
@@ -104,6 +123,7 @@ def prepare_splits(config):
                     "duration_s": duration,
                     "rows": len(s.frame),
                     "events": len(s.events),
+                    "content_sha256": flight_content_digest(flight),
                 }
             )
         splits[split], manifest[split] = flights, rows
@@ -154,11 +174,12 @@ def _detection(samples, predictions, threshold, max_gap_s):
     scores = np.concatenate(predictions)
     valid = np.isfinite(scores)
     y, score = truth[valid], scores[valid]
-    if not valid.any() or len(np.unique(y)) != 2:
-        raise ValueError("anomaly benchmark needs scorable normal and anomalous test observations")
     flags = score > threshold
-    precision, recall, _ = precision_recall_curve(y, score)
-    fpr, tpr, _ = roc_curve(y, score)
+    rankable = len(np.unique(y)) == 2
+    precision = recall = fpr = tpr = np.array([])
+    if rankable:
+        precision, recall, _ = precision_recall_curve(y, score)
+        fpr, tpr, _ = roc_curve(y, score)
     # Point recall includes unscored positives as missed observations.
     all_flags = scores > threshold
     false_events = predicted_count = 0
@@ -184,10 +205,10 @@ def _detection(samples, predictions, threshold, max_gap_s):
         "precision": float(precision_score(truth, all_flags, zero_division=0)),
         "recall": float(recall_score(truth, all_flags, zero_division=0)),
         "f1": float(f1_score(truth, all_flags, zero_division=0)),
-        "average_precision": float(average_precision_score(y, score)),
-        "pr_auc": float(auc(recall, precision)),
-        "roc_auc": float(auc(fpr, tpr)),
-        "false_positive_rate": float(np.mean(flags[~y])),
+        "average_precision": float(average_precision_score(y, score)) if rankable else None,
+        "pr_auc": float(auc(recall, precision)) if rankable else None,
+        "roc_auc": float(auc(fpr, tpr)) if rankable else None,
+        "false_positive_rate": float(np.mean(flags[~y])) if (~y).any() else None,
         "false_alarms_per_flight_hour": false_events / hours,
         "false_events": false_events,
         "test_hours": float(hours),
@@ -252,7 +273,7 @@ def evaluate(model, train, test):
     ]
     detection = {
         name: _detection(test, [p[name] for p in scores], model.thresholds[name], model.window_s)
-        for name in DETECTORS
+        for name in model.thresholds
     }
     subgroups: dict[str, dict] = {}
     for field in ("route", "aircraft_type"):
@@ -335,6 +356,13 @@ def run_experiment(output_dir: Path, config_path: Path | None = None) -> dict:
         config.update(overrides)
     start = perf_counter()
     splits, manifest = prepare_splits(config)
+    return run_prepared_experiment(output_dir, config, splits, manifest, perf_counter() - start)
+
+
+def run_prepared_experiment(
+    output_dir, config, splits, manifest, preparation_s, *, dataset="synthetic", kind="generated"
+):
+    """Fit and score pre-partitioned flights with the same benchmark protocol."""
     fit_start = perf_counter()
     m = fit_model(
         splits["train"],
@@ -345,6 +373,7 @@ def run_experiment(output_dir: Path, config_path: Path | None = None) -> dict:
         normal_quantile=config["normal_quantile"],
         trees=config["trees"],
     )
+    m.training_source = dataset
     score_start = perf_counter()
     metrics = evaluate(m, splits["train"], splits["test"])
     end = perf_counter()
@@ -355,8 +384,9 @@ def run_experiment(output_dir: Path, config_path: Path | None = None) -> dict:
         analyze(s.frame, s.flight_id, m)
         latency.append((perf_counter() - clock) * 1000)
     result = {
-        "dataset": "synthetic",
-        "experiment_version": 1,
+        "dataset": dataset,
+        "experiment_kind": kind,
+        "experiment_version": EXPERIMENT_VERSION,
         "model_version": m.version,
         "config": config,
         "manifest": manifest,
@@ -382,7 +412,7 @@ def run_experiment(output_dir: Path, config_path: Path | None = None) -> dict:
             zip(PHASE_FEATURES, m.phase_model.feature_importances_, strict=True)
         ),
         "timing": {
-            "preparation_s": fit_start - start,
+            "preparation_s": preparation_s,
             "training_and_calibration_s": score_start - fit_start,
             "evaluation_s": end - score_start,
             "median_analysis_ms_per_test_flight": float(np.median(latency)),
@@ -394,12 +424,22 @@ def run_experiment(output_dir: Path, config_path: Path | None = None) -> dict:
     }
     directory = Path(output_dir)
     directory.mkdir(parents=True, exist_ok=True)
-    model_path = directory / "model.joblib"
-    save_model(m, model_path)
-    result["model_sha256"] = hashlib.sha256(model_path.read_bytes()).hexdigest()
-    (directory / "benchmark.json").write_text(
-        json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8"
-    )
+    with TemporaryDirectory(dir=directory) as stage:
+        staged_model = Path(stage) / "model.joblib"
+        staged_report = Path(stage) / "benchmark.json"
+        save_model(m, staged_model)
+        result["model_sha256"] = hashlib.sha256(staged_model.read_bytes()).hexdigest()
+        staged_report.write_text(
+            json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+        )
+        model_path = directory / "model.joblib"
+        os.link(staged_model, model_path)
+        try:
+            os.link(staged_report, directory / "benchmark.json")
+        except OSError:
+            if model_path.exists() and model_path.samefile(staged_model):
+                model_path.unlink()
+            raise
     return result
 
 
@@ -407,6 +447,12 @@ def evaluate_saved(directory: Path) -> dict:
     """Regenerate the recorded flights and evaluate a trusted local model artifact."""
     directory = Path(directory)
     record = json.loads((directory / "benchmark.json").read_text(encoding="utf-8"))
+    if record.get("experiment_kind") == "curated":
+        raise ValueError("Curated re-evaluation requires the original input manifest")
+    if record.get("experiment_version") != EXPERIMENT_VERSION:
+        raise ValueError(
+            "Experiment version lacks compatible flight content digests; train a new run for verified evaluation"
+        )
     artifact = directory / "model.joblib"
     if hashlib.sha256(artifact.read_bytes()).hexdigest() != record["model_sha256"]:
         raise ValueError("model checksum differs from the experiment record")

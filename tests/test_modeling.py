@@ -8,6 +8,7 @@ import pytest
 from flight_analyzer.evaluation import (
     DEFAULT_CONFIG,
     evaluate_saved,
+    flight_content_digest,
     prepare_splits,
     run_experiment,
 )
@@ -243,3 +244,42 @@ def test_unmodified_event_annotations_do_not_enter_feature_matrix():
     assert s.labels.sum() == sum(event["samples"] for event in s.events)
     assert "flight_phase" not in s.x
     assert not {"severity", "category", "time", "flight_id"} & set(s.x)
+
+
+def test_saved_run_detects_regenerated_content_changes_in_all_splits(tmp_path, monkeypatch):
+    config = tmp_path / "config.json"
+    config.write_text(
+        json.dumps(dict(train_flights=2, validation_flights=2, test_flights=2, trees=4))
+    )
+    result = run_experiment(tmp_path, config)
+    for split in ("train", "validation", "test"):
+        seed = result["manifest"][split][-1]["seed"]
+
+        def changed(current_seed, **options):
+            flight = generate_flight(current_seed, **options)
+            if current_seed == seed:
+                if split == "train":
+                    flight["records"][5]["altitude"] += 12
+                elif split == "validation":
+                    flight["records"][5]["flight_phase"] = "landing"
+                else:
+                    flight["events"][0]["severity"] += 0.1
+            return flight
+
+        monkeypatch.setattr("flight_analyzer.evaluation.generate_flight", changed)
+        with pytest.raises(ValueError, match="manifest differs"):
+            evaluate_saved(tmp_path)
+    result["experiment_version"] = 1
+    (tmp_path / "benchmark.json").write_text(json.dumps(result))
+    with pytest.raises(ValueError, match="content digests"):
+        evaluate_saved(tmp_path)
+
+
+def test_content_digest_has_documented_float_precision_and_canonical_keys():
+    data = {"time": 0, "altitude": 1012.1, "phase": "climb", "flag": None}
+    same = dict(reversed(list(data.items())))
+    same["time"] = -0.0
+    same["altitude"] += 1e-13
+    assert flight_content_digest(data) == flight_content_digest(same)
+    same["altitude"] += 0.000001
+    assert flight_content_digest(data) != flight_content_digest(same)

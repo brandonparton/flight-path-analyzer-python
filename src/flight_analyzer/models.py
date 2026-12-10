@@ -18,6 +18,7 @@ from sklearn.svm import OneClassSVM
 
 from .features import (
     ANOMALY_FEATURES,
+    CHANNELS,
     PHASE_FEATURES,
     TARGETS,
     flight_features,
@@ -141,6 +142,7 @@ class ModelBundle:
     validation_ap: dict[str, float] = field(default_factory=dict)
     version: int = MODEL_VERSION
     sklearn_version: str = sklearn.__version__
+    training_source: str = "synthetic"
 
 
 def phase_predictions(model: ModelBundle, x: pd.DataFrame) -> np.ndarray:
@@ -309,14 +311,16 @@ def fit_model(
         mask = np.isfinite(score)
         clean = score[mask & ~labels]
         if not len(clean):
-            raise ValueError("validation needs scorable normal telemetry")
+            continue
         model.thresholds[name] = float(np.quantile(clean, normal_quantile))
         model.validation_ap[name] = (
             float(average_precision_score(labels[mask], score[mask]))
             if np.any(labels[mask])
             else 0.0
         )
-    model.detector = max(DETECTORS, key=lambda name: model.validation_ap[name])
+    if not model.validation_ap:
+        raise ValueError("validation needs scorable normal telemetry")
+    model.detector = max(model.validation_ap, key=lambda name: model.validation_ap[name])
     for target in regressors:
         errors: dict[str, list] = {"persistence": [], "ridge": []}
         for s in validation:
@@ -351,10 +355,14 @@ def group_events(frame, flight_id, result, z, model):
             dict.fromkeys(field for k in contribution.index for field in INPUT_FIELDS.get(k, []))
         )
         if "missing_after_observation" in contribution:
+            recent = frame.iloc[:peak].loc[lambda data: data.time >= time[peak] - model.window_s]
             fields.extend(
                 k
                 for k in frame
-                if k in INPUT_FIELDS_FLAT and pd.isna(frame[k].iloc[peak]) and k not in fields
+                if k in CHANNELS
+                and pd.isna(frame[k].iloc[peak])
+                and k not in fields
+                and recent[k].notna().any()
             )
         observed = {
             k: (float(frame[k].iloc[peak]) if pd.notna(frame[k].iloc[peak]) else None)
@@ -387,9 +395,6 @@ def group_events(frame, flight_id, result, z, model):
             }
         )
     return events
-
-
-INPUT_FIELDS_FLAT = frozenset(field for fields in INPUT_FIELDS.values() for field in fields)
 
 
 def analyze(frame: pd.DataFrame, flight_id: str, model: ModelBundle | None = None):
