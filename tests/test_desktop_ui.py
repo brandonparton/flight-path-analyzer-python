@@ -1,6 +1,7 @@
 """Drive actual desktop widgets and poll the worker through the normal Tk event loop."""
 
 import json
+import shutil
 import time
 from pathlib import Path
 from urllib.parse import urlparse
@@ -38,6 +39,18 @@ def test_native_desktop_actions(tmp_path, monkeypatch):
     probe.destroy()
     from openpyxl import Workbook
 
+    from flight_analyzer.evaluation import run_experiment
+
+    experiment = tmp_path / "experiment"
+    config = tmp_path / "quick.json"
+    config.write_text(
+        json.dumps({"train_flights": 2, "validation_flights": 2, "test_flights": 2, "trees": 3})
+    )
+    run_experiment(experiment, config)
+    standalone = tmp_path / "standalone.joblib"
+    shutil.copyfile(experiment / "model.joblib", standalone)
+    models = iter([standalone, experiment / "model.joblib"])
+
     first = tmp_path / "alpha.csv"
     first.write_text("time,ground_speed,altitude\n0,5,10\n5,8,12\n")
     broken = tmp_path / "broken.csv"
@@ -73,7 +86,7 @@ def test_native_desktop_actions(tmp_path, monkeypatch):
             return str(Path(__file__).resolve().parents[1] / "experiments" / "benchmark.json")
         if kwargs["title"] == "Choose recording for independent review":
             return str(second)
-        return str(tmp_path / "example-model.joblib")
+        return str(next(models))
 
     monkeypatch.setattr(filedialog, "askopenfilename", choose_file)
     monkeypatch.setattr(messagebox, "showerror", lambda title, text, **kw: notices.append(text))
@@ -81,9 +94,16 @@ def test_native_desktop_actions(tmp_path, monkeypatch):
 
     def perform(root):
         try:
+            root.geometry("760x420")
             root.update()
             widgets = list(descendants(root))
             buttons = {b.cget("text"): b for b in widgets if isinstance(b, ttk.Button)}
+            for button in buttons.values():
+                assert button.winfo_ismapped()
+                assert (
+                    button.winfo_rootx() + button.winfo_width()
+                    <= root.winfo_rootx() + root.winfo_width()
+                )
             tree = next(w for w in widgets if isinstance(w, ttk.Treeview))
             query = next(w for w in widgets if isinstance(w, ttk.Entry))
 
@@ -100,6 +120,8 @@ def test_native_desktop_actions(tmp_path, monkeypatch):
 
             click("Inspect flight")
             assert "Select one flight to inspect or export" in labels()
+            click("Compare phase models")
+            assert "Select one flight to compare phase models" in labels()
             click("Compare flights")
             assert "Import a recording first" in labels()
             click("Import recordings")
@@ -111,6 +133,8 @@ def test_native_desktop_actions(tmp_path, monkeypatch):
             assert tree.get_children() == ("bravo",)
             query.delete(0, "end")
             tree.selection_set("alpha")
+            click("Compare phase models")
+            assert "Choose a trusted synthetic-trained model to compare flight phases" in labels()
             click("Inspect flight")
             wait_for(root, lambda: len(opened) == 1)
             assert tree.selection() == ("alpha",)
@@ -154,7 +178,21 @@ def test_native_desktop_actions(tmp_path, monkeypatch):
             assert binding[0]["worksheet"] == binding[1]["worksheet"] == "Telemetry"
             assert binding[0]["raw_sha256"] == binding[1]["raw_sha256"]
             click("Choose model")
-            assert "Model: example-model.joblib" in labels()
+            assert "Model: standalone.joblib" in labels()
+            tree.selection_set("alpha")
+            click("Compare phase models")
+            assert (
+                "Choose a model with its matching benchmark.json in the same directory" in labels()
+            )
+            click("Choose model")
+            assert "Model: model.joblib" in labels()
+            click("Compare phase models")
+            wait_for(root, lambda: len(opened) == 6)
+            comparison = Path(url2pathname(urlparse(opened[-1]).path)).read_text(encoding="utf-8")
+            assert 'id="phase-comparison"' in comparison and "alpha" in comparison
+            assert all(
+                s in comparison for s in ("Motion forest", "Reference forest", "Motion rules")
+            )
             assert len(notices) == 1
         finally:
             root.destroy()

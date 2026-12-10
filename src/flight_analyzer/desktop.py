@@ -36,11 +36,12 @@ class Workspace:
             *(["--sheet", sheet] if sheet else []),
         )
 
-    def report(self, flight_id: str, output: Path) -> None:
+    def archive_path(self, flight_id: str) -> Path:
         (row,) = self.library.compare([flight_id])
-        self.command(
-            "report", str(self.library.directory / row["archive"]), str(output), *self.model_args()
-        )
+        return self.library.directory / row["archive"]
+
+    def report(self, flight_id: str, output: Path) -> None:
+        self.command("report", str(self.archive_path(flight_id)), str(output), *self.model_args())
 
     def compare(
         self, ids: list[str], output: Path, baseline: str | None = None, phase: str | None = None
@@ -338,6 +339,31 @@ def launch(directory: Path, model: Path | None = None) -> None:
             output,
         )
 
+    def compare_phases():
+        ids = tree.selection()
+        if len(ids) != 1:
+            status.set("Select one flight to compare phase models")
+            return
+        model = workspace.model
+        if model is None:
+            status.set("Choose a trusted synthetic-trained model to compare flight phases")
+            return
+        if not model.with_name("benchmark.json").is_file():
+            status.set("Choose a model with its matching benchmark.json in the same directory")
+            return
+        output = workspace.new_output()
+        task(
+            "Comparing phase models…",
+            lambda: workspace.command(
+                "compare-phases",
+                str(workspace.archive_path(ids[0])),
+                str(output),
+                "--model",
+                str(model),
+            ),
+            output,
+        )
+
     def performance():
         name = filedialog.askopenfilename(
             title="Open a completed benchmark", filetypes=[("Benchmark JSON", "*.json")]
@@ -350,18 +376,26 @@ def launch(directory: Path, model: Path | None = None) -> None:
                 output,
             )
 
-    for label, callback in [
-        ("Import recordings", add),
-        ("Choose model", select_model),
-        ("Inspect flight", report),
-        ("Export", lambda: report(True)),
-        ("Compare flights", compare),
-        ("Model evaluation", performance),
-        ("Annotate recording", review_recording),
-    ]:
-        button = ttk.Button(tools, text=label, command=callback)
-        button.pack(side="left", padx=(0, 6))
-        buttons.append(button)
+    for actions in (
+        (
+            ("Import recordings", add),
+            ("Inspect flight", report),
+            ("Export", lambda: report(True)),
+            ("Compare flights", compare),
+            ("Annotate recording", review_recording),
+        ),
+        (
+            ("Choose model", select_model),
+            ("Compare phase models", compare_phases),
+            ("Model evaluation", performance),
+        ),
+    ):
+        row = ttk.Frame(tools)
+        row.pack(anchor="w", pady=(0, 3))
+        for label, callback in actions:
+            button = ttk.Button(row, text=label, command=callback)
+            button.pack(side="left", padx=(0, 6))
+            buttons.append(button)
     tree.bind("<Double-1>", lambda _: report())
     tree.bind("<Return>", lambda _: report())
     query.trace_add("write", refresh)
