@@ -106,3 +106,9 @@ flight-intel report work/gallery/example.json work/flight.pdf --model work/study
 flight-intel performance experiments/benchmark.json work/evaluation.pdf
 flight-intel benchmark work/gallery/example.json --model work/study/model.joblib --output work/timing.json
 ```
+
+## Independent studies and review
+
+A recording can move from raw bytes to a reference-labeled training dataset through `annotations.py` and `review_cohort.py`. The former binds observations, clocks and review decisions. The latter reserves whole parent missions before inspection and materializes a training manifest only after verifying the completed archives. The standalone browser editor and Tk recording picker use the same CLI and validation functions. [Interval contract](annotations.md) · [Cohort protocol](review-cohorts.md)
+
+`measured_forecasts.py` aligns measured origin–target pairs by cadence and evaluates coverage with whole field dates withheld from recalibration. `phase_transfer_study.py` fits experimental forests using only synthetic training observations. `measured_fuel.py` reads recorder units and compares indicated flow and tank channels on matched intervals. `interval_fuel.py` independently fits and evaluates interval fuel mass from recorded transport-aircraft fuel-on-board differences. [Forecasts](research/measured-forecasts.md) · [Phase transfer](research/measured-phases.md) · [Fuel studies](research/measured-fuel.md)

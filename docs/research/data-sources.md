@@ -35,3 +35,11 @@ The dataset's version-specific license is CC BY 4.0. A small transformed extract
 ## Reproducing an offline comparison
 
 For each selected file, record the provider, DOI or dated release, original filename and revision, download date, checksum, selection boundaries and license. Keep the original local file alongside the conversion settings. Record the timestamp origin, altitude reference, speed type, source units, missing-value rules and any quality flags. Keep unavailable channels absent. Record which analyses ran, the observation count and the usable time span. For detector evaluation, distinguish simulator condition labels, analyst-reviewed intervals and unlabelled observations when reporting results.
+
+## Recorded fuel and additional flight instrumentation
+
+The Captain Flight Dataset contributes a full native Garmin Perspective CSV from a Cirrus SR22T flight, with one engine fuel-flow channel and two tank gauges. Acquisition pins both the source commit and the file SHA-256. The recorded units are gallons and gallons/hour. The source carries the MIT license and its notice is included in the normalized archive. [Pinned source](https://github.com/captainkw/captain-dataset/tree/fbc8303d6ce15a0006b87be1928a59f6b1e376a7) · [Instrument and source accounting](measured-fuel.md)
+
+The EUROCONTROL Open Fuel Burn Dataset supplies separate flight-list and fuel-interval tables in free Parquet files. Fuel mass is derived from consecutive ACARS fuel-on-board indications. The provider documents its unit and scaling inference. The study reads six checksum-verified tables with train, ranking and final partitions. The single-interval estimator uses the four training and ranking files. The source release is CC BY 4.0. [Versioned data and license](https://zenodo.org/records/19184662) · [Eligibility, timing and attribution](measured-fuel.md)
+
+Measured forecast evaluation uses the Cirrus, an NGAFID Cessna 172S and the Carnegie Mellon ALFA UAV corpus. Cessna height is calculated AGL while the Cirrus uses MSL. Each study reports its own observation masks, altitude reference and coverage. [Measured forecast protocol and source references](measured-forecasts.md) · [Phase reference definitions](measured-phases.md)

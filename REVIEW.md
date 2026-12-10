@@ -10,12 +10,13 @@
 | Model complexity | CPU-based statistical, linear and tree candidates, including gradient boosting. Four-horizon studies report measured performance. | Deep sequence models need independent training and validation missions large enough to test for improvement over simpler baselines. |
 | Fuel and reference labels | Mass, percentage and integrated flow have separate methods and coverage. Analysts provide reference annotations with flight and parent mission identity. | Independently calibrated fuel instrumentation and reviewed annotations would extend the research evidence for measured aircraft. |
 
-## Next five priorities
+## Decisions after the measured follow-up
 
-1. Reserve fresh parent missions for blind measured validation, with independently reviewed phase and event definitions.
-2. Address the measured Cessna phase errors and the synthetic detector's attitude/drift misses. Compare holdout sensitivity and false events per hour before changing defaults.
-3. Test measured forecast intervals by cadence, sensor definition, airframe and altitude convention.
-4. Validate fuel rates and efficiency comparisons on an independently licensed collection with fuel instrumentation.
-5. Observe analysts using the local library and event-inspection workflow, then decide whether annotation editing or packaged desktop distribution comes first.
+| Decision | Provisional choice | Evidence that would change it |
+| --- | --- | --- |
+| Source of reference labels | Keep anonymous reviewer IDs and immutable sidecars local. Require two independent reviews and explicit event coverage before exporting training data. | A research partner's attribution, privacy and workflow requirements could justify an alternate store while retaining source hashes and audit records. |
+| Recalibration across airframes | Keep original models and label the measured calibration experiments separately. | Blind held-out missions with consistent sensor definitions and sufficient normal exposure to estimate false alarms. |
+| Fuel instrumentation | Compare each recorder's volume indicators in their recorded units. Group across flights only with supported coverage and a matching documented gallon standard. | Recorder calibration, fuel density and independent reference measurements would support finer instrument comparisons. |
+| Transport interval estimator | Expose the validation-selected model with a historical baseline, training ranges and empirical band. | Independent years, types and blinded benchmark labels could support a wider scope. |
 
-[Recorded measured transfer](docs/research/independent-transfer.md) · [Model selection](docs/model-selection.md) · [Fleet methods](docs/history.md)
+Follow the five next-session priorities in the [development roadmap](ROADMAP.md). The [cohort protocol](docs/review-cohorts.md) records which missions were reserved and how archives enter an experiment.

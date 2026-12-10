@@ -1,5 +1,27 @@
 # Flight Path Analyzer 3.0 development report
 
+## Follow-up development
+
+Development continued from `bf71f74` on the same public branch. The desktop and CLI now support independent review, explicit uncertain labels, adjudication and reproducible parent-mission partitions. An end-to-end run exercised all review commands on three synthetic recordings, trained a curated model and reproduced its evaluation from the saved artifacts. The reviews in the test and screenshot are scripted. Fresh independently reviewed human labels remain to be collected. [Review workflow](docs/annotations.md) · [Cohort protocol](docs/review-cohorts.md) · [Working editor](docs/screenshots/reference-review.png)
+
+| Question | Follow-up evidence |
+| --- | --- |
+| Does removing throttle explain some phase errors? | Across 18 fresh synthetic flights, masking throttle reduced the deployed forest's macro-F1 from 0.993 to 0.383. A motion-feature forest reached 0.974. On the previously examined Cessna it reached 77.97% accuracy, compared with 28.17% for the original forest. Just 21 of 214 predicted transitions matched a labeled change. [Phase research](docs/research/measured-phases.md) |
+| Will requiring a persistent exceedance suppress false alarms? | On ALFA, requiring 0.5 s reduced the phase z-score control starts from 11 to 1 over 9.2 minutes of controls and reduced fresh fault detections from 20/36 to 0/36. For Isolation Forest the corresponding counts changed from 20 to 2 and 11/36 to 5/36. Every fault clip had enough supported observations for a two-second alarm. [Alarm confirmation study](docs/research/alfa-confirmation.md) |
+| How well do synthetic forecast intervals transfer? | At 5 seconds with 1-second inputs, the Cirrus altitude MAE was 11.98 ft against 21.68 ft for persistence. The original interval covered 67.2%. Recalibration on other ALFA field dates raised UAV coverage from 63.6% to 88.3% while widening the band from 20.07 to 49.09 ft. [Forecast research](docs/research/measured-forecasts.md) |
+| Do different onboard fuel channels agree? | On one Cirrus SR22T, integrated flow exceeded signed tank decrease by 2.025 gal over 4,219 shared seconds. The report shows each instrument's support. Distance and flow overlapped for 4,149 s, giving 8.44 NM per recorder gallon. The gallon convention and calibration have no independent verification in this file. [Instrument comparison](docs/research/measured-fuel.md) |
+| How well can historical intervals predict transport fuel mass? | Trained on 81,922 eligible intervals and selected on 13,680 validation intervals. On 20,034 later October intervals from 2,703 flights, gradient boosting achieved 112.61 kg MAE and 297.05 kg RMSE. Aircraft-specific historical rates gave 127.31 and 320.98 kg. A baseline using aircraft type *and* elapsed time gave 113.26 and 308.15 kg. Across equally weighted flights, boosting MAE was 133.63 kg. [Fuel research](docs/research/measured-fuel.md) |
+
+The fuel estimate command, normal archive/report workflow and native annotation controls were exercised locally. The measured Cirrus HTML and eight-page PDF were opened and their instrument tables verified. The research artifacts include plots, per-aircraft errors, exact scoring denominators and reproduction commands. The technical choices still needing analyst input are the phase-transition policy, calibration protocol and recruitment of independent reviewers. [Review decisions](REVIEW.md) · [Next five priorities](ROADMAP.md)
+
+**Additional portfolio evidence**
+
+- Built a source-bound annotation and adjudication workflow with duplicate-source checks, parent-mission holdouts and verified training archives.
+- Evaluated historical fuel estimates on 20,034 held-out ACARS-derived intervals and reported performance against three interpretable baselines.
+- Quantified how aircraft, sensor availability and acquisition cadence change phase accuracy and forecast interval coverage on recorded flights.
+
+The following sections document the original seven milestones and their reference benchmark.
+
 ## Executive summary
 
 The original public Flight Path Analyzer repository now contains an offline research application with a native flight library, telemetry ingestion, phase and anomaly models, forecasts, historical comparisons and reproducible reports. The original viewer and its history are preserved. The development version is `3.0.0.dev0`. [Development branch](https://github.com/brandonparton/flight-path-analyzer-python/tree/feature/flight-intelligence) · [Draft PR #12](https://github.com/brandonparton/flight-path-analyzer-python/pull/12)
@@ -54,7 +76,7 @@ The final full-inference workload completed in **126.76 seconds**, with a **273.
 
 ## Quality and visual evidence
 
-The earlier candidate passed 265 tests on Ubuntu Python 3.11 and 3.14. The final local Windows suite passed **315 tests** with two file-symlink privilege skips and zero failures. Statement coverage was **96% across the package and 98% across the expanded core analytical modules**. Ruff lint and format checks and mypy on all 32 package modules passed. A source distribution and wheel built successfully. Ubuntu Python 3.11 and 3.14 each passed **all 317 tests** at implementation commit `3115927`. Both passed the 98% core coverage check, lint, format, type checking, package build and installed-wheel smoke tests. [Verified hosted run](https://github.com/brandonparton/flight-path-analyzer-python/actions/runs/48558144364) Regression tests exercise workbook identity, interrupted or competing writes, source integrity, desktop batch imports, phase filtering, sparse data, unscored phases, forecast gaps and PDF graphics. Three offline PDF exports were rendered and inspected: the individual flight report, a phase-filtered historical comparison and the model evaluation report. A fresh noneditable wheel installation outside the checkout ran both original plots, exported a model report and scored a new recording with the optional rolling detector. [Quality workflow](.github/workflows/quality.yml) · [PR checks](https://github.com/brandonparton/flight-path-analyzer-python/pull/12/checks)
+At the prior handoff, the local Windows suite passed **315 tests** with two file-symlink privilege skips and zero failures. Statement coverage was **96% across the package and 98% across the expanded core analytical modules**. Ruff lint and format checks and mypy on all 32 package modules passed. A source distribution and wheel built successfully. Ubuntu Python 3.11 and 3.14 each passed **all 317 tests** at implementation commit `3115927`. Both passed the 98% core coverage check, lint, format, type checking, package build and installed-wheel smoke tests. [Verified hosted run](https://github.com/brandonparton/flight-path-analyzer-python/actions/runs/48558144364) Regression tests exercise workbook identity, interrupted or competing writes, source integrity, desktop batch imports, phase filtering, sparse data, unscored phases, forecast gaps and PDF graphics. Three offline PDF exports were rendered and inspected: the individual flight report, a phase-filtered historical comparison and the model evaluation report. A fresh noneditable wheel installation outside the checkout ran both original plots, exported a model report and scored a new recording with the optional rolling detector. [Quality workflow](.github/workflows/quality.yml) · [PR checks](https://github.com/brandonparton/flight-path-analyzer-python/pull/12/checks)
 
 | Desktop library | Phase-colored trajectory |
 | --- | --- |
@@ -77,6 +99,11 @@ Development started at `d7ca43d` on the original public repository. Implementati
 | `b379093`, `b42a3ae` | Causal forecast and transition edge cases, user-controlled disturbances |
 | `410077b`, `37de889` | Linked plots, local desktop, multi-format export, native and PDF verification |
 | `e6cde9f`, `4baaa0c` | Phase-specific fleet statistics, optional rolling detector and challenge evaluation |
+| `ff5c760`, `ee6afee`, `5dbc906`, `c11b78a` | Source-bound reviews, mission reservations, native editor and single-sample marks |
+| `ec0e728`, `9783b94` | Measured interval fuel estimator and volume-aware reporting and historical comparisons |
+| `d62b38d`, `c48a3a3` | Measured forecast coverage and missing-channel phase comparison |
+| `53fd5a1`, `49a104a`, `b8133a0` | Opt-in comparison of five phase methods, free-text source blinding and gap-aware review navigation |
+| `d467005` | Causal alarm persistence study on held-out field dates |
 
 ## Learning and technical handoff
 
@@ -91,7 +118,7 @@ Development started at `d7ca43d` on the original public repository. Implementati
 2. Agree on missed-event and false-alarm costs before changing defaults. Address synthetic drift/attitude failures and the measured phase errors.
 3. Evaluate forecast interval coverage across sensor conventions, airframes and sampling cadences.
 4. Validate fuel flow and remaining-mass comparisons on independent instrumented aircraft.
-5. Observe analysts using the desktop and event workflow and decide between annotation editing and packaged desktop distribution.
+5. Observe analysts completing a blinded desktop review and adjudication. Measure review time, uncertainty and agreement before deciding on wider desktop distribution.
 
 The provisional choices are Tk plus portable Plotly reports, CPU estimators, local model bundles and SQLite/Parquet storage. Desktop operation needs Tk and a display. PDF rendering needs local Chromium. Deep sequence models and a production release require further review. [Decisions and alternatives](REVIEW.md) · [Roadmap](ROADMAP.md)
 

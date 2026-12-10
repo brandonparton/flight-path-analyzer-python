@@ -1,5 +1,21 @@
 # Development log
 
+## Independent reference and instrument validation
+
+Resumed on `feature/flight-intelligence` from `bf71f74`. The baseline suite passed 315 tests locally with two Windows symlink skips. This cycle connects offline independent review and adjudication to curated training and measures calibration and fuel behavior on additional instrumentation.
+
+- Pushed source-bound reviews at `ff5c760` and deterministic parent-mission reservations at `ee6afee`. Test archives preserve the recorded split and content digests after training.
+- Pushed the measured fuel study at `ec0e728` and the forecast-interval study at `d62b38d`. Repeated acquisitions and cached runs reproduced the recorded result files. One A320 estimate for minutes 60–70 returned 360.86 kg with a 258.76–462.96 kg empirical band.
+- Pushed the fixed missing-channel phase comparison at `c48a3a3`. Eighteen new test flights and one retrospective measured recording expose different trade-offs in row accuracy and transition errors.
+- A complete scripted review of three synthetic recordings (363 observations) reached curated training and saved-model reevaluation from the installed CLI. The native workbook workflow was tested with both a study-assigned flight ID and its file-based default.
+
+- Published the native editor and CLI at `5dbc906` and report, phase and fleet volume comparisons at `9783b94`. Browser inspection confirmed 14.455 versus 12.430 recorder gallons on the Cirrus, and the fuel table rendered on page four of its eight-page PDF.
+
+- Added the opt-in sample-aligned phase comparison at `53fd5a1`. On the unlabeled Cirrus, the motion and reference forests disagreed on 1,802 of 4,063 supported samples. Disagreement counts measure model differences. The free-text source blinding fix at `49a104a` also supports previously saved reviews.
+- The GitHub `ubuntu-latest` rollout ran a job on 26.04 where the browser setup could not find font packages. Pinned the workflow image to Ubuntu 24.04 and retained full Chromium and Tk tests on both Python versions.
+
+- Published gap-aware navigation of uncovered review observations at `b8133a0`. Repeated the measured alert-confirmation benchmark at `d467005`. All twelve policies use disjoint field-date control calibration. Suppressing isolated z-score exceedances removed every new post-onset alert in these 36 fault clips.
+
 ## Full-product implementation
 
 Resumed from `97ca594`. Re-ran the legacy viewer and baseline suite on Windows (263 passed, two platform skips). Work in this pass covers independent labeled flight data, six forecast targets, matched historical cohorts, linked phase analysis, workbook import and offline PDF export.

@@ -16,3 +16,10 @@
 ## 2.0 baseline
 
 The installable Python package introduced the strict JSON viewer, 3D trajectory, telemetry charts, tests and validation. The main-branch baseline for this development cycle was `d7ca43d`. [Legacy documentation](docs/legacy-viewer.md)
+
+### Independent review and measured instrumentation
+
+- Added an offline reference-label editor, reviewer agreement, adjudication and source-bound Parquet exports. Seeded parent-mission reservations feed curated training and validation.
+- Added native Garmin fuel import, coverage-aware flow and tank comparisons, phase and fleet volume efficiency and a transport-aircraft interval fuel estimator.
+- Evaluated measured forecast error and interval coverage across three sources, two cadences and two horizons.
+- Compared four fixed alarm confirmation durations for three detectors on 46 recorded ALFA UAV sequences, retaining event-level sensitivity and false-alarm exposure.

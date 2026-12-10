@@ -25,3 +25,13 @@ Synthetic 90% empirical intervals covered 89.3–90.7% of available test target 
 ## Reproduction and compatibility
 
 Run `flight-intel train work/reference --config configs/experiment.json`, then `flight-intel evaluate work/reference`. The benchmark contains split hashes, method comparisons, calibration values, software versions and a SHA-256 digest of the local model. Only load trusted local joblib files. Format-1 bundles retain the original 18-feature detector and two-target forecast interfaces on the matching scikit-learn version. Their original metrics were replayed against the saved reference. [Training and reproduction](docs/models.md#reproduction-and-handoff) · [Reference versions](experiments/reference-constraints.txt) · [Format-1 benchmark](experiments/benchmark-v2.json)
+
+## Additional measured studies
+
+On a Cirrus SR22T, the frozen five-second altitude model achieved 11.98 ft MAE against 21.68 ft for persistence. The interval covered 67.2% of 3,873 scorable pairs. On the ALFA clips, persistence achieved 9.83 ft against 11.76 ft for the learned model. Interval recalibration on controls from other dates increased ALFA altitude coverage to 88.3%. [Cadence, source and horizon study](docs/research/measured-forecasts.md)
+
+The separate transport-aircraft interval fuel model trains on disjoint historical missions, selects the algorithm and calibrates empirical errors on validation flights, then evaluates on a later period. It estimates provider-derived interval fuel mass for an in-range aircraft type, elapsed time and requested horizon. October test MAE was 112.61 kg. The telemetry bundle and its fuel-rate target remain separate from this study. [Interval fuel model](docs/research/measured-fuel.md)
+
+A separate motion-feature phase forest scored 0.974 macro-F1 when throttle was removed from 18 fresh synthetic test flights. The reference forest scored 0.383 on that projection and 0.993 on full telemetry. On the previously examined Cessna flight, the motion forest matched 21 of 27 labeled transitions and proposed 214. One retrospective mission supplies the measured evidence. [Missing-channel study](docs/research/measured-phases.md)
+
+On 46 ALFA sequences, a 0.5-second confirmation reduced phase z-score control starts from 11 to 1 and fresh fault detections from 20 of 36 to zero. All 36 fault clips were long enough to support the confirmation. Control exposure totals 9.2 minutes. [Causal alert confirmation](docs/research/alfa-confirmation.md)

@@ -37,9 +37,16 @@ python scripts/prepare_demo.py work/gallery
 | Generate labeled telemetry | `flight-intel generate work/flight.json --seed 108 --profile trainer --events 8` |
 | Inspect completeness, timing and range flags | `flight-intel validate work/flight.json` |
 | Import a normalized archive | `flight-intel import work/flight.json work/flight.parquet` |
+| Import a native Garmin fuel log | `flight-intel import-garmin recorder.csv work/log.parquet --source measured` |
+| Estimate interval fuel from aircraft type and elapsed time | `flight-intel estimate-fuel --cache work/fuel-research --aircraft-type A320 --elapsed-min 60 --horizon-min 10` |
+| Reserve an evaluation cohort by parent mission | `flight-intel review reserve candidates.json reservation.json --seed 710 --validation-parents 2 --test-parents 2` |
+| Annotate a recording offline | `flight-intel review start work/flight.json work/review.html --reviewer A --parent sortie-001 --open` |
+| Compare two independent reviews | `flight-intel review compare work/flight.json a.json b.json --output agreement.json` |
+| Reconcile reviewer differences | `flight-intel review reconcile work/flight.json a.json b.json work/decision.html --reviewer C --open` |
 | Train and benchmark on disjoint synthetic flights | `flight-intel train work/study --config configs/experiment.json` |
 | Re-score the saved model | `flight-intel evaluate work/study` |
 | Analyze an individual flight | `flight-intel analyze work/flight.parquet --model work/study/model.joblib` |
+| Compare phase candidates on your recording | `flight-intel compare-phases work/flight.parquet work/phase-comparison.csv --model work/study/model.joblib` |
 | Inspect grouped events | `flight-intel detect work/flight.json --model work/study/model.joblib` |
 | Evaluate a phase-aware rolling detector | `python scripts/benchmark_rolling.py work/study --output work/rolling.json` |
 | Inspect locally standardized events | `flight-intel detect work/flight.json --model work/study/model.joblib --rolling-calibration work/rolling.json` |
@@ -59,6 +66,12 @@ python scripts/prepare_demo.py work/gallery
 
 Use `--manifest` with `train` and `evaluate` to work with your own labeled whole-flight splits. HTML reports are portable. CSV exports include aligned source and inference columns. JSON includes provenance, settings, summary statistics, events and predictions. The rules-based viewer works before model training. [Labeled-flight walkthrough and model training](docs/models.md) · [Python library example](docs/architecture.md)
 
+### Independent reference labels
+
+Choose **Annotate recording** in the desktop library or use the review commands above. Each analyst receives an offline editor with the observed channels. Reviewers mark phase, event coverage, uncertainty and evidence independently. A designated analyst reconciles their differences. A complete adjudicated review exports to Parquet and can enter a mission-reserved training manifest. This capture shows scripted annotations on a seeded synthetic recording. [Review and cohort guide](docs/annotations.md)
+
+![Working offline editor with synchronized altitude and airspeed, selected intervals and the review ledger](docs/screenshots/reference-review.png)
+
 ## Data and measurement semantics
 
 | Input | Support |
@@ -68,6 +81,7 @@ Use `--manifest` with `train` and `evaluate` to work with your own labeled whole
 | CSV | One flight per file. Use canonical units and an elapsed-seconds or offset-aware ISO timestamp column. |
 | Excel (.xlsx) | One flight per worksheet. Choose a named worksheet with `--sheet` when the workbook contains several. |
 | Parquet | Columnar input and normalized archives carrying source hashes, units, field provenance and annotations. |
+| Garmin fuel log | Native recorder CSV with date/time/UTC offset, a units row and fuel flow or tank channels. Reports integrate recorder gallons and show the time covered by each instrument. |
 | NOAA HDOB | A provider adapter converts a historical research bulletin to a local normalized archive. |
 
 The original simulated example contains 17 rows over 23 minutes. The seeded generator adds two fictional aircraft profiles, three routes, variable durations, cruise heights, along-track winds and fuel-flow settings. It records the locations, magnitudes and durations of twelve types of injected telemetry disturbance. Positions, ground speed, airspeed, fuel mass and fuel percentage have separate meanings. Missing channels remain available for quality inspection. [Telemetry specification](docs/telemetry.md) · [Generator](docs/simulation.md) · [Sources, access and licenses](docs/research/data-sources.md)
@@ -103,6 +117,16 @@ The forecast sensitivity study compares five candidates for each of six targets 
 On the documented Windows CPU environment, median import of a 100,000-row three-column throughput fixture took **160 ms from CSV** and **8.6 ms from Parquet**, across five reads with OS caching permitted. The Parquet file occupied 2.09 MB and CSV 4.25 MB. These timings include reading, hashing, normalization and quality checks. [Benchmark settings and individual timings](experiments/storage.json)
 
 A full-inference benchmark generated, scored and archived **1,000 synthetic flights (526,830 observations)** and ran fleet queries, clustering and a 166-peer comparison in **126.76 seconds**, with a **273.78 MB** peak process working set. Historical comparisons preserve measurement provenance and separate aircraft, route and altitude conventions. The collection supports K-means, Ward and DBSCAN comparisons, distributions, calendar trends, correlation and coverage. [Timed workload](experiments/history_inference.json) · [Fleet methods and screenshots](docs/history.md)
+
+## Follow-up studies on measured flights
+
+Requiring half a second of continuous excess on the ALFA UAV clips reduced the phase z-score detector’s control alarms from 11 to 1 over 9.2 minutes of controls. It also reduced the number of fault clips with a new post-onset alarm from **20/36 to 0/36**. Simple confirmation would hide these labeled events. [Measured alert study](docs/research/alfa-confirmation.md)
+
+On one Cirrus SR22T flight, integrated engine flow was **14.46 recorder gallons** and the signed decrease across both tank gauges was **12.43 gallons** over 4,219 shared seconds. Gauge resolution, instrument calibration and gallon convention limit the interpretation. In a separate transport-aircraft study, the expected-fuel model achieved **112.61 kg MAE** on 20,034 held-out intervals from 2,703 flights. The aircraft-specific historical baseline had **127.31 kg MAE**. These targets are provider-derived ACARS fuel-mass differences. [Measured fuel study](docs/research/measured-fuel.md)
+
+On one previously examined Cessna flight, an experimental motion-feature forest recognized **77.97%** of the 3,060 comparable phase labels. The existing forest recognized **28.17%** and the rules **64.44%**. Only **21 of its 214 proposed transitions** matched a labeled transition. [Missing-channel study](docs/research/measured-phases.md)
+
+At a five-second horizon, altitude MAE on the Cirrus was **11.98 ft**, compared with **21.68 ft** using persistence. The nominal 90% interval covered **67.2%** of observations. On ALFA UAV dates, calibrating interval width using controls from the other dates raised observed coverage from **63.6% to 88.3%** and widened the interval from **20.07 to 49.09 ft**. [Measured forecast study](docs/research/measured-forecasts.md)
 
 ## Architecture
 
