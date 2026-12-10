@@ -17,14 +17,22 @@ import pandas as pd
 import plotly.graph_objects as go
 from plotly.colors import qualitative
 from plotly.subplots import make_subplots
-from sklearn.cluster import KMeans
 from sklearn.decomposition import PCA
-from sklearn.metrics import silhouette_score
 from sklearn.neighbors import NearestNeighbors
 from sklearn.preprocessing import StandardScaler
 from threadpoolctl import threadpool_limits
 
 from .features import flight_features, position_segments_nm, rule_phases
+from .fleet_statistics import (
+    BANDS,
+    archive_statistics,
+    collection_statistics,
+    context,
+    known,
+    peer_metrics,
+)
+from .fuel import interval_summary
+from .partitions import evaluate_partitions
 from .telemetry import Flight, load_flight, save_parquet
 
 OVERLAY_FLIGHTS = 12
@@ -42,6 +50,17 @@ def _gap_limit(time):
     return float(3 * np.median(np.diff(time))) if len(time) > 1 else 0.0
 
 
+def _progress_curve(frame, channel, progress):
+    t = frame.time.to_numpy(float)
+    target = t[0] + progress * (t[-1] - t[0])
+    values = _values(frame, channel, low=-np.inf if channel == "altitude" else 0)
+    curve = np.interp(target, t, values)
+    right = np.clip(np.searchsorted(t, target), 0, len(t) - 1)
+    left = np.maximum(right - 1, 0)
+    curve[(t[right] != target) & (t[right] - t[left] > _gap_limit(t))] = np.nan
+    return curve
+
+
 def _integral(values, dt):
     return (values[1:] + values[:-1]) * (dt / 7200)
 
@@ -56,26 +75,6 @@ def _choose(candidates, dt, usable):
     method, values = max(candidates, key=lambda item: dt[usable & np.isfinite(item[1])].sum())
     valid = usable & np.isfinite(values)
     return (method if valid.any() else None), np.where(valid, values, np.nan)
-
-
-def _interval_summary(dt, distance, mass, percent):
-    def total(values):
-        return float(np.nansum(values)) if np.isfinite(values).any() else None
-
-    overlap = np.isfinite(distance) & np.isfinite(mass)
-    nm, kg = distance[overlap].sum(), mass[overlap].sum()
-    return {
-        "duration_s": float(dt.sum()),
-        "distance_nm": total(distance),
-        "distance_coverage_s": float(dt[np.isfinite(distance)].sum()),
-        "fuel_used_kg": total(mass),
-        "fuel_coverage_s": float(dt[np.isfinite(mass)].sum()),
-        "fuel_used_pct_points": total(percent),
-        "fuel_pct_coverage_s": float(dt[np.isfinite(percent)].sum()),
-        "efficiency_coverage_s": float(dt[overlap].sum()),
-        "efficiency_nm_per_kg": float(nm / kg) if kg > 0 else None,
-        "fuel_kg_per_nm": float(kg / nm) if nm > 0 else None,
-    }
 
 
 def _event_exposure(time, usable, events, scored):
@@ -147,20 +146,19 @@ def summarize_flight(
     phase_summary = {}
     for phase in dict.fromkeys(interval_phase):
         mask = interval_phase == phase
-        phase_summary[phase] = _interval_summary(
-            dt[mask], distance[mask], mass[mask], percent[mask]
-        )
+        phase_summary[phase] = interval_summary(dt[mask], distance[mask], mass[mask], percent[mask])
 
     speed_ok = usable & np.isfinite(integral_nm)
     altitude = _values(frame, "altitude")
     meta = flight.metadata
-    summary = _interval_summary(dt, distance, mass, percent)
+    summary = interval_summary(dt, distance, mass, percent)
     if analysis_model is not None and not isinstance(analysis_model, dict):
         raise ValueError("analysis_model must describe the analysis as a JSON object")
     return {
         "flight_id": flight.flight_id,
         "source": flight.source,
         **summary,
+        **archive_statistics(flight, dt, usable),
         "aircraft_id": meta.get("aircraft_id"),
         "aircraft_type": meta.get("aircraft_type"),
         "route": meta.get("route"),
@@ -378,59 +376,85 @@ class FlightLibrary:
         for cohort, group in _cohorts(rows):
             if channel == "altitude" and cohort[-1].strip().lower() == "unknown":
                 continue
-            curves = []
-            # Resolve immutable archive paths from the catalog, including for user-selected rows.
+            by_provenance: dict[str, list] = {}
             for row in self.compare([r["flight_id"] for r in group]):
                 flight = load_flight(self.directory / row["archive"])
-                frame = flight.frame
-                if channel not in frame or row["duration_s"] <= 0:
+                if channel not in flight.frame or row["duration_s"] <= 0:
                     continue
-                t = frame.time.to_numpy(dtype=float)
-                target = t[0] + progress * (t[-1] - t[0])
-                values = _values(frame, channel, low=-np.inf if channel == "altitude" else 0)
-                curve = np.interp(target, t, values)
-                right = np.clip(np.searchsorted(t, target), 0, len(t) - 1)
-                left = np.maximum(right - 1, 0)
-                curve[(t[right] != target) & (t[right] - t[left] > _gap_limit(t))] = np.nan
-                curves.append(curve)
-            if len(curves) < 2:
-                continue
-            data = np.asarray(curves)
-            count = np.isfinite(data).sum(axis=0)
-            mean = np.divide(
-                np.nansum(data, axis=0), count, where=count > 0, out=np.full(points, np.nan)
-            )
-            if (count >= 2).any():
-                result.append(
-                    {
-                        "cohort": list(cohort),
-                        "channel": channel,
-                        "progress_pct": (100 * progress).tolist(),
-                        "mean": [float(v) if n >= 2 else None for v, n in zip(mean, count)],
-                        "contributors": count.tolist(),
-                    }
+                provenance = flight.metadata["provenance"].get(channel, "unknown")
+                by_provenance.setdefault(provenance, []).append(
+                    _progress_curve(flight.frame, channel, progress)
                 )
+            for provenance, curves in sorted(by_provenance.items()):
+                if len(curves) < 2:
+                    continue
+                data = np.asarray(curves)
+                count = np.isfinite(data).sum(axis=0)
+                mean = np.divide(
+                    np.nansum(data, axis=0), count, where=count > 0, out=np.full(points, np.nan)
+                )
+                if (count >= 2).any():
+                    result.append(
+                        {
+                            "cohort": list(cohort),
+                            "channel": channel,
+                            "provenance": provenance,
+                            "progress_pct": (100 * progress).tolist(),
+                            "mean": [float(v) if n >= 2 else None for v, n in zip(mean, count)],
+                            "contributors": count.tolist(),
+                        }
+                    )
         return result
 
     def similarity(self, rows) -> list[dict]:
         """Explore standardized summary features inside a cohort with complete observations."""
         results = []
+        rows = list(rows)
+        if any("channel_provenance" not in row for row in rows):
+            rows = self._analytic_rows(rows)
         for cohort, group in _cohorts(rows):
             if len(group) < 4:
                 continue
+            group = sorted(group, key=lambda r: r["flight_id"])
             table = pd.DataFrame(group).set_index("flight_id")
+
+            def common_inputs(channels):
+                return (
+                    len(
+                        {
+                            tuple(
+                                row.get("channel_provenance", {}).get(c, "unknown")
+                                for c in channels
+                            )
+                            for row in group
+                        }
+                    )
+                    == 1
+                )
+
             features = ["duration_s"]
-            if np.allclose(table.ground_speed_coverage_s, table.duration_s):
+            if common_inputs(["ground_speed"]) and np.allclose(
+                table.ground_speed_coverage_s, table.duration_s
+            ):
                 features.append("mean_ground_speed_kt")
-            if cohort[-1].strip().lower() != "unknown":
+            if known(cohort[-1]) and common_inputs(["altitude"]):
                 features.append("max_altitude_ft")
             # Partial tracks or fuel can make short coverage look like a short flight.
             for metric, coverage, method in (
                 ("distance_nm", "distance_coverage_s", "distance_method"),
                 ("fuel_used_kg", "fuel_coverage_s", "fuel_method"),
             ):
-                if table[method].nunique(dropna=False) == 1 and np.allclose(
-                    table[coverage], table.duration_s
+                inputs = {
+                    "position": ("latitude", "longitude"),
+                    "ground_speed_integral": ("ground_speed",),
+                    "remaining_mass": ("fuel_kg",),
+                    "integrated_flow": ("fuel_rate",),
+                }.get(table[method].iloc[0])
+                if (
+                    inputs
+                    and common_inputs(inputs)
+                    and table[method].nunique(dropna=False) == 1
+                    and np.allclose(table[coverage], table.duration_s)
                 ):
                     features.append(metric)
             columns = [f for f in features if table[f].count() >= 4 and table[f].nunique() > 1]
@@ -441,24 +465,13 @@ class FlightLibrary:
             distinct = len(np.unique(x, axis=0))
             if distinct < 2:
                 continue
-            labels, best = None, None
             with threadpool_limits(limits=1):
-                coords = PCA(n_components=2).fit_transform(x)
-                for k in range(2, min(5, distinct, len(x) // 2) + 1):
-                    trial = KMeans(n_clusters=k, random_state=27, n_init=10).fit_predict(x)
-                    if np.min(np.bincount(trial)) < 2 or len(set(trial)) < 2:
-                        continue
-                    sample = np.arange(len(x))
-                    if len(x) > 2000:
-                        # Retain representatives of small clusters in the bounded sample.
-                        random = np.random.default_rng(27).choice(len(x), 2000, replace=False)
-                        representatives = [
-                            np.flatnonzero(trial == label)[:2] for label in np.unique(trial)
-                        ]
-                        sample = np.unique(np.concatenate([random, *representatives]))
-                    score = float(silhouette_score(x[sample], trial[sample]))
-                    if best is None or score > best:
-                        labels, best = trial, score
+                pca = PCA(n_components=2)
+                coords = pca.fit_transform(x)
+                comparisons = evaluate_partitions(x)
+                kmeans = comparisons["kmeans"]
+                labels = kmeans["assignments"]
+                best = kmeans["selected"]["silhouette"] if kmeans["selected"] else None
                 distances, neighbors = NearestNeighbors(n_neighbors=1).fit(x).kneighbors()
             ids = complete.index.tolist()
             results.append(
@@ -466,12 +479,14 @@ class FlightLibrary:
                     "cohort": list(cohort),
                     "features": columns,
                     "silhouette": best,
+                    "pca_explained_variance_ratio": pca.explained_variance_ratio_.tolist(),
+                    "algorithms": comparisons,
                     "points": [
                         {
                             "flight_id": identifier,
                             "pc1": float(coords[i, 0]),
                             "pc2": float(coords[i, 1]),
-                            "cluster": None if labels is None else int(labels[i]),
+                            "cluster": labels[i],
                             "nearest_flight": ids[neighbors[i, 0]],
                             "distance_z": float(distances[i, 0]),
                         }
@@ -480,6 +495,99 @@ class FlightLibrary:
                 }
             )
         return results
+
+    def _analytic_rows(self, rows=None):
+        # Resolve externally selected IDs against the catalog before accessing an archive.
+        catalog = self.search() if rows is None else self.compare([r["flight_id"] for r in rows])
+        for row in catalog:
+            if "band_exposure_s" not in row:
+                flight = load_flight(self.directory / row["archive"])
+                time = flight.frame.time.to_numpy(float)
+                dt = np.diff(time)
+                row.update(archive_statistics(flight, dt, dt <= _gap_limit(time)))
+        return catalog
+
+    def fleet(self, rows=None):
+        """Comparable telemetry exposure, calendar trends, flight-level correlations and quality."""
+        return collection_statistics(self._analytic_rows(rows))
+
+    def fleet_figure(self, rows=None):
+        from .fleet_plots import collection_figure
+
+        catalog = self._analytic_rows(rows)
+        return collection_figure(collection_statistics(catalog), self.similarity(catalog))
+
+    def baseline(self, flight_id, rows=None, *, points=51):
+        """Compare one archive with other context-matched flights in the supplied selection."""
+        if not 2 <= points <= 1001:
+            raise ValueError("Use 2-1001 progress points")
+        selected = self._analytic_rows([{"flight_id": flight_id}])[0]
+        cohort = context(selected)
+        candidates = self._analytic_rows(rows)
+        peers = [
+            r
+            for r in candidates
+            if r["flight_id"] != flight_id
+            and context(r) == cohort
+            and all(known(v) for v in cohort[:3])
+        ]
+        progress = np.linspace(0, 1, points)
+        target_provenance = selected["channel_provenance"]
+        observed = {}
+        curves: dict[str, list] = {c: [] for c in BANDS}
+        for row in [selected, *peers]:
+            flight = load_flight(self.directory / row["archive"])
+            frame = flight.frame
+            for channel in BANDS:
+                if channel not in frame or len(frame) < 2:
+                    continue
+                if row["channel_provenance"].get(channel) != target_provenance.get(channel):
+                    continue
+                if channel == "altitude" and not known(cohort[-1]):
+                    continue
+                curve = _progress_curve(frame, channel, progress)
+                if row["flight_id"] == flight_id:
+                    observed[channel] = curve
+                else:
+                    curves[channel].append(curve)
+        profiles = {}
+        for c, obs in observed.items():
+            counts = np.zeros(points, dtype=int)
+            quantiles = np.full((3, points), np.nan)
+            if curves[c]:
+                array = np.asarray(curves[c])
+                counts = np.isfinite(array).sum(axis=0)
+                covered = counts >= 2
+                if covered.any():
+                    quantiles[:, covered] = np.nanquantile(
+                        array[:, covered], [0.25, 0.5, 0.75], axis=0
+                    )
+
+            def available(items):
+                return [float(v) if np.isfinite(v) else None for v in items]
+
+            profiles[c] = {
+                "observed": available(obs),
+                "contributors": counts.tolist(),
+                "q1": available(quantiles[0]),
+                "median": available(quantiles[1]),
+                "q3": available(quantiles[2]),
+                "provenance": target_provenance.get(c),
+            }
+        return {
+            "flight_id": flight_id,
+            "context": list(cohort),
+            "selection_count": len(candidates),
+            "peer_ids": [r["flight_id"] for r in peers],
+            "progress_pct": (100 * progress).tolist(),
+            "metrics": peer_metrics(selected, peers),
+            "profiles": profiles,
+        }
+
+    def baseline_figure(self, flight_id, rows=None):
+        from .fleet_plots import baseline_figure
+
+        return baseline_figure(self.baseline(flight_id, rows))
 
     def comparison_figure(self, rows=None) -> go.Figure:
         """Compare measured flight traces and time at risk, limiting only the display."""
@@ -710,7 +818,7 @@ class FlightLibrary:
                     customdata=profile["contributors"],
                     hovertemplate="%{x:.0f}% · %{y:.0f} ft · %{customdata} flights<extra></extra>",
                     mode="lines",
-                    name=" / ".join(profile["cohort"]),
+                    name=" / ".join(profile["cohort"]) + " · " + profile["provenance"],
                     connectgaps=False,
                 ),
                 row=2,

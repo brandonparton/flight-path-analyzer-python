@@ -74,3 +74,65 @@ python scripts/benchmark_collection.py work/collection-scale --output work/colle
 ```
 
 For optional browser timing, install Playwright and run the same command against a new directory with `--browser msedge` or `--browser chrome` for an installed Chromium channel. The benchmark writes aggregate JSON suitable for comparison across machines.
+
+## Exposure, trends and comparable baselines
+
+The **Collection analytics** selector in a comparison report opens altitude, ground speed and airspeed distributions, recording quality, monthly trends, flight-level correlations and clustering results. Matched route and aircraft-type views appear when the selection has comparison groups. The Python API exposes the plotted inputs with `library.fleet(rows)`. Search filters choose the candidate flights.
+
+| View | Interpretation |
+| --- | --- |
+| Telemetry distributions | Each supported adjacent interval contributes its duration to the band containing the mean of its two endpoint readings. The chart averages each flight's percentage of covered time, giving a short, frequently sampled recording the same weight as a long flight. Hover for flight count and total covered seconds. Gaps, missing endpoints and negative speed readings contribute no exposure. Time spent crossing several bands inside one long sample interval is uncertain. |
+| Calendar trends | The first absolute telemetry timestamp determines the UTC recording month. Each point shows a median across qualifying flights with its contributor count. Relative clocks, filenames and archive dates supply no calendar evidence. Months without observations have no point. Synthetic timestamps describe the simulation calendar. |
+| Correlations | The heatmap reports Pearson correlation between flight-level summaries within one comparison context, with the pairwise number of eligible flights on hover. At least three flights and nonconstant measurements are required. The input method and provenance identify separate estimates. Correlations from small cohorts can change substantially with one additional flight. |
+| Route and aircraft comparisons | Route summaries hold source, aircraft type and datum fixed. Aircraft-type summaries hold source, route and datum fixed. Each cell gives the median and number of flights for a common measurement method. These are descriptive statistics. Differences in mission, weather and sampling may still influence the result. |
+| Recording quality | Per-flight gap counts, gap time, channel-specific temporal coverage, missing cells and range flags accompany the collection. Absent columns and missing readings in available columns remain distinct in the Python output. |
+
+Add `--baseline FLIGHT_ID` to compare one identified flight with the other eligible flights selected by the search. The selected flight may be outside the search results. Both an aircraft type and route must be known, and the altitude panel requires a shared, known altitude reference. Each metric reports its observed value, peer median, interquartile range, difference, eligible peer IDs and coverage in seconds. An empirical interquartile range is a middle-half description of these peers.
+
+```sh
+flight-intel search work/library --aircraft-type trainer --route valley
+flight-intel compare work/library --aircraft-type trainer --route valley --baseline FLIGHT_ID --output work/peers.html
+```
+
+Comparable whole-flight speed, altitude, distance and fuel metrics require full supported temporal coverage. Distance and fuel require matching calculation methods and channel provenance. Event frequency uses its scored exposure and requires the same model artifact digest. Channel profiles can use partial recordings. At each of 51 normalized time points, the selected flight is excluded from all peer statistics and at least two other eligible curves are required to show a median or quartiles. Hover to inspect the local contributor count. Unknown measurement provenance is identified explicitly and comparisons carrying that label deserve verification from the original source.
+
+The new archive summaries cache UTC recording start, channel provenance, time-band exposure and time-weighted means. Existing catalogs remain readable. The analytics library reconstructs absent summary fields on demand from the matching immutable Parquet recording, preserving its archived model identity and event counts.
+
+![Exposure distribution from twelve recorded synthetic trainer flights](screenshots/fleet-distributions.png)
+
+![Selected synthetic flight and leave-one-out baseline](screenshots/fleet-baseline.png)
+
+## Comparing clustering methods
+
+K-means, Ward agglomerative clustering and DBSCAN share the same standardized, comparable per-flight inputs. Duration, the observed peak altitude and eligible speed, distance and fuel metrics can contribute. Observed peak altitude depends on sampling and track coverage. PCA supplies a two-dimensional view with explained variance on each axis. Every clustering candidate is evaluated in the full input space.
+
+K-means and Ward try two through five groups, subject to the number of distinct flights and a minimum of two members in each group. DBSCAN tries three radii from the distribution of distances to the minimum-samples neighbor. A valid silhouette requires at least two non-noise groups of at least two flights each. K-means and Ward select the highest silhouette. DBSCAN selects the highest silhouette minus the fraction of flights assigned to noise. View every candidate's raw silhouette, cluster count, evaluated population and noise count in **Clustering evaluation**. A numeric group ID has meaning only within the selected cohort and algorithm. [Silhouette definition](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.silhouette_score.html) · [Ward linkage](https://scikit-learn.org/stable/modules/generated/sklearn.cluster.AgglomerativeClustering.html) · [DBSCAN density and noise](https://scikit-learn.org/stable/modules/generated/sklearn.cluster.DBSCAN.html)
+
+For cohorts above 1,000 flights, a repeatable sample of 1,000 controls pairwise costs for Ward and DBSCAN. K-means still fits the full cohort. Large silhouette calculations use a seeded sample supplemented with cluster representatives. The Python result distinguishes density noise (`-1`) from unevaluated or unsupported assignments (`None`). Similarity distances use standardized features before projection. Refit the analysis when changing the selected flights.
+
+## End-to-end inference and historical analytics benchmark
+
+The second scale experiment ran the trained v2 model on 1,000 synthetic flights with independent seeds, before summarizing and archiving each flight. It included two aircraft profiles, three routes, 20-minute to four-hour missions, sampling intervals of 2–30 seconds, missing airspeed and fuel channels, irregular gaps and controlled disturbances. Five hundred recordings included an explicit simulated UTC calendar. The two aircraft profiles had different clock availability in this workload. [Machine-readable timings, candidate models and environment](../experiments/history_inference.json)
+
+| Measurement | Executed result |
+| --- | ---: |
+| Observations scored for phases and anomalies | 526,830 |
+| Flights with an inserted gap | 333 |
+| Altitude predictions with a matched five-second target | 84,250 |
+| Generation and normalization | 11.83 s |
+| Inference, including forecast alignment and grouping | 66.74 s |
+| Summary and archival | 50.91 s |
+| Collection statistics for all flights | 0.71 s |
+| Cluster model comparison across all six cohorts | 0.21 s |
+| Leave-one-out baseline with 166 candidate peers | 1.59 s |
+| Wall time | 132.41 s |
+| Peak process working set, including native libraries | 258.90 MB |
+| SQLite catalog and normalized Parquet files | 77.74 MB |
+
+Across the six cohorts the selected K-means silhouettes were 0.602–0.638, Ward 0.604–0.638, and DBSCAN 0.545–0.701 on its retained flights. DBSCAN classified 3–25 flights as noise per cohort. The synthetic scenarios explicitly vary mission duration, producing structure that can drive all three algorithms. No operational cluster interpretation was validated. The detector produced 16,474 candidate events in these mixed-cadence recordings. This workload measures execution cost. Counted events include false alarms and cannot establish detector accuracy. Coarse clocks also restrict the number of usable five-second forecasts.
+
+Reproduce with a freshly trained v2 artifact from the reference experiment and an empty directory. The benchmark uses one process and one native compute thread. Results depend on CPU, filesystem and competing work.
+
+```sh
+python scripts/benchmark_history_inference.py work/scored-library work/experiment/model.joblib --output work/scored-results.json
+```
