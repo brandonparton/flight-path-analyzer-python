@@ -557,6 +557,6 @@ def phase_comparison_figure(comparison):
         height=820,
         margin=dict(t=135, b=35),
         template="plotly_white",
-        updatemenus=[dict(buttons=buttons, x=0, y=1.16, xanchor="left", yanchor="top")],
+        updatemenus=[dict(buttons=buttons, x=1, y=1.16, xanchor="right", yanchor="top")],
     )
     return fig

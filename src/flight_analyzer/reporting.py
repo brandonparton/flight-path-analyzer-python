@@ -111,7 +111,9 @@ def infer_recording(
         ):
             raise ValueError("Rolling calibration requires matching phase model identity")
         scored, events = analyze_rolling(flight.frame, flight.flight_id, inference.phase, rolling)
-        inference = inference.drop(columns=inference.columns.intersection(scored.columns)).join(scored)
+        inference = inference.drop(columns=inference.columns.intersection(scored.columns)).join(
+            scored
+        )
         spec = rolling.as_dict()
         signature = hashlib.sha256(
             json.dumps(spec, sort_keys=True, allow_nan=False).encode()
