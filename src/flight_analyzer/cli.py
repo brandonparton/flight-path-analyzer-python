@@ -1,0 +1,247 @@
+"""Command-line entry points for offline research workflows."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+from .evaluation import evaluate_saved, run_experiment
+from .history import FlightLibrary
+from .models import analyze, load_model
+from .reporting import analyze_flight, export_report, figure_html
+from .simulation import PROFILES, ROUTES, generate_flight
+from .telemetry import load_flight, save_parquet
+
+
+def _model_option(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--model", type=Path, help="Trusted, locally trained model.joblib")
+
+
+def _input(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("input", type=Path, help="Single-flight JSON, CSV or Parquet path")
+    parser.add_argument("--flight-id", help="Flight identifier for input without an ID")
+    parser.add_argument("--source", help="Source declaration for unlabeled input, e.g. simulated")
+
+
+def parser() -> argparse.ArgumentParser:
+    root = argparse.ArgumentParser(
+        prog="flight-intel", description="Offline flight telemetry research"
+    )
+    commands = root.add_subparsers(dest="command", required=True)
+    gen = commands.add_parser("generate", help="Generate a labeled synthetic flight")
+    gen.add_argument("output", type=Path, help="Destination .json file")
+    gen.add_argument("--seed", type=int, required=True)
+    gen.add_argument("--profile", choices=list(PROFILES), default="trainer")
+    gen.add_argument("--route", choices=list(ROUTES), default="valley")
+    gen.add_argument("--duration", type=int, default=1800, metavar="SECONDS")
+    gen.add_argument("--step", type=int, default=5, metavar="SECONDS")
+    gen.add_argument("--clean", action="store_true", help="Generate an undisturbed flight")
+    gen.add_argument("--events", type=int, default=3)
+    gen.add_argument("--cruise-height-ft", type=float)
+    gen.add_argument("--wind-kt", type=float)
+    gen.add_argument("--fuel-multiplier", type=float, default=1.0)
+    _input(commands.add_parser("validate", help="Inspect input quality and normalized metadata"))
+    ingest = commands.add_parser("import", help="Archive a normalized flight as Parquet")
+    _input(ingest)
+    ingest.add_argument("output", type=Path)
+    for name, help_text in [
+        ("train", "Train and benchmark on disjoint synthetic flights"),
+        ("evaluate", "Reproduce the held-out metrics for a saved run"),
+    ]:
+        sub = commands.add_parser(name, help=help_text)
+        sub.add_argument("directory", type=Path, help="Local experiment directory")
+        if name == "train":
+            sub.add_argument("--config", type=Path, help="Optional JSON experiment configuration")
+    perf = commands.add_parser("performance", help="Render charts from an executed benchmark")
+    perf.add_argument("benchmark", type=Path)
+    perf.add_argument("output", type=Path)
+    for name, help_text in [
+        ("analyze", "Print the flight summary as JSON"),
+        ("detect", "Print grouped anomaly events"),
+        ("report", "Export an interactive HTML, CSV or JSON report"),
+        ("archive", "Add a flight to a searchable local collection"),
+    ]:
+        sub = commands.add_parser(name, help=help_text)
+        _input(sub)
+        _model_option(sub)
+        if name == "report":
+            sub.add_argument("output", type=Path)
+        if name == "archive":
+            sub.add_argument("directory", type=Path)
+    for name in ["search", "compare"]:
+        sub = commands.add_parser(
+            name,
+            help="Filter a local collection" if name == "search" else "Compare historical flights",
+        )
+        sub.add_argument("directory", type=Path)
+        sub.add_argument("--aircraft-type")
+        sub.add_argument("--route")
+        sub.add_argument("--source")
+        sub.add_argument("--min-duration", type=float)
+        sub.add_argument("--max-duration", type=float)
+        if name == "compare":
+            sub.add_argument(
+                "--flight-id",
+                action="append",
+                help="Select an ID, repeat to compare multiple flights",
+            )
+            sub.add_argument("--output", type=Path, help="Standalone HTML dashboard")
+    return root
+
+
+def _json(value: Any) -> str:
+    return json.dumps(value, indent=2, allow_nan=False)
+
+
+def _write(path: Path, value: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(value, encoding="utf-8")
+
+
+def _distinct(output: Path, *inputs: Path | None) -> None:
+    for path in inputs:
+        if path is not None and (
+            path.resolve() == output.resolve()
+            or (output.exists() and path.exists() and output.samefile(path))
+        ):
+            raise ValueError("Output must be separate from input data and model files")
+
+
+def _collection(args: argparse.Namespace) -> object:
+    if not (args.directory / "flights.sqlite3").is_file():
+        raise ValueError("Collection does not exist; add a flight with archive first")
+    library = FlightLibrary(args.directory)
+    rows = library.search(
+        aircraft_type=args.aircraft_type,
+        route=args.route,
+        source=args.source,
+        min_duration_s=args.min_duration,
+        max_duration_s=args.max_duration,
+    )
+    if args.command == "search":
+        return rows
+    if args.flight_id:
+        selected = library.compare(args.flight_id)
+        visible = {row["flight_id"] for row in rows}
+        rows = [row for row in selected if row["flight_id"] in visible]
+    if args.output:
+        if args.output.suffix.lower() != ".html":
+            raise ValueError("Comparison dashboard requires an .html output path")
+        _write(
+            args.output,
+            figure_html(
+                "Historical flight comparison",
+                [library.figure(rows), library.comparison_figure(rows)],
+                f"{len(rows)} selected flights. Pooled profiles and clusters use comparable cohorts.",
+            ),
+        )
+    return {"flights": rows, "similarity": library.similarity(rows)}
+
+
+def run(args: argparse.Namespace) -> object:
+    command = args.command
+    if command == "generate":
+        if args.output.suffix.lower() != ".json":
+            raise ValueError("Synthetic flight output requires a .json filename")
+        if args.output.exists():
+            raise FileExistsError(f"Destination already exists: {args.output}")
+        flight = generate_flight(
+            args.seed,
+            profile=args.profile,
+            route=args.route,
+            duration_s=args.duration,
+            step_s=args.step,
+            anomalies=not args.clean,
+            event_count=args.events,
+            cruise_height_ft=args.cruise_height_ft,
+            wind_kt=args.wind_kt,
+            fuel_multiplier=args.fuel_multiplier,
+        )
+        _write(args.output, _json(flight))
+        return {
+            "flight_id": flight["flight_id"],
+            "rows": len(flight["records"]),
+            "output": str(args.output),
+        }
+    if command == "train":
+        if any((args.directory / name).exists() for name in ("model.joblib", "benchmark.json")):
+            raise FileExistsError("Choose a new directory to preserve the existing experiment")
+        result = run_experiment(args.directory, args.config)
+        return {
+            "splits": result["splits"],
+            "detector": result["selected_detector"],
+            "directory": str(args.directory),
+        }
+    if command == "evaluate":
+        return evaluate_saved(args.directory)
+    if command == "performance":
+        from .performance import benchmark_figures
+
+        if args.output.suffix.lower() != ".html":
+            raise ValueError("Model dashboard requires an .html output path")
+        benchmark = json.loads(args.benchmark.read_text(encoding="utf-8"))
+        _write(
+            args.output,
+            figure_html(
+                "Model evaluation",
+                benchmark_figures(benchmark),
+                f"Held-out {benchmark['dataset']} flights. Run settings and split membership are in the benchmark JSON.",
+            ),
+        )
+        return {"output": str(args.output)}
+    if command in ("search", "compare"):
+        return _collection(args)
+
+    batch = load_flight(args.input, flight_id=args.flight_id, source=args.source)
+    if command == "validate":
+        return {
+            "flight_id": batch.flight_id,
+            "source": batch.source,
+            "metadata": batch.metadata,
+            "quality": batch.quality,
+        }
+    if command == "import":
+        if args.output.suffix.lower() != ".parquet":
+            raise ValueError("Normalized archive requires a .parquet filename")
+        save_parquet(batch, args.output)
+        return {"flight_id": batch.flight_id, "output": str(args.output)}
+    model = load_model(args.model) if args.model else None
+    if command == "detect" and model is None:
+        raise ValueError("detect requires --model from a completed training run")
+    if command == "archive":
+        aligned, events = analyze(batch.frame, batch.flight_id, model)
+        return FlightLibrary(args.directory).add(
+            batch,
+            phases=aligned.phase,
+            events=events if aligned.anomaly_score.notna().any() else None,
+            scored=aligned.anomaly_score.notna(),
+        )
+    report, aligned = analyze_flight(batch, model)
+    if args.model:
+        with args.model.open("rb") as stream:
+            report["model"]["artifact_sha256"] = hashlib.file_digest(stream, "sha256").hexdigest()
+    if command == "analyze":
+        return report
+    if command == "detect":
+        return {k: report[k] for k in ("flight_id", "source", "model", "scored_rows", "events")}
+    _distinct(args.output, args.input, args.model)
+    export_report(batch, report, aligned, args.output)
+    return {"flight_id": batch.flight_id, "output": str(args.output)}
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parser().parse_args(argv)
+    try:
+        print(_json(run(args)))
+    except (OSError, ValueError, KeyError, EOFError) as exc:
+        print(f"flight-intel: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

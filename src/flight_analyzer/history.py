@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
+from plotly.colors import qualitative
 from plotly.subplots import make_subplots
 from sklearn.cluster import KMeans
 from sklearn.decomposition import PCA
@@ -24,6 +25,9 @@ from threadpoolctl import threadpool_limits
 
 from .features import flight_features, position_segments_nm, rule_phases
 from .telemetry import Flight, load_flight, save_parquet
+
+OVERLAY_FLIGHTS = 12
+OVERLAY_POINTS = 1500
 
 
 def _values(frame, column, low=-np.inf, high=np.inf):
@@ -73,8 +77,40 @@ def _interval_summary(dt, distance, mass, percent):
     }
 
 
+def _event_exposure(time, usable, events, scored):
+    exposure = count = rate = None
+    if scored is not None:
+        mask = np.asarray(scored)
+        if mask.shape != time.shape or mask.dtype.kind != "b":
+            raise ValueError("Supply one boolean detector score-availability flag per observation")
+        valid = usable & mask[:-1] & mask[1:]
+        exposure = float(np.diff(time)[valid].sum())
+        if events is not None:
+            count = 0
+            for event in events:
+                start = event.get("start_s")
+                if not isinstance(start, (int, float, np.number)) or not np.isfinite(start):
+                    count = None
+                    break
+                i = int(np.searchsorted(time, start))
+                left = 0 < i < len(time) and valid[i - 1]
+                right = i < len(valid) and time[i] == start and valid[i]
+                count += int(left or right)
+            if count is not None and exposure > 0:
+                rate = 3600 * count / exposure
+    return {
+        "scored_duration_s": exposure,
+        "rate_event_count": count,
+        "anomaly_events_per_scored_hour": rate,
+    }
+
+
 def summarize_flight(
-    flight: Flight, *, phases: Sequence[str] | None = None, events: Sequence[dict] | None = None
+    flight: Flight,
+    *,
+    phases: Sequence[str] | None = None,
+    events: Sequence[dict] | None = None,
+    scored: Sequence[bool] | None = None,
 ) -> dict:
     """Summarize supported adjacent intervals, retaining units, method and coverage."""
     frame = flight.frame
@@ -138,6 +174,7 @@ def summarize_flight(
         "phase_summary": phase_summary,
         "phase_durations_s": {phase: item["duration_s"] for phase, item in phase_summary.items()},
         "anomaly_events": None if events is None else len(events),
+        **_event_exposure(t, usable, events, scored),
         "quality": {
             **flight.quality,
             "gap_limit_s": gap_limit,
@@ -161,6 +198,17 @@ def _cohorts(rows):
             yield cohort, flights
 
 
+def _display_segments(values, indices, discontinuity):
+    """Insert visual breaks even if an invalid point or long gap was skipped by thinning."""
+    good = np.isfinite(values).all(axis=1)
+    breaks = discontinuity | ~good[:-1] | ~good[1:]
+    cumulative = np.r_[0, np.cumsum(breaks)]
+    insert_at = np.flatnonzero(np.diff(cumulative[indices]) > 0) + 1
+    selected = values[indices].copy()
+    selected[~good[indices]] = np.nan
+    return np.insert(selected, insert_at, np.nan, axis=0)
+
+
 class FlightLibrary:
     def __init__(self, directory: str | Path):
         self.directory = Path(directory)
@@ -178,9 +226,9 @@ class FlightLibrary:
                 "CREATE INDEX IF NOT EXISTS flights_context ON flights (source, aircraft_type, route)"
             )
 
-    def add(self, flight: Flight, *, phases=None, events=None) -> dict:
+    def add(self, flight: Flight, *, phases=None, events=None, scored=None) -> dict:
         """Publish the archive before its catalog row. Reanalysis can refresh the summary."""
-        summary = summarize_flight(flight, phases=phases, events=events)
+        summary = summarize_flight(flight, phases=phases, events=events, scored=scored)
         with tempfile.TemporaryDirectory(dir=self.archives) as workspace:
             staging = Path(workspace) / "flight.parquet"
             save_parquet(flight, staging)
@@ -212,7 +260,13 @@ class FlightLibrary:
                 if old:
                     previous = json.loads(old[1])
                     if events is None:
-                        summary["anomaly_events"] = previous["anomaly_events"]
+                        for name in (
+                            "anomaly_events",
+                            "scored_duration_s",
+                            "rate_event_count",
+                            "anomaly_events_per_scored_hour",
+                        ):
+                            summary[name] = previous.get(name)
                     if phases is None:
                         for name in ("phase_summary", "phase_durations_s"):
                             summary[name] = previous[name]
@@ -398,6 +452,178 @@ class FlightLibrary:
                 }
             )
         return results
+
+    def comparison_figure(self, rows=None) -> go.Figure:
+        """Compare measured flight traces and time at risk, limiting only the display."""
+        rows = self.search() if rows is None else list(rows)
+        identifiers = list(dict.fromkeys(row["flight_id"] for row in rows))
+        selected = self.compare(identifiers[:OVERLAY_FLIGHTS])
+        fig = make_subplots(
+            rows=2,
+            cols=2,
+            specs=[[{"type": "xy"}, {"type": "scene"}], [{}, {}]],
+            subplot_titles=(
+                "Individual altitude observations",
+                "Recorded trajectories",
+                "Time in each phase",
+                "Event starts per scored hour",
+            ),
+        )
+        alt_indices, elapsed, normalized = [], [], []
+        has_track = has_rate = False
+        max_samples = 0
+        for index, row in enumerate(selected):
+            flight = load_flight(self.directory / row["archive"])
+            frame = flight.frame
+            max_samples = max(max_samples, len(frame))
+            label = flight.flight_id
+            datum = str(row.get("altitude_reference") or "unknown reference")
+            color = qualitative.Dark24[index % len(qualitative.Dark24)]
+            common = dict(name=label, legendgroup=label)
+            time = frame.time.to_numpy(dtype=float)
+            minutes = (time - time[0]) / 60
+            progress = 100 * minutes / minutes[-1] if minutes[-1] > 0 else np.zeros_like(minutes)
+            choose = np.linspace(0, len(time) - 1, min(len(time), OVERLAY_POINTS), dtype=int)
+            gap = np.diff(time) > _gap_limit(time)
+            altitude = _values(frame, "altitude")
+            lat = _values(frame, "latitude", -90, 90)
+            lon = _values(frame, "longitude", -180, 180)
+            alt = _display_segments(np.column_stack((minutes, progress, altitude)), choose, gap)
+            legend_shown = False
+            if np.isfinite(alt[:, 2]).any():
+                alt_indices.append(len(fig.data))
+                elapsed.append(alt[:, 0].tolist())
+                normalized.append(alt[:, 1].tolist())
+                fig.add_trace(
+                    go.Scatter(
+                        **common,
+                        x=elapsed[-1],
+                        y=alt[:, 2],
+                        mode="lines+markers",
+                        connectgaps=False,
+                        marker=dict(size=3),
+                        line=dict(color=color),
+                        meta=datum,
+                        hovertemplate="%{y:.1f} ft · %{meta}<extra>%{fullData.name}</extra>",
+                    ),
+                    row=1,
+                    col=1,
+                )
+                legend_shown = True
+            track = _display_segments(
+                np.column_stack((lon, lat, altitude)), choose, gap | (np.abs(np.diff(lon)) > 180)
+            )
+            if np.isfinite(track[:, 2]).any():
+                fig.add_trace(
+                    go.Scatter3d(
+                        **common,
+                        x=track[:, 0],
+                        y=track[:, 1],
+                        z=track[:, 2],
+                        mode="lines+markers",
+                        marker=dict(size=2, color=color),
+                        line=dict(color=color),
+                        showlegend=not legend_shown,
+                        connectgaps=False,
+                        meta=datum,
+                        hovertemplate="%{y:.4f}°, %{x:.4f}° · %{z:.1f} ft · %{meta}<extra>%{fullData.name}</extra>",
+                    ),
+                    row=1,
+                    col=2,
+                )
+                legend_shown = has_track = True
+            phases = row["phase_durations_s"]
+            fig.add_trace(
+                go.Bar(
+                    **common,
+                    x=list(phases),
+                    y=[s / 60 for s in phases.values()],
+                    marker_color=color,
+                    showlegend=not legend_shown,
+                ),
+                row=2,
+                col=1,
+            )
+            rate = row.get("anomaly_events_per_scored_hour")
+            if rate is not None:
+                has_rate = True
+                fig.add_trace(
+                    go.Bar(
+                        **common,
+                        x=[label],
+                        y=[rate],
+                        marker_color=color,
+                        showlegend=False,
+                        customdata=[[row["rate_event_count"], row["scored_duration_s"]]],
+                        hovertemplate="%{y:.2f} per hour · %{customdata[0]} event starts in %{customdata[1]:.1f} scored s<extra>%{fullData.name}</extra>",
+                    ),
+                    row=2,
+                    col=2,
+                )
+
+        if alt_indices:
+            buttons = [
+                dict(
+                    label=label,
+                    method="update",
+                    args=[{"x": values}, {"xaxis.title.text": title}, alt_indices],
+                )
+                for label, values, title in (
+                    ("Elapsed time", elapsed, "Elapsed time (min)"),
+                    ("Flight progress", normalized, "Elapsed flight time (%)"),
+                )
+            ]
+            fig.update_layout(updatemenus=[dict(buttons=buttons, x=0, xanchor="left", y=1.17)])
+        else:
+            fig.add_annotation(
+                text="No observed altitude",
+                x=0.5,
+                y=0.5,
+                xref="x domain",
+                yref="y domain",
+                showarrow=False,
+            )
+        if not has_track:
+            fig.add_annotation(
+                text="No coincident position and altitude",
+                x=0.81,
+                y=0.80,
+                xref="paper",
+                yref="paper",
+                showarrow=False,
+            )
+        if not has_rate:
+            fig.add_annotation(
+                text="No recorded detector exposure",
+                x=0.5,
+                y=0.5,
+                xref="x3 domain",
+                yref="y3 domain",
+                showarrow=False,
+            )
+        title = f"Individual flight comparison · {len(selected)} of {len(identifiers)} selected"
+        if len(identifiers) > len(selected):
+            title += " (first 12 in selection order)"
+        subtitle = (
+            f"Up to {OVERLAY_POINTS:,} observations per trace"
+            if max_samples > OVERLAY_POINTS
+            else "All observations shown"
+        )
+        fig.update_layout(
+            title=dict(text=title, subtitle=dict(text=subtitle)),
+            height=840,
+            margin=dict(t=155),
+            barmode="group",
+            legend=dict(groupclick="togglegroup"),
+            scene=dict(
+                xaxis_title="Longitude (°)", yaxis_title="Latitude (°)", zaxis_title="Altitude (ft)"
+            ),
+        )
+        fig.update_xaxes(title_text="Elapsed time (min)", row=1, col=1)
+        fig.update_yaxes(title_text="Altitude (ft)", row=1, col=1)
+        fig.update_yaxes(title_text="Minutes", row=2, col=1)
+        fig.update_yaxes(title_text="Event starts / scored hour", row=2, col=2)
+        return fig
 
     def figure(self, rows=None) -> go.Figure:
         rows = self.search() if rows is None else list(rows)

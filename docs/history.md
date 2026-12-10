@@ -11,7 +11,9 @@ flight-intel search work/library --aircraft-type trainer --route valley --source
 flight-intel compare work/library --min-duration 1200 --max-duration 2400 --output work/comparison.html
 ```
 
-Open the HTML locally to explore the duration distribution, distance and fuel efficiency, and the mean altitude over flight progress. Two comparable flights support a mean profile. Four with varying measurements can support the similarity panel. Search uses inclusive durations in seconds. To compare particular flights, repeat `--flight-id` with the IDs printed by search.
+Open the HTML locally. The first figure shows the duration distribution, distance and fuel efficiency, and mean altitude by flight progress. Two comparable flights support a mean profile. Four with varying measurements can support the similarity panel. Search uses inclusive durations in seconds. To compare particular flights, repeat `--flight-id` with the IDs printed by search.
+
+The second figure overlays actual altitude observations and 3D trajectories. Select **Flight progress** to align flights of different lengths or **Elapsed time** to compare minutes from the start. Click a flight in the legend to toggle its altitude, trajectory, phase bars and event rate together. Read the altitude reference in the hover label before comparing heights. The view includes the first 12 flights in selection order and displays up to 1,500 observations from each. Lines break across gaps and missing measurements even when the display skips over them. The 3D view also breaks at the antimeridian. The stored recordings and metrics keep their original resolution.
 
 ## Reading the numbers
 
@@ -23,6 +25,7 @@ Open the HTML locally to explore the duration distribution, distance and fuel ef
 | Fuel used (percentage points) | Decreases between adjacent valid percentage readings are reported separately. A drop from 70% to 65% contributes five percentage points. This quantity has no mass equivalent without additional calibration. |
 | Efficiency | NM/kg and kg/NM use sums over the same intervals with usable distance **and** fuel mass. A zero denominator yields a missing ratio. Each phase has its own distance, fuel, efficiency and coverage. |
 | Quality and event count | Coverage fields give valid seconds for each quantity. The summary also gives missing readings, range violations, interval statistics and unobserved time. A missing event count means detection was not supplied. Zero means an event list was supplied and was empty. |
+| Event starts per scored hour | Both ends of an interval must have a detector score, and the interval must pass the gap check. The numerator counts event starts inside these intervals, including their endpoints. The denominator is their total duration in hours. The chart omits the rate when event timing or exposure is unknown, or exposure is zero. Hover to see the count and number of scored seconds behind a rate. |
 
 Compare coverage with total duration before interpreting a flight total. A partial track can have meaningful local efficiency and still understate the full trip distance. The median-based gap rule cannot establish a normal cadence from a single interval. The endpoint-to-endpoint distance also misses turns between sparse fixes.
 
@@ -32,7 +35,7 @@ Profiles group by source, aircraft type, route and altitude reference. Unknown s
 
 Similarity uses per-flight duration, mean ground speed, maximum altitude, distance and fuel mass when those features are comparable and vary across flights. Speed, fuel and distance totals need complete temporal coverage for their respective features. Distance and fuel also need a common calculation method. The library standardizes eligible features within a cohort, projects them into two dimensions with PCA, and evaluates K-means groups of size two or larger. The candidate with the highest silhouette score is reported. When no candidate meets the group-size rule, points can still be inspected without cluster assignments. Nearest-flight distances use the full standardized feature space. Separate PCA fits have different axes. The chart's cohort selector lets you view one fit at a time.
 
-Treat cluster assignments and silhouette as exploratory descriptions of the selected sample. They can change when the collection grows. They do not establish that an aircraft or flight was abnormal.
+Treat cluster assignments and silhouette as exploratory descriptions of the selected sample. They can change when the collection grows.
 
 ## Python access and storage
 
@@ -45,6 +48,13 @@ altitude = library.profiles(flights, channel="altitude")
 speed = library.profiles(flights, channel="ground_speed")
 fuel_flow = library.profiles(flights, channel="fuel_rate")
 groups = library.similarity(flights)
+overlay = library.comparison_figure(flights)
 ```
 
 Each summary references its recording under `archives/`. The filename is the SHA-256 of the Parquet bytes. An atomic file link publishes each finished archive before its catalog entry commits. Retrying the same flight ID with the same telemetry reuses the archive. An ID collision with different telemetry raises an error and keeps the stored flight intact. Supplying new phase or event results refreshes those summaries. To move a collection, copy both `flights.sqlite3` and `archives/` together after writers finish.
+
+## Verification
+
+The comparison was exercised with six clean synthetic trainer flights on the valley route, using seeds 1–6, a five-second interval and durations of 1,130–1,780 seconds in 130-second steps. The six-flight cohort's silhouette was 0.4525. In a headless Edge run, the offline HTML rendered both figures. Selecting flight progress changed the altitude axis to 0–100%, and toggling one flight hid its three available traces. No detector was used for those six flights, so the rate panel reported missing exposure.
+
+The history tests also cover irregular clocks, missing measurements, latitude bounds and the antimeridian, partial detector coverage, simultaneous imports and ID collisions. A fixture with a declared measured altitude channel in metres and a clock in milliseconds verifies conversion to feet and seconds through archive readback and chart rendering. These checks exercise the software's handling of measured units and synthetic fixtures.

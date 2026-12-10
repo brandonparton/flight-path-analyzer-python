@@ -20,6 +20,7 @@ dependencies = [
     "pyarrow>=16",
     "scikit-learn>=1.5",
     "joblib>=1.4",
+    "threadpoolctl>=3.1",
 ]
 
 
@@ -35,6 +36,7 @@ dev = [
 
 [project.scripts]
 flight-analyzer = "flight_analyzer.main:main"
+flight-intel = "flight_analyzer.cli:main"
 
 
 [tool.setuptools.packages.find]
@@ -49,8 +51,14 @@ check_untyped_defs = true
 target-version = "py311"
 line-length = 100
 
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
 [tool.coverage.run]
 source = ["flight_analyzer"]
 
 [tool.setuptools.package-data]
 flight_analyzer = ["assets/*"]
+
+[tool.setuptools.data-files]
+"share/flight-path-analyzer" = ["data/flight_data.json"]

@@ -145,3 +145,78 @@ def test_comparable_clusters_profiles_and_unknown_context(tmp_path):
     assert all(p["nearest_flight"] != p["flight_id"] for p in group["points"])
     assert len(group["points"]) == 6
     assert len(lib.figure(rows).data) >= 5
+
+
+def test_recorded_score_exposure_uses_both_interval_ends_and_rejects_unknown_event_times():
+    value = flight(time=[0, 10, 20, 30, 1000, 1010, 1020], altitude=np.arange(7))
+    scored = [True, True, False, True, True, True, False]
+    events = [{"start_s": t} for t in [0, 10, 20, 30, 500, 1005, 1020]]
+    summary = summarize_flight(value, scored=scored, events=events)
+    assert summary["anomaly_events"] == 7
+    assert summary["scored_duration_s"] == 20
+    assert summary["rate_event_count"] == 3
+    assert summary["anomaly_events_per_scored_hour"] == pytest.approx(540)
+    assert (
+        summarize_flight(value, scored=scored, events=[{}])["anomaly_events_per_scored_hour"]
+        is None
+    )
+    assert summarize_flight(value, scored=scored, events=[])["anomaly_events_per_scored_hour"] == 0
+    assert summarize_flight(value, events=events)["scored_duration_s"] is None
+    assert (
+        summarize_flight(value, scored=[False] * 7, events=[])["anomaly_events_per_scored_hour"]
+        is None
+    )
+    with pytest.raises(ValueError, match="boolean detector"):
+        summarize_flight(value, scored=[1] * 7)
+
+
+def test_measured_overlay_converts_units_and_breaks_at_missing_and_wrapped_positions(tmp_path):
+    lib = FlightLibrary(tmp_path)
+    measurements = pd.DataFrame(
+        {
+            "time": [0, 1000, 2000, 3000, 4000],
+            "altitude": [30.48, None, 60.96, 91.44, 121.92],
+            "latitude": [10, 10, 10, 10, 10],
+            "longitude": [178, 179, 179.99, -179.99, -179],
+        }
+    )
+    value = normalize_flight(
+        measurements,
+        flight_id="recorded",
+        source="research",
+        metadata={
+            "units": {"time": "ms", "altitude": "m"},
+            "provenance": {"altitude": "measured"},
+            "altitude_reference": "MSL",
+        },
+    )
+    summary = lib.add(
+        value, phases=["climb"] * 5, events=[{"start_s": 3}], scored=[True, False, True, True, True]
+    )
+    assert summary["quality"]["missing"]["altitude"] == 1
+    assert summary["scored_duration_s"] == 2
+    assert summary["anomaly_events_per_scored_hour"] == 1800
+    fig = lib.comparison_figure(lib.search())
+    alt, track, phase, rate = fig.data
+    np.testing.assert_allclose(np.asarray(alt.y)[np.isfinite(alt.y)], [100, 200, 300, 400])
+    assert np.isnan(track.z).sum() > np.isnan(alt.y).sum()
+    assert track.connectgaps is False
+    assert phase.y[0] == pytest.approx(4 / 60)
+    assert rate.y[0] == 1800
+    assert fig.layout.updatemenus[0].buttons[1].args[0]["x"][0][-1] == 100
+    assert "All observations shown" in fig.layout.title.subtitle.text
+
+
+def test_overlay_cap_and_thinning_preserve_skipped_measurement_gaps(tmp_path):
+    lib = FlightLibrary(tmp_path)
+    values = np.ones(3001)
+    values[1] = np.nan
+    lib.add(flight("long", time=range(3001), altitude=values), phases=["cruise"] * 3001)
+    for i in range(12):
+        lib.add(flight(f"short-{i}", time=[0, 1], fuel=[50, 49]), phases=["ground"] * 2)
+    fig = lib.comparison_figure(lib.search())
+    assert "12 of 13 selected" in fig.layout.title.text
+    alt = fig.data[0]
+    assert np.isfinite(alt.y).sum() <= 1500
+    assert np.isnan(alt.y[1])
+    assert any("No recorded detector exposure" == note.text for note in fig.layout.annotations)
