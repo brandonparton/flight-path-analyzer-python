@@ -73,6 +73,7 @@ BOUNDS = {
     "fuel_kg": (0.0, np.inf),
 }
 PROVENANCE = {"measured", "calculated", "estimated", "synthetic", "unknown"}
+CIRCULAR = {"heading", "wind_direction", "yaw", "roll", "longitude"}
 ARCHIVE_KEY = b"flight_analyzer.v1"
 
 
@@ -443,7 +444,7 @@ def smooth(flight: Flight, columns: Sequence[str], *, window_s: float) -> pd.Dat
         if output in frame:
             raise ValueError(f"Column '{output}' already exists")
         values = pd.Series(frame[col].to_numpy(), index=index)
-        if col in {"heading", "wind_direction", "yaw", "roll", "longitude"}:
+        if col in CIRCULAR:
             radians = np.deg2rad(values)
             sine = np.sin(radians).rolling(window).mean()
             cosine = np.cos(radians).rolling(window).mean()

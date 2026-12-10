@@ -115,7 +115,7 @@ table(
       v.unit,
       num(v.count, 0),
       num(v.minimum),
-      v.mean === undefined ? "—" : num(v.mean),
+      v.circular_mean === undefined ? (v.mean === undefined ? "—" : num(v.mean)) : num(v.circular_mean) + " (circular)",
       num(v.maximum),
     ]),
 );
@@ -378,7 +378,8 @@ const markerShapes = (xaxis = "x") =>
     fillcolor: "rgba(216,104,66,.13)",
     layer: "below",
   }));
-function trailingMean(values, circular) {
+function trailingMean(values, channel) {
+  const circular = ["heading", "yaw", "roll", "wind_direction"].includes(channel);
   let left = 0,
     total = 0,
     x = 0,
@@ -404,9 +405,9 @@ function trailingMean(values, circular) {
     update(v, 1);
     if (v == null || !count) return null;
     if (!circular) return total / count;
-    return Math.hypot(x, y) > 1e-8
-      ? ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360
-      : null;
+    if (Math.hypot(x, y) <= 1e-8) return null;
+    const angle = Math.atan2(y, x) * 180 / Math.PI;
+    return ["heading", "wind_direction"].includes(channel) ? (angle + 360) % 360 : angle;
   });
 }
 function signals() {
@@ -467,7 +468,7 @@ function signals() {
       "Trailing mean",
       trailingMean(
         mask(d[k]),
-        ["heading", "yaw", "wind_direction"].includes(k),
+        k,
       ),
       "#c08b25",
       primary,

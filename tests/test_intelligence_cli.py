@@ -164,3 +164,19 @@ def test_source_metadata_identity_has_readable_errors(tmp_path, capsys):
     )
     assert main(["validate", str(src)]) == 1
     assert "route must be a non-empty string" in capsys.readouterr().err
+
+
+def test_directional_summary_wraps_at_north_and_abstains_for_opposing_angles():
+    frame = pd.DataFrame(
+        {"time": [0.0, 5.0], "heading": [359.0, 1.0], "roll": [179.0, -179.0], "yaw": [0.0, 180.0]}
+    )
+    flight = normalize_flight(frame, flight_id="wrapped")
+    report, _ = analyze_flight(flight)
+    stats = report["telemetry_statistics"]
+    assert (
+        min(abs(stats["heading"]["circular_mean"] - 360), abs(stats["heading"]["circular_mean"]))
+        < 1e-8
+    )
+    assert abs(stats["roll"]["circular_mean"]) == pytest.approx(180)
+    assert "circular_mean" not in stats["yaw"]
+    assert report["correlations"]["fields"] == []

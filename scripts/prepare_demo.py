@@ -1,6 +1,7 @@
 """Reproduce the standalone flight, collection and evaluation reports for the README gallery."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -19,8 +20,12 @@ def prepare(directory: Path, experiment: Path | None) -> None:
         experiment = directory / "experiment"
         if not (experiment / "benchmark.json").exists():
             run_experiment(experiment)
-    model = load_model(experiment / "model.joblib")
     benchmark = json.loads((experiment / "benchmark.json").read_text(encoding="utf-8"))
+    artifact = experiment / "model.joblib"
+    with artifact.open("rb") as stream:
+        if hashlib.file_digest(stream, "sha256").hexdigest() != benchmark["model_sha256"]:
+            raise ValueError("Demo model checksum differs from the experiment record")
+    model = load_model(artifact)
     library = FlightLibrary(directory / "library")
     for i, seed in enumerate([108, 301, 302, 303, 304, 305, 306, 307]):
         scenario = generate_flight(
@@ -57,7 +62,7 @@ def prepare(directory: Path, experiment: Path | None) -> None:
         figure_html(
             "Model evaluation",
             benchmark_figures(benchmark),
-            f"{benchmark['splits']['test']['flights']} held-out synthetic flights. Each chart uses the recorded experiment results.",
+            f"{benchmark['splits']['test']['flights']} held-out {benchmark['dataset']} flights. Each chart uses the recorded experiment results.",
         ),
         encoding="utf-8",
     )

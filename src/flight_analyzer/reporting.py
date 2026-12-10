@@ -17,12 +17,12 @@ from plotly.offline import get_plotlyjs
 from .history import summarize_flight
 from .models import ModelBundle, analyze, future_rows
 from .output import write_text
-from .telemetry import UNITS, Flight
+from .telemetry import CIRCULAR, UNITS, Flight
 
 
 def parameter_correlations(frame: pd.DataFrame) -> dict:
     """Pairwise complete Pearson coefficients and pair counts for linear measurements."""
-    excluded = {"time", "latitude", "longitude", "heading", "yaw", "wind_direction"}
+    excluded = {"time", "latitude"} | CIRCULAR
     fields = [k for k in UNITS if k in frame and k not in excluded and frame[k].nunique() > 1]
     values = frame[fields]
     available = values.notna().astype(int)
@@ -90,7 +90,7 @@ def analyze_flight(
         analysis_model=info,
     )
     stats = {}
-    for field in UNITS.keys() & set(flight.frame) - {"time"}:
+    for field in sorted((UNITS.keys() & set(flight.frame)) - {"time"}):
         values = flight.frame[field].dropna()
         if not values.empty:
             stats[field] = dict(
@@ -100,9 +100,15 @@ def analyze_flight(
                 maximum=float(values.max()),
                 mean=float(values.mean()),
             )
-            if field in {"heading", "yaw", "wind_direction"}:
-                # A linear mean across north would give a misleading direction.
+            if field in CIRCULAR:
                 del stats[field]["mean"]
+                radians = np.deg2rad(values)
+                sine, cosine = np.sin(radians).mean(), np.cos(radians).mean()
+                if np.hypot(sine, cosine) > 1e-10:
+                    angle = float(np.rad2deg(np.arctan2(sine, cosine)))
+                    stats[field]["circular_mean"] = (
+                        angle % 360 if field in {"heading", "wind_direction"} else angle
+                    )
     report = {
         "application_version": version("flight-path-analyzer"),
         "flight_id": flight.flight_id,

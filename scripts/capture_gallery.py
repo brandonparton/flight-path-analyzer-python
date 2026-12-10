@@ -52,6 +52,10 @@ def capture(reports: Path, destination: Path, channel: str | None) -> None:
         screenshot("collection")
         page.goto((reports / "evaluation.html").resolve().as_uri())
         page.wait_for_selector(".js-plotly-plot")
+        assert page.locator(".js-plotly-plot").first.evaluate(
+            "e => e._fullLayout._size.h >= e.data[0].header.height + "
+            "e.data[0].cells.height * e.data[0].cells.values[0].length"
+        )
         screenshot("evaluation")
         page.locator(".panel").nth(3).scroll_into_view_if_needed()
         page.locator(".panel").nth(3).screenshot(path=destination / "detection-curves.png")

@@ -52,7 +52,8 @@ def _metrics_table(title: str, models: dict[str, dict], metrics: dict[str, str])
             cells={"values": cells, "align": "left", "height": 31},
         )
     )
-    fig.update_layout(title=title, height=134 + len(models) * 31)
+    # Reserve the title and bottom margins as well as every table row.
+    fig.update_layout(title=title, height=198 + len(models) * 31)
     return fig
 
 
