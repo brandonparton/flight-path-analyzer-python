@@ -622,9 +622,6 @@ def analyze(
     elif model.detector == "phase_z":
         z = standardized(x, result.phase.to_numpy(), model.phase_mean, model.phase_std)
     result["anomaly_score"] = scores[model.detector]
-    if aircraft_type is None and "aircraft_type" in frame:
-        profiles = frame.aircraft_type.dropna().unique()
-        aircraft_type = profiles[0] if len(profiles) == 1 else None
     result["anomaly_threshold"] = threshold_for(model, model.detector, aircraft_type)
     result["anomaly_flag"] = result.anomaly_score > result.anomaly_threshold
     for target, method in model.forecast_method.items():

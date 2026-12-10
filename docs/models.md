@@ -80,6 +80,18 @@ Validation selected the regression tree for each five-second target. Interval co
 
 On the held-out flights, AP from the six individual absolute forecast residuals ranged from 0.123 to 0.205. The selected multivariate detector scored 0.634. The benchmark records each target's residual histogram, calibration half-width, R², RMSE, MAE and coverage for all five methods. [Forecast and anomaly scores](../experiments/benchmark.json)
 
+### Does adding forecast error improve detection?
+
+A separate cohort of 18 previously unused synthetic flights contained 42 injections over 8.39 hours. We fixed the deployed model and its original validation calibration, then compared all methods on 6,041 jointly scorable observations. The detector margin subtracts the aircraft-type cutoff from the raw score. The residual method takes the largest absolute forecast error after scaling each channel by its empirical interval half-width. The combined score takes the larger of the two validation-scaled margins. It uses a new cutoff derived solely from clean observations in the original validation set. [Protocol](model-selection.md#separate-residual-fusion-experiment)
+
+| Method | Average precision | Point recall | Labeled events detected | False events/hour |
+| --- | ---: | ---: | ---: | ---: |
+| Detector margin | 0.651 | 0.446 | 29/42 | 3.22 |
+| Maximum forecast residual | 0.206 | 0.013 | 5/42 | 4.65 |
+| Combined maximum | 0.565 | 0.294 | 21/42 | 3.93 |
+
+Adding the six forecast residuals with this fixed rule reduced event recall and raised false-alert frequency. The application continues to display forecast errors alongside the selected detector's independent event score. [All metrics and fresh flight hashes](../experiments/residual-fusion.json)
+
 ### Sensitivity to the forecast horizon
 
 At 5, 15, 30 and 60 seconds the selected altitude estimator had MAE of 5.12, 14.16, 32.38 and 80.66 ft. The corresponding fuel-flow MAEs were 5.53, 9.21, 12.88 and 15.24 kg/h. The separate horizon study refits every target and estimator at each horizon. These horizons share a test sample of flights and represent sensitivity on that cohort. [All 120 method–target–horizon results](../experiments/horizons.json)
@@ -99,6 +111,7 @@ flight-intel train work/reference --config configs/experiment.json
 flight-intel evaluate work/reference
 flight-intel performance work/reference/benchmark.json work/reference/performance.html
 python scripts/benchmark_horizons.py --reference work/reference/benchmark.json --output work/horizons.json --html work/horizons.html
+python scripts/benchmark_residuals.py work/reference --output work/residual-fusion.json
 ```
 
 The reference run used Python 3.14.7, scikit-learn 1.10.0, NumPy 2.5.5 and pandas 3.1.2. Training and calibration took 7.32 seconds, evaluation took 4.75 seconds and median analysis latency was 63.7 ms per test flight on the reference machine. Source dataframes occupied 3,037,864 bytes by pandas deep accounting. Features, model state and interpreter allocations are additional. Timings vary with hardware and load. A second independent training run reproduced all numeric metrics, split hashes, thresholds and selections. The earlier two-target study remains accessible in the archive. Compatible format-1 bundles replay their original feature sets and evaluation metrics. [Original benchmark](../experiments/benchmark-v2.json) · [Original horizon study](../experiments/horizons-v2.json)
