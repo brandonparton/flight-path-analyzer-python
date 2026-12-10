@@ -1,122 +1,102 @@
-# Overnight development report
-
-## Full-product follow-up
-
-The previous candidate and benchmark are recorded below. The follow-up started at `97ca594` with 263 tests passing locally and two Windows symlink skips. Independent validation, multi-target modeling, collection analytics and report interaction are in development.
-
-**Flight Path Analyzer 3.0 · December 9–10, 2026 · development candidate 3.0.0.dev0**
+# Flight Path Analyzer 3.0 development report
 
 ## Executive summary
 
-The original public repository now has a working offline research platform on `feature/flight-intelligence`. The v2 viewer still runs. The new command imports partial telemetry, trains and evaluates models, explains grouped anomaly events, compares historical flights and writes portable reports. The development branch is available for review in [draft PR #12](https://github.com/brandonparton/flight-path-analyzer-python/pull/12).
+The original public Flight Path Analyzer repository now contains an offline research application with a native flight library, telemetry ingestion, phase and anomaly models, forecasts, historical comparisons and reproducible reports. The original viewer and its history are preserved. The development version is `3.0.0.dev0`. [Development branch](https://github.com/brandonparton/flight-path-analyzer-python/tree/feature/flight-intelligence) · [Draft PR #12](https://github.com/brandonparton/flight-path-analyzer-python/pull/12)
 
-The strongest result is the phase classifier on held-out synthetic flights. The most important limitation is the detector's uneven sensitivity. It found two-thirds of injected events, missed all four pitch disturbances and produced markedly more false events on the commuter profile. Measured data has been imported successfully. Its lack of reference labels leaves real-world accuracy unverified. [Technical report](docs/models.md) · [Measured-data assessment](docs/research/external-validation.md)
+Measured data materially changed the interpretation of the synthetic benchmark. On an expert-labeled Cessna flight, phase rules outperformed the synthetic-trained forest. On measured UAV clips, the synthetic detector exceeded its threshold through most normal observations. Holding out an entire collection date while calibrating on controls from other dates reduced false positives, but the false-alarm rate still limits use to exploratory research. [Measured results and protocol](docs/research/independent-transfer.md)
 
-To inspect the software locally, install the branch and run `python scripts/prepare_demo.py work/gallery`. Open `work/gallery/flight-report.html` for the interactive trajectory, `collection.html` for eight comparable flights, or `evaluation.html` for the model results. The session's prepared copies are under `work/review/` in the working checkout.
+## Run the product
 
-## Milestone progress
+```bash
+python -m pip install -e ".[dev,browser]"
+python -m playwright install chromium
+python scripts/prepare_demo.py work/gallery
+flight-intel desktop work/gallery/library --model work/gallery/experiment/model.joblib
+flight-intel report work/gallery/example.json work/gallery/flight.pdf --model work/gallery/experiment/model.joblib
+```
 
-| Milestone | Status | Verified delivery |
-| --- | --- | --- |
-| 1. Foundation | Complete for the MVP | Confirmed repository, license, history and public visibility. Ran the v2 application and all 130 original tests. Added source-aware JSON, CSV and Parquet processing. |
-| 2. Flight analytics | Complete for the MVP | Seeded aircraft scenarios, causal features, seven phase labels, rules and supervised classifiers, and phase-colored paths. |
-| 3. Anomaly detection | Complete for the MVP | Twelve injection types, seven detector comparisons, calibrated thresholds, grouped events, peak-feature inspection and event navigation. |
-| 4. Predictive analytics | Complete for the MVP | Fixed-horizon altitude and fuel-flow forecasts, persistence comparisons, empirical intervals and residuals. Synthetic remaining-fuel projection uses origin mass and forecast flow. |
-| 5. Historical analytics | Complete for the MVP | Indexed SQLite catalog, immutable Parquet archives, search by aircraft/route/source/duration/phase, aligned cohort profiles, individual path comparisons, PCA and clustering. |
-| 6. Interface and reporting | Complete for the MVP | Local Plotly playback, event and data-quality views, observed/expected telemetry, comparison and evaluation dashboards, HTML/CSV/JSON export. |
-| 7. Engineering quality | Review candidate | Tests, cross-version CI, wheel and source builds, recorded benchmarks, browser captures, acquisition notes, technical report and handoff. |
+The session checkout has prepared HTML, CSV, JSON and PDF files under `work/full-product/` and its trusted model under `.runs/full-product/`. These generated files stay local. Screenshots in Git come from running software. The legacy entry point remains `flight-analyzer flight_data.json`.
 
-Excel ingestion, native PDF export, a dedicated desktop shell and deep sequence models remain outside this candidate. These choices keep the review centered on the tested offline workflow. [Decision record and alternatives](REVIEW.md)
+## Milestones
 
-## Machine learning results
-
-The reference experiment contains 62 synthetic flights and 20,958 observations. It fits transformations and models on 32 normal flights, selects thresholds and forecast methods on 12 validation flights and measures performance on 18 held-out flights. Ten test flights use the plateau route, absent from training. A curated-manifest workflow also accepts independently labeled recordings. It enforces source consistency, parent-mission separation and known-aircraft UTC overlap checks. [Training methodology and independent reproduction](docs/models.md)
-
-| Task | Result | Interpretation |
-| --- | --- | --- |
-| Phase classification | RF accuracy 0.9885 and macro-F1 0.9858. Rules 0.7353, logistic regression 0.9699, tree 0.9699 macro-F1. | Within 15 seconds of an annotated boundary, transition recall was 0.963 and precision was 0.839. |
-| Detection | Validation-selected phase Z-score found 28/42 events. Average precision 0.525, point precision 0.728, point recall 0.333, point F1 0.457. | At the chosen threshold, 29 false events across 7.93 flight hours (3.66/hour). Isolation Forest found 9/42 and PCA reconstruction found 25/42. |
-| Five-second altitude | Ridge MAE 5.85 ft and RMSE 14.68 ft. Persistence MAE 46.75 ft. | The nominal 90% validation interval covered 87.7% of held-out targets. |
-| Five-second fuel flow | Persistence MAE 5.76 kg/h. Ridge MAE 6.95 kg/h. | Validation MAE selected persistence. Interval coverage on test flights was 89.3%. |
-
-The detector found all six missing-telemetry events and all five trajectory offsets. It found zero of four pitch excursions. False events per hour were 6.65 on commuter flights and 0.52 on trainers. The event-level hit rate gives credit for any overlap with a labeled interval. The median delay applies only to detected events. Use the per-category counts and precision–recall curve when discussing the result. [Machine-readable metrics, manifests and error histograms](experiments/benchmark.json) · [Model card](MODEL_CARD.md)
-
-The local reference run took 1.30 s for preparation, 1.66 s for training and calibration, and 1.32 s for evaluation. Median end-to-end inference on one held-out flight was 43.4 ms. Raw dataframes occupied 2.99 MB by pandas accounting. Peak process memory was not measured. Locally persisted models can be reproduced in seconds. Git contains the experiment record and training configuration. [Reference environment](experiments/reference-constraints.txt)
-
-A sensitivity experiment reused the frozen reference splits and varied the horizon. Ridge altitude MAE was 5.85, 18.24, 45.20 and 116.45 ft at 5, 15, 30 and 60 seconds. Persistence gave 46.75, 137.84, 275.18 and 554.69 ft. Fuel-flow persistence had the lowest MAE at all four horizons. The recorded valid-pair counts decline from 5,711 to 5,513. [Horizon study](experiments/horizons.json)
-
-## Data engineering and scale
-
-- **Raw inputs and quality.** The loader retains original source hashes, unknown channels, missing observations and anomalous values. It normalizes declared units and absolute timestamps, flags physical-range violations and rejects ambiguous duplicate or decreasing timestamps. Resampling and trailing smoothing operate on explicit derived views. [Data contract](docs/telemetry.md)
-- **Measured-data check.** A historical NOAA research bulletin contributed 20 observations covering 570 seconds. The adapter retained source quality flags, converted units and reproduced 43.74 NM of observed track. All phase estimates were unknown. The five-second forecast had no matching target timestamps at the recorded 30-second cadence. [Evidence and reproduction](docs/research/external-validation.md)
-- **Storage.** One 100,000-row fixture took a median 160.4 ms to import from CSV and 8.57 ms from Parquet on the recorded system. Its respective file sizes were 4.25 MB and 2.09 MB. [Storage benchmark](experiments/storage.json)
-- **Historical workload.** A separate run archived 1,000 synthetic flights, 140,580 observations and 35.24 MB of catalog and archives. Summary calculation and archival took 41.18 s with supplied phase labels. An indexed query returned 167 comparable flights in 6.56 ms. K-means suggested two groups within that cohort, with silhouette 0.465. This describes feature-space separation for that workload. [Query plan and full benchmark](experiments/collection.json)
-- **Fuel accounting.** Summaries distinguish percentage-point changes, remaining mass and integrated mass flow. Distances and fuel efficiency use supported observation intervals, with coverage reported per phase. Trajectory-only input has no verified fuel mass or flow. [Historical calculations](docs/history.md)
-
-## Software quality and review findings
-
-The original suite passed before implementation. The expanded suite covers input boundaries, numerical units, independent splits, sparse measurements, causality, saved model checksums, event grouping, archive concurrency, historical comparisons, report exports and CLI behavior. Cross-version CI runs Ruff, format checks, mypy, coverage, builds and installed-wheel commands. Local browser verification exercises offline rendering, navigation, phase filtering, playback and actual/expected chart controls. [CI workflow](.github/workflows/quality.yml) · [Branch checks](https://github.com/brandonparton/flight-path-analyzer-python/pull/12/checks)
-
-The final local Windows suite completed with **263 passed, two skipped and zero failures**. The two skipped file-symlink checks require Windows symlink creation privilege. The Windows directory-junction case passed. Statement coverage was **95% across the package** and **97% across ingestion, simulation, features, models and history**. Ruff lint and formatting checks passed. Mypy passed for all 18 package source files. The package built as both a wheel and a source distribution. The saved reference model reproduced the classification, anomaly, forecast and subgroup results in the checked-in benchmark.
-
-**Hosted CI passed on both supported test versions.** Ubuntu ran all **265 tests on each of Python 3.11 and 3.14**, including the browser regression and both file-symlink cases. Both jobs passed lint, format validation, type checking, package builds and the installed-wheel smoke test at implementation commit `b637cae`. [Verified GitHub Actions run](https://github.com/brandonparton/flight-path-analyzer-python/actions/runs/48486706511)
-
-A fresh noneditable install from a built wheel ran the bundled legacy sample from outside the repository. It generated both original figures, trained a reduced 6/4/4 split, verified the model digest and scored 181 rows in a new standalone report. The development pass also fixed long-gap timeline attribution, lines crossing the antimeridian, rearchival of inconsistent inference results, same-file CSV column collisions, Windows newline handling and competing generated-file publication.
-
-## Visual evidence
-
-![Flight trajectory, phases and playback](docs/screenshots/trajectory.png)
-
-| Observed and expected telemetry | Detection and event list |
+| Milestone | Implemented and verified |
 | --- | --- |
-| ![Observed and predicted altitude plus residuals](docs/screenshots/telemetry.png) | ![Anomaly detector scores and event list](docs/screenshots/anomalies.png) |
+| 1 · Foundation | Reviewed repository identity, architecture, dependencies, data, history and license. Ran both original plots and 130 original tests. Added normalized JSON, CSV, Excel and Parquet ingestion, UTC normalization, field provenance, immutable storage, validation and optional processing views. |
+| 2 · Flight analytics | Two fictional aircraft profiles, three routes, seed-controlled dynamics, independent climb/descent controls, twelve injection categories, causal features, curvature and seven phase labels. Compared rules, linear and tree classifiers on disjoint flights. |
+| 3 · Anomaly detection | Statistical and ML detector comparisons, grouped events, phase-aware thresholds, profile calibration, peak explanations, rolling baselines and an experiment with forecast residuals. Verified synthetic and measured performance, missing coverage and the distinction between overlap and a new alarm. |
+| 4 · Predictive and fuel analytics | Six forecast channels, empirical intervals and residuals, spherical constant-track projections, supported fuel depletion, flow, fuel by phase, efficiency and simulated remaining mass. Compared candidates at four horizons. |
+| 5 · Historical analytics | Search, speed/altitude distributions, matched route and aircraft comparisons, quality, correlations, UTC trends, phase comparisons, leave-one-flight-out references, K-means, Ward and DBSCAN. Timed the model-scored workflow on 1,000 heterogeneous recordings. |
+| 6 · Analyst interface | Native Tk library, legacy viewer, phase-linked trajectory and telemetry, playback, shared time windows, event navigation and model/fleet dashboards. Exercised actual widgets and browser plots and printed flight, fleet and model reports. |
+| 7 · Engineering and handoff | Automated unit, integration, browser and desktop checks, CI, wheel installation, model card, technical paper, experiment manifests, screenshots, walkthrough and maintainer decisions. |
 
-| Historical cohort | Held-out model comparison |
+## Executed model studies
+
+The reference split contains **32 training flights (11,233 rows)**, **12 validation flights (3,919 rows)** and **18 independent synthetic test flights (6,146 rows)**. Clean training flights supply dynamics and phase targets. Validation determines cutoffs, confirmation, forecast selection and intervals. Test flights use different seeds. The run records IDs, configuration, software versions and model digest. [Research report](docs/models.md) · [Selection protocol](docs/model-selection.md) · [Synthetic benchmark](experiments/benchmark.json)
+
+| Task | Executed result | Interpretation |
+| --- | --- | --- |
+| Phase classification | Forest accuracy **0.9964**, macro-F1 **0.9961**. Rules macro-F1 **0.7278**. | Five-second confirmation improved transition precision from 0.922 to 0.973 and lowered macro-F1 to 0.963. Validation selected immediate output. |
+| Anomaly detection | Phase z-score found **27/42** injections over **8.51 hours**, with **22 false events (2.58/h)**. Point precision **0.808**, recall **0.360**, average precision **0.634**. | A pooled cutoff found 30 events with 28 false events. The selected detector found 1/4 pitch excursions and 0/4 sensor drifts. |
+| Five-second forecasts | MAE was **5.12 ft** altitude, **1.02 kt** airspeed, **1.04 kt** ground speed, **54.81 ft/min** vertical speed, **0.517°** pitch and **5.53 kg/h** fuel flow. | Persistence MAEs were 45.38 ft, 1.61 kt, 1.61 kt, 67.90 ft/min, 0.593° and 5.60 kg/h. Independent decision trees won validation at five seconds. Fuel improvement was small. |
+| Rolling statistical baseline | On a separate mixed holdout it found 22/42 events versus 30/42 for the phase z-score. In the targeted 16-flight challenge it produced new alarms for 8/16 drifts and 5/16 pitch excursions versus 7/16 and 2/16. | The rolling score needs contiguous historical observations within a phase. Coverage, false alarms and detection latency accompany each result. [Rolling study](docs/rolling-detector.md) |
+| Residual fusion | On 18 additional synthetic flights, the default detector found 29/42 events. Adding forecast residuals found 21/42. | Fusion also increased false alarms from 3.22 to 3.93/hour. Retained the simpler default. |
+| Measured Cessna | On **3,060** comparable rows of **3,781**, forest accuracy **28.2%**, rules **64.4%**. Altitude AGL MAE **13.75 ft**, persistence **18.02 ft**. | One recording. The broader en-route label has no exact crosswalk. The nominal 90% altitude interval covered **57.9%**. |
+| Measured UAV | On **46 ALFA sequences** (36 fault, 10 control), the selected detector flagged **93.7%** of normal observations. **19/36** faults had a newly starting post-onset alarm. | A secondary leave-one-field-date-out study reduced control-only FPR from 95.36% to 1.05% and found 20/36 post-onset alarms. The remaining 71.7 control alarm starts/hour uses only 9 min 12 s of controls. |
+
+Saved-model evaluation reproduced classification, anomaly, forecast and subgroup results exactly. Independent training reproduced the reference model bytes in the recorded environment. Reference training/calibration took 7.32 seconds, test evaluation 4.75 seconds and median inference 63.7 ms per held-out flight. [Horizon study](experiments/horizons.json) · [Residual study](experiments/residual-fusion.json) · [Measured calibration](experiments/external-calibration.json)
+
+## Data engineering and performance
+
+The importer retains source digests, fields, provenance, units, quality flags and annotations. Ground speed and airspeed remain separate. Immutable Parquet holds normalized observations. SQLite indexes metadata and summaries. Time-weighted comparisons preserve measurement provenance and matched cohorts. Historical references exclude the selected flight. Fuel mass, percentage and integrated flow have different coverage requirements. [Telemetry contract](docs/telemetry.md) · [Sources and licenses](docs/research/data-sources.md) · [Fleet methods](docs/history.md)
+
+The final full-inference workload completed in **126.76 seconds**, with a **273.78 MB** peak process working set. It spent 68.31 seconds on model inference and 43.00 seconds on summaries and archival. It compared 1,000 cruise recordings in 42 matched metric groups in 0.18 seconds. The workload scores and archives **526,830 observations across 1,000 synthetic flights**, including 333 with gaps and 500 with explicit synthetic UTC. It records peak process memory and separate generation, inference, archive and comparison timings. Flights span roughly 20 minutes to four hours. An earlier 100,000-row throughput fixture imported in median 160 ms from CSV and 8.6 ms from Parquet with OS caching permitted. [Full workload](experiments/history_inference.json) · [Storage timings](experiments/storage.json)
+
+## Quality and visual evidence
+
+The earlier candidate passed 265 tests on Ubuntu Python 3.11 and 3.14. The final local Windows suite passed **315 tests** with two file-symlink privilege skips and zero failures. Statement coverage was **96% across the package and 98% across the expanded core analytical modules**. Ruff lint and format checks and mypy on all 32 package modules passed. A source distribution and wheel built successfully. Hosted results for the exact review commit are available in the PR checks. Regression tests exercise workbook identity, interrupted or competing writes, source integrity, desktop batch imports, phase filtering, sparse data, unscored phases, forecast gaps and PDF graphics. Three offline PDF exports were rendered and inspected: the individual flight report, a phase-filtered historical comparison and the model evaluation report. The original viewer loads the packaged sample from an installed wheel. [Quality workflow](.github/workflows/quality.yml) · [PR checks](https://github.com/brandonparton/flight-path-analyzer-python/pull/12/checks)
+
+| Desktop library | Phase-colored trajectory |
 | --- | --- |
-| ![Historical flight comparison and cohort chart](docs/screenshots/collection.png) | ![Confusion matrix and model metrics](docs/screenshots/evaluation.png) |
+| ![Actual native flight library](docs/screenshots/desktop.png) | ![Actual trajectory and playback](docs/screenshots/trajectory.png) |
+| ![Observed and predicted signals](docs/screenshots/telemetry.png) | ![Anomaly events and scores](docs/screenshots/anomalies.png) |
+| ![Matched fleet distributions](docs/screenshots/fleet-distributions.png) | ![Flight compared with peers](docs/screenshots/fleet-baseline.png) |
 
-The gallery uses actual generated HTML opened in Chromium with outbound HTTP/S blocked. [Walkthrough GIF](docs/screenshots/walkthrough.gif) · [Held-out detector curves](docs/screenshots/detection-curves.png) · [Reproduction commands](docs/architecture.md)
+[Model comparison screenshot](docs/screenshots/evaluation.png) · [Walkthrough GIF](docs/screenshots/walkthrough.gif) · [Measured results chart](docs/research/external-transfer.png)
 
 ## GitHub activity
 
-The public repository remains under `brandonparton/flight-path-analyzer-python`. Development started at `d7ca43d` on main, followed its existing history, and targets maintainer review on a dedicated branch. New implementation commits identify OpenAI Codex as the author. The original package author and license remain intact. [Repository](https://github.com/brandonparton/flight-path-analyzer-python) · [Development branch](https://github.com/brandonparton/flight-path-analyzer-python/tree/feature/flight-intelligence) · [Draft PR #12](https://github.com/brandonparton/flight-path-analyzer-python/pull/12)
+Development started at `d7ca43d` on the original public repository. Implementation commits use OpenAI Codex attribution. The PR remains a draft. [Repository](https://github.com/brandonparton/flight-path-analyzer-python) · [Branch](https://github.com/brandonparton/flight-path-analyzer-python/tree/feature/flight-intelligence) · [PR and commit history](https://github.com/brandonparton/flight-path-analyzer-python/pull/12/commits) · [Earlier development report](https://github.com/brandonparton/flight-path-analyzer-python/blob/97ca594b82f9caf3dbca0c022866871866d30979/OVERNIGHT_REPORT.md)
 
-| Commit | Checkpoint |
+| Commit | Delivery |
 | --- | --- |
-| `573ef33` | Original test and application baseline |
-| `7282573`, `9945161` | Normalized ingestion and seeded disturbance generation |
-| `3a734ce`, `4c79c0b` | Executed model benchmark and historical cohort engine |
-| `38cf7ad`, `c2f5e65` | Measured NOAA adapter and interactive offline reports |
-| `77be145`, `855ba15` | CI, wheel validation and curated dataset training |
-| `357b64f`, `f1846d0` | Gap handling, attribution, output integrity and 1,000-flight benchmark |
-| `561e435` | Screenshot gallery, contributor guide and model card |
-| `61060ec`, `ad31c60` | Four-horizon study, angular summaries and model-table display |
-| `b637cae` | Recovery and integrity of concurrent model/benchmark publication |
-
-The PR commit list includes subsequent experiment and review fixes. [Current commit list](https://github.com/brandonparton/flight-path-analyzer-python/pull/12/commits)
+| `c076687` | Named Excel worksheets and archival provenance |
+| `ed04e24` | Six-target forecasts, model selection and fresh benchmark |
+| `b6f24d1`, `c999c45` | Matched fleet statistics, clustering, timed inference and calibration metadata |
+| `2c445ae`, `1561583` | Residual-fusion, independently measured transfer and control calibration studies |
+| `b379093`, `b42a3ae` | Causal forecast and transition edge cases, user-controlled disturbances |
+| `410077b`, `37de889` | Linked plots, local desktop, multi-format export, native and PDF verification |
+| `e6cde9f`, `4baaa0c` | Phase-specific fleet statistics, optional rolling detector and challenge evaluation |
 
 ## Learning and technical handoff
 
-1. **Start at a single observation.** Follow `load_flight` into `normalize_flight`. Distinguish units, source identity and measurement provenance. An absent airspeed should yield a missing input even when ground speed is known. [Ingestion](src/flight_analyzer/telemetry.py)
-2. **Trace one prediction.** `flight_features` computes rolling values from trailing observations using elapsed seconds. `future_rows` pairs an origin with a target at the requested horizon. The model estimates an increment from origin features and adds it to the origin value. [Features](src/flight_analyzer/features.py) · [Training and inference](src/flight_analyzer/models.py)
-3. **Explain one event.** Identify the inferred phase, phase reference, standardized feature deviation and score threshold. Consecutive flagged observations become a single event. Changes in the number of events and changes in the number of flagged observations answer different questions. [Evaluation](src/flight_analyzer/evaluation.py)
-4. **Inspect an efficiency number.** Check which intervals contain both usable distance and fuel, which source provided the fuel quantity and how much elapsed time those intervals cover. Group comparable aircraft, routes and sources before standardization and PCA. [Collection engine](src/flight_analyzer/history.py)
-5. **Reproduce an export.** Inspect the raw-file hash, phase/detector settings, artifact digest and aligned inference rows. Change one report view in the bundled assets, then rerun the browser capture to confirm the result. [Reporting](src/flight_analyzer/reporting.py) · [Browser capture](scripts/capture_gallery.py)
+* **Ingestion.** Start in `telemetry.py`. A valid clock is required before computing differences or aligning channels. The source hash follows the recording into the archive. Resampling and smoothing produce separate views.
+* **Models.** `features.py` builds trailing histories using elapsed time. `models.py` applies the same transformations during training and inference. `evaluation.py` records splits, candidate performance and test results. `external_validation.py` maps independently supplied reference labels.
+* **History.** `history.py` attributes supported intervals to their starting phase. `fuel.py` measures coverage before dividing mass by time or distance. `fleet_statistics.py` checks source and measurement method before comparison. `partitions.py` retains clustering noise counts.
+* **Presentation.** `desktop.py` calls the commands exposed in `cli.py`. `reporting.py` separates inference and recorded fields. `assets/report.js` links phase, position, time, events and signals. `trajectory.py` projects ground track from two historical fixes. `pdf_export.py` renders actual offline charts.
 
-## Portfolio and résumé drafting
+## Decisions and next five priorities
 
-These project-level bullets describe tested deliverables. For a résumé or interview, identify your own contributions and the role of AI-assisted development accurately.
+1. Reserve fresh parent missions for blind measured evaluation using independently reviewed labels.
+2. Agree on missed-event and false-alarm costs before changing defaults. Address synthetic drift/attitude failures and the measured phase errors.
+3. Evaluate forecast interval coverage across sensor conventions, airframes and sampling cadences.
+4. Validate fuel flow and remaining-mass comparisons on independent instrumented aircraft.
+5. Observe analysts using the desktop and event workflow and decide between annotation editing and packaged desktop distribution.
 
-- Extended a Python flight telemetry project into a CPU-based time-series research platform with source-aware ingestion, causal feature extraction and reproducible whole-flight evaluation.
-- Benchmarked seven anomaly detectors on 42 labeled synthetic events and quantified event recall, false alerts per flight hour, detection delays and aircraft-profile differences.
-- Built a local historical analysis workflow benchmarked on 1,000 synthetic flights and 140,580 observations, with indexed filtering, cohort profiles, clustering and offline interactive comparisons.
+The provisional choices are Tk plus portable Plotly reports, CPU estimators, local model bundles and SQLite/Parquet storage. Desktop operation needs Tk and a display. PDF rendering needs local Chromium. Deep sequence models and a production release require further review. [Decisions and alternatives](REVIEW.md) · [Roadmap](ROADMAP.md)
 
-## Maintainer decisions and next session
+## Portfolio evidence and résumé material
 
-The provisional choices are standalone Plotly reports, a SQLite/Parquet library, trusted local model bundles and a synthetic accuracy benchmark with a separate measured-data smoke test. The trade-offs and alternatives are itemized in [REVIEW.md](REVIEW.md).
-
-1. Obtain reviewed phase and event annotations from an independent source and reserve a fresh blind test set.
-2. Investigate missed pitch excursions and profile-specific false alarms with additional normal flights.
-3. Evaluate interval calibration across new sampling cadences and aircraft profiles.
-4. Extend the scale benchmark to long and sparse recordings with full detector inference enabled.
-5. Review the gallery with a prospective analyst and select the next workflow, such as event annotation or collection navigation.
+* Built an offline Python telemetry platform supporting four input formats, field-level provenance, interactive 3D playback and reproducible analytical reports.
+* Evaluated flight phase classification, anomaly detection and six-channel forecasts using complete-flight holdouts, then measured transfer errors on independently labeled aviation recordings.
+* Benchmarked a historical analysis engine on 1,000 synthetic flights and 526,830 observations, including matched comparisons, leave-one-flight-out references and three clustering methods.

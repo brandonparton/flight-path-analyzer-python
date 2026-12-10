@@ -21,6 +21,8 @@ python -m venv .venv
 python -m pip install -e ".[dev]"
 ```
 
+For the desktop flight library, run `flight-intel desktop work/library`. Import recordings, choose a trusted model and open an individual or historical report. Install `python -m pip install -e ".[browser]"` and run `python -m playwright install chromium` for offline PDF rendering.
+
 For the original interactive viewer, run `flight-analyzer flight_data.json`. To build the research gallery, run the following command and open `work/gallery/flight-report.html`, `collection.html` or `evaluation.html` directly in your browser. The script prepares the data, trains the reference models and writes all three offline reports.
 
 ```bash
@@ -31,6 +33,7 @@ python scripts/prepare_demo.py work/gallery
 
 | Goal | Example |
 | --- | --- |
+| Open the native collection browser | `flight-intel desktop work/library --model work/study/model.joblib` |
 | Generate labeled telemetry | `flight-intel generate work/flight.json --seed 108 --profile trainer --events 8` |
 | Inspect completeness, timing and range flags | `flight-intel validate work/flight.json` |
 | Import a normalized archive | `flight-intel import work/flight.json work/flight.parquet` |
@@ -38,13 +41,21 @@ python scripts/prepare_demo.py work/gallery
 | Re-score the saved model | `flight-intel evaluate work/study` |
 | Analyze an individual flight | `flight-intel analyze work/flight.parquet --model work/study/model.joblib` |
 | Inspect grouped events | `flight-intel detect work/flight.json --model work/study/model.joblib` |
+| Evaluate a phase-aware rolling detector | `python scripts/benchmark_rolling.py work/study --output work/rolling.json` |
+| Inspect locally standardized events | `flight-intel detect work/flight.json --model work/study/model.joblib --rolling-calibration work/rolling.json` |
 | Export and open an interactive report | `flight-intel report work/flight.json work/report.html --model work/study/model.joblib --open` |
 | Add a flight to local history | `flight-intel archive work/flight.json work/library --model work/study/model.joblib` |
 | Find comparable flights | `flight-intel search work/library --route valley --aircraft-type trainer` |
 | Visualize a selection | `flight-intel compare work/library --source synthetic --output work/comparison.html` |
 | Explore a recorded benchmark | `flight-intel performance experiments/benchmark.json work/models.html` |
+| Export a printable analysis | `flight-intel report work/flight.json work/report.pdf --model work/study/model.joblib` |
+| Compare a flight with matched peers | `flight-intel compare work/library --baseline FLIGHT_ID --output work/peers.html` |
+| Measure your own file | `flight-intel benchmark work/flight.json --repeat 5 --model work/study/model.joblib` |
 | Benchmark local storage | `python scripts/benchmark_storage.py --rows 100000 --output work/storage.json` |
+| Compare the same phase across recordings | `flight-intel compare work/library --phase climb --output work/climbs.html` |
 | Benchmark a collection | `python scripts/benchmark_collection.py work/scale --flights 1000 --output work/scale.json` |
+
+![Native flight library showing eight synthetic recordings](docs/screenshots/desktop.png)
 
 Use `--manifest` with `train` and `evaluate` to work with your own labeled whole-flight splits. HTML reports are portable. CSV exports include aligned source and inference columns. JSON includes provenance, settings, summary statistics, events and predictions. The rules-based viewer works before model training. [Labeled-flight walkthrough and model training](docs/models.md) · [Python library example](docs/architecture.md)
 
@@ -55,12 +66,13 @@ Use `--manifest` with `train` and `evaluate` to work with your own labeled whole
 | Original JSON array | The strict viewer takes nine required numeric channels. The research importer also accepts partial arrays. See [original contract](docs/legacy-viewer.md). |
 | JSON envelope | A flight ID, source, metadata, records and optional labeled event intervals. |
 | CSV | One flight per file. Use canonical units and an elapsed-seconds or offset-aware ISO timestamp column. |
+| Excel (.xlsx) | One flight per worksheet. Choose a named worksheet with `--sheet` when the workbook contains several. |
 | Parquet | Columnar input and normalized archives carrying source hashes, units, field provenance and annotations. |
 | NOAA HDOB | A provider adapter converts a historical research bulletin to a local normalized archive. |
 
 The original simulated example contains 17 rows over 23 minutes. The seeded generator adds two fictional aircraft profiles, three routes, variable durations, cruise heights, along-track winds and fuel-flow settings. It records the locations, magnitudes and durations of twelve types of injected telemetry disturbance. Positions, ground speed, airspeed, fuel mass and fuel percentage have separate meanings. Missing channels remain available for quality inspection. [Telemetry specification](docs/telemetry.md) · [Generator](docs/simulation.md) · [Sources, access and licenses](docs/research/data-sources.md)
 
-A measured 20-observation NOAA bulletin exercised import, archive round-trip and partial-data inference. At its 30-second cadence it supplied no matched five-second forecast targets, and all phase estimates were unknown. The bulletin has no independent phase or anomaly labels. [Measured-data experiment](docs/research/external-validation.md)
+Measured benchmarks use an independently phase-labeled Cessna flight and 46 Carnegie Mellon ALFA UAV sequences with known fault or control status. An additional NOAA hurricane-reconnaissance bulletin exercises sparse instruments. Acquisition scripts verify source checksums and preserve attribution. [Independent measured evaluation](docs/research/independent-transfer.md) · [NOAA import](docs/research/external-validation.md)
 
 ## What the reports show
 
@@ -73,22 +85,24 @@ Select a phase or scrub through the 3D trajectory, compare telemetry by phase, o
 
 ## Reference results
 
-The reference experiment used **32 training, 12 validation and 18 held-out synthetic flights**. The splits contain 20,958 observations in total. Ten test flights used a route absent from training. The test set contains 42 injected events across 7.93 flight hours.
+The synthetic reference run used 32 training flights, 12 validation flights and 18 fresh held-out flights. The 6,146 test observations span 8.51 hours and 42 injected events. Every split uses complete flight identifiers.
 
-| Question | Held-out result | Baseline or limitation |
+| Research question | Synthetic holdout | Independent measured evidence |
 | --- | --- | --- |
-| Which phase is active? | Random forest macro-F1 **0.986** | Rules 0.735; logistic regression 0.970. |
-| Which events were detected? | Phase-conditioned Z-score found **28/42** events, average precision **0.525** | Isolation Forest found 9/42. The selected detector raised 29 false events and missed all four pitch excursions. |
-| What is altitude five seconds later? | Ridge MAE **5.85 ft** | Persistence 46.75 ft. |
-| What is fuel flow five seconds later? | Persistence MAE **5.76 kg/h** | Ridge 6.95 kg/h. The selected baseline is used in the report. |
+| Which phase is active? | Random forest macro-F1 **0.996**, rules **0.728** | On 3,060 comparable observations from one Cessna 172S, rules achieved **0.464** macro-F1 and the forest **0.241**. |
+| Which events were detected? | Phase-conditioned Z-score found **27/42**, with **2.58 false events/hour**. It missed all four sensor drifts. | On ALFA, the frozen detector flagged **93.7% of normal observations**. Nineteen of 36 fault sequences had a newly starting alert after onset. |
+| What is altitude five seconds later? | Tree MAE **5.12 ft**, persistence **45.38 ft** | On the Cessna, altitude AGL MAE was **13.75 ft**, persistence **18.02 ft**. The nominal 90% interval covered **57.9%**. |
+| Which other channels can be forecast? | Separate five-second forecasts for airspeed, ground speed, vertical speed, pitch and fuel flow. Fuel-flow MAE was **5.53 kg/h**, persistence **5.60 kg/h**. | Channel availability and instrumentation determine which forecasts can be evaluated. |
 
-The simulator controls both flight dynamics and labels. Its classification accuracy does not establish reliability on measured aircraft data. A detector score describes unusual telemetry relative to a learned reference. Operational fault diagnosis and real-time flight control are outside the evaluated scope. [Technical research report](docs/models.md) · [Model card](MODEL_CARD.md) · [Machine-readable evidence](experiments/benchmark.json)
+Measured transfer results identify substantial limits on operational interpretation. The report records training provenance and flags differences from the incoming data source. [Technical research report](docs/models.md) · [Model card](MODEL_CARD.md) · [Synthetic experiment](experiments/benchmark.json) · [Measured experiment](experiments/external-transfer.json)
 
-On the same frozen split, ridge altitude MAE increased from 5.85 ft at five seconds to 116.45 ft at 60 seconds. Persistence remained the most accurate fuel-flow method by MAE at all four tested horizons. This follow-up measures sensitivity to horizon on previously examined flights. [Four-horizon study](experiments/horizons.json)
+![Measured Cessna and ALFA model transfer experiment](docs/research/external-transfer.png)
+
+The forecast sensitivity study compares five candidates for each of six targets at 5, 15, 30 and 60 seconds on common available origin–target pairs. Median end-to-end inference in the reference benchmark took 63.7 ms per held-out flight. [Four-horizon study](experiments/horizons.json)
 
 On the documented Windows CPU environment, median import of a 100,000-row three-column throughput fixture took **160 ms from CSV** and **8.6 ms from Parquet**, across five reads with OS caching permitted. The Parquet file occupied 2.09 MB and CSV 4.25 MB. These timings include reading, hashing, normalization and quality checks. [Benchmark settings and individual timings](experiments/storage.json)
 
-A separate collection benchmark archived **1,000 synthetic flights and 140,580 observations**. It retrieved 167 matching flights in a median 6.56 ms and found the three named flight records in 0.46 ms. The full library occupied 35.24 MB. The archive benchmark used generator phase labels and excluded model inference. [Collection benchmark and query plan](experiments/collection.json)
+A full-inference benchmark generated, scored and archived **1,000 synthetic flights (526,830 observations)** and ran fleet queries, clustering and a 166-peer comparison in **126.76 seconds**, with a **273.78 MB** peak process working set. Historical comparisons preserve measurement provenance and separate aircraft, route and altitude conventions. The collection supports K-means, Ward and DBSCAN comparisons, distributions, calendar trends, correlation and coverage. [Timed workload](experiments/history_inference.json) · [Fleet methods and screenshots](docs/history.md)
 
 ## Architecture
 
@@ -128,4 +142,4 @@ mypy src/flight_analyzer
 python -m build
 ```
 
-The next research priorities are independent event labels, better attitude-event sensitivity, aircraft-specific false-alarm calibration and longer forecast horizons. [Roadmap](ROADMAP.md) · [Review decisions](REVIEW.md) · [Overnight handoff](OVERNIGHT_REPORT.md) · [Development log](DEVELOPMENT_LOG.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
+The next research priorities are recording-day validation on additional airframes, independent human annotations, attitude and drift sensitivity, and interval calibration on measured flights. [Roadmap](ROADMAP.md) · [Review decisions](REVIEW.md) · [Overnight handoff](OVERNIGHT_REPORT.md) · [Development log](DEVELOPMENT_LOG.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)

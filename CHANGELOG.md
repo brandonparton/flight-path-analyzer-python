@@ -8,6 +8,11 @@
 - Added standalone interactive flight, collection and model reports, JSON/CSV export, command-line training and reproducible evaluation.
 - Added a measured NOAA research-bulletin adapter, CPU benchmark results, a model card, browser captures and CI checks.
 
+- Extended ingestion to named Excel worksheets, linked phase and time selection across local plots, and added a native flight-library browser and paginated PDF output.
+- Compared five forecast candidates for six channels at four horizons, added causal track projections, compared phase confirmation and calibrated anomaly thresholds by aircraft profile.
+- Added K-means, Ward and DBSCAN comparisons, leave-one-flight-out references, monthly trends and source-aware distributions, and timed full inference on 1,000 recordings.
+- Evaluated a frozen synthetic-trained bundle on an expert-labeled Cessna flight and independent measured ALFA fault/control sequences.
+
 ## 2.0 baseline
 
 The installable Python package introduced the strict JSON viewer, 3D trajectory, telemetry charts, tests and validation. The main-branch baseline for this development cycle was `d7ca43d`. [Legacy documentation](docs/legacy-viewer.md)

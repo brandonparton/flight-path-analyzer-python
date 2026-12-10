@@ -4,6 +4,19 @@
 
 Resumed from `97ca594`. Re-ran the legacy viewer and baseline suite on Windows (263 passed, two platform skips). Work in this pass covers independent labeled flight data, six forecast targets, matched historical cohorts, linked phase analysis, workbook import and offline PDF export.
 
+- Published named-sheet ingestion with digest-preserving archive checks at `c076687`.
+- Published six-target predictive modeling, causal turn curvature, profile thresholds, independent validation selection and the fresh test benchmark at `ed04e24`.
+- Published matched fleet distributions, calendar trends, Ward/DBSCAN/K-means comparison, leave-one-out references and measured full-inference scalability at `b6f24d1`.
+- Evaluated forecast-residual fusion independently. On 18 additional synthetic flights the deployed detector recovered 29/42 events and fusion recovered 21/42. Retained the simpler detector. Published at `2c445ae`.
+- Executed independent measured Cessna and ALFA transfer benchmarks. The Cessna phase rules beat the trained forest. The synthetic detector's thresholds produced 93.7% false-positive normal samples on ALFA. A separate evaluation excludes each held-out field date from control calibration.
+- Exercised local PDF export and inspected rasterized pages, checked new phase/time linking in an actual browser, and generated the updated gallery from a trusted matching model. The full-inference collection workload covered 526,830 observations.
+
+
+- Published measured transfer, field-date calibration and externally sourced recordings at `1561583`. Frozen transfer and retrospective calibration retain their own denominators and reports.
+- Added a native flight library, HTML/PDF/JSON/CSV workflows and linked plot controls at `410077b`. Verified all six native controls and fixed partial batch handling at `37de889`. Preserved model-scored history on a subsequent rules-only import.
+- Compared a separately calibrated, past-only rolling detector on independent synthetic challenge flights and added same-phase, per-flight historical comparisons. The desktop and CLI now share a phase filter. Published at `e6cde9f` and `4baaa0c`.
+- Final local suite passed 315 tests with two Windows symlink skips. Package statement coverage was 96%, expanded core coverage 98%. Ruff lint and formatting, mypy on 32 modules and the isolated wheel and source build passed.
+
 ## Foundation baseline
 
 - Confirmed GitHub repository ID 1089266602, public visibility, default branch `main`, and 15 commits through `d7ca43d`. Created the development branch from that commit.

@@ -5,7 +5,7 @@
 ```mermaid
 flowchart LR
     JSON[JSON / CSV / XLSX / Parquet] --> L[telemetry.load_flight]
-    NOAA[NOAA HDOB adapter] --> F[Flight]
+    NOAA[NOAA / Cessna / ALFA adapters] --> F[Flight]
     L --> F
     F --> X[features.flight_features]
     X --> M[models.analyze]
@@ -13,7 +13,8 @@ flowchart LR
     M --> S
     M --> R[reporting.analyze_flight]
     S --> R
-    R --> UI[Standalone HTML / CSV / JSON]
+    R --> UI[Standalone HTML / PDF / CSV / JSON]
+    TK[Native flight library] --> R
     S --> DB[SQLite catalog]
     F --> PQ[Immutable Parquet archive]
     DB --> C[Within-cohort comparisons]
@@ -72,7 +73,7 @@ python -m pytest -q --cov=flight_analyzer --cov-report=term-missing
 python -m build
 ```
 
-CI runs on Linux with Python 3.11 and 3.14. It installs the built wheel outside the checkout, runs both entry points, checks report assets and enforces 85% coverage for ingestion, simulation, features, models and history. The interactive browser capture is a separate reproducible local check. [Workflow](../.github/workflows/quality.yml)
+CI runs on Linux with Python 3.11 and 3.14. It installs the built wheel outside the checkout, runs both entry points, checks report assets and enforces 85% aggregate coverage across ingestion, simulation, modeling, fuel, trajectory, fleet and independent-source analytical logic. The interactive browser capture is a separate reproducible local check. [Workflow](../.github/workflows/quality.yml)
 
 ## Regenerate the gallery
 
@@ -88,3 +89,20 @@ Pass `--experiment work/study` to reuse a locally trained bundle. Use `--channel
 ### Excel worksheets
 
 Use `flight-intel import recording.xlsx recording.parquet --sheet Flight1 --source measured`. Each sheet contains one flight with canonical column headers. Multi-sheet files require a sheet name. Supply elapsed seconds or ISO timestamps with UTC offsets. Save spreadsheet formulas as recorded values before importing. The archive records the worksheet name and SHA-256 of the entire source workbook.
+
+
+### Desktop, dashboards and export
+
+`flight-intel desktop work/library` opens a native Tk collection browser. Import one or more source files, choose a trusted local model and double-click a flight to inspect it. Compare a selection to overlay flights. Selecting one flight uses the visible collection as candidate peers for its baseline. The historical view applies its documented aircraft, route, source and measurement constraints. The phase selector restricts comparisons to supported intervals assigned to that phase. A report opened from the desktop gets a distinct path beneath the library's reports directory. The benchmark chooser opens a recorded model evaluation.
+
+The flight report shares one phase selection across trajectory, summary, telemetry, detector and event views. Its time-window fields and plot zoom carry between telemetry and anomaly charts. Selecting a telemetry observation sets the playback position. The expected trajectory uses two previous measured fixes and constant spherical ground track and speed. The aligned altitude forecast comes from the model. Data gaps, invalid fixes and horizons without matching clock times leave the corresponding estimates unavailable. Historical baselines use other recordings and report contributor counts at each progress point.
+
+For printable flight, fleet or performance reports, install the browser extra and a local Chromium. Use the same report command with a `.pdf` destination. Printing renders actual Plotly figures, telemetry statistics, phase fuel figures, event details, source quality and model settings offline. The JSON and CSV exports preserve numerical precision for further analysis.
+
+```bash
+python -m pip install -e ".[browser]"
+python -m playwright install chromium
+flight-intel report work/gallery/example.json work/flight.pdf --model work/study/model.joblib
+flight-intel performance experiments/benchmark.json work/evaluation.pdf
+flight-intel benchmark work/gallery/example.json --model work/study/model.joblib --output work/timing.json
+```

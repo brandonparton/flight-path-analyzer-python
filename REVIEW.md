@@ -1,18 +1,21 @@
 # Decisions for maintainer review
 
-| Decision | Provisional implementation | Alternative and consequence |
+| Decision | Current behavior | What changing it would entail |
 | --- | --- | --- |
-| Public interface | Separate `flight-intel` command for flexible analytics. `flight-analyzer` retains the v2 contract. | A single command with a migration period could improve discoverability, but scripts depending on positional filenames would need regression coverage. |
-| First independent validation | NOAA HDOB provides a measured partial-telemetry smoke test. The reference accuracy benchmark uses synthetic labels. | NASA ATom spans larger atmospheric campaigns, and a licensed external simulator offers known conditions. Either requires an adapter and a defensible labeling protocol. |
-| Alert operating point | Compare seven detectors. Set thresholds on normal validation observations. Select with validation average precision. | Optimize event utility, allowed false alerts per hour or thresholds by aircraft type after agreeing on the analyst's costs and collecting more validation flights. |
-| Historical storage | Local SQLite catalog plus immutable Parquet files, with raw-source hashes. | An analytical database over partitioned Parquet may improve large cohort queries. Benchmark against a representative collection before migration. |
-| Desktop experience | Portable self-contained HTML uses the existing Plotly stack. | A PySide6 shell could manage library navigation and dataset selection at the cost of another runtime and packaging path. |
-| Research scope | Five-second reference deployment with validation-calibrated intervals. A sensitivity study covers 5–60 seconds. | Other cadences, data sources and prediction targets need independent calibration. Deep sequence models need stronger baselines and more diverse data. |
+| Measured-data defaults | Independent transfer results accompany the synthetic benchmark. Reports show source provenance. Rules work without a model. | Promoting any model for a particular aircraft needs independently labeled recordings, a chosen false-alarm budget and interval calibration for its instruments. The Cessna rules beat the synthetic forest on compatible labels. |
+| Alerts | Phase-conditioned scores use validation-normal cutoffs by aircraft profile when supported, with a pooled fallback. Forecast residual fusion remains an experiment. | Looser thresholds recover more events and increase review workload. Agree on missed-event and false-alarm costs before retuning. |
+| Phase transitions | The experiment compares immediate phase predictions with causal confirmation. Validation selected immediate predictions. | A confirmation delay can improve precision of transition boundaries while delaying short phases. Choose according to whether per-row labels or transition counts matter most. |
+| Analyst interface | A native Tk collection navigator imports and opens local Plotly views. Flight, collection and benchmark pages also open directly from disk. PDF uses local Chromium. | A packaged Qt application could embed every plot in one window. Packaging, update distribution and accessibility testing would become a larger maintenance commitment. |
+| Storage | SQLite indexes immutable normalized Parquet and current summaries. Measured and synthetic provenance are preserved. | A columnar query engine could improve more complex collection joins. Benchmark it against the recorded 1,000-flight workload before changing storage. |
+| Model complexity | CPU-based statistical, linear and tree candidates, including gradient boosting. Four-horizon studies report measured performance. | Deep sequence models need independent training and validation missions large enough to test for improvement over simpler baselines. |
+| Fuel and reference labels | Mass, percentage and integrated flow have separate methods and coverage. Analysts provide reference annotations with flight and parent mission identity. | Independently calibrated fuel instrumentation and reviewed annotations would extend the research evidence for measured aircraft. |
 
-## Next five tasks
+## Next five priorities
 
-1. Assemble independently labeled validation flights and document an interval annotation protocol.
-2. Address missed attitude excursions and profile-specific false alarms, then test on a new locked flight set.
-3. Evaluate forecast calibration across new sampling intervals, aircraft types and independent measurements.
-4. Extend the 1,000-flight scale experiment to heterogeneous long recordings, detector inference and repeated imports from independent sources.
-5. Choose the next user workflow after trying the local gallery, such as a desktop collection browser or annotation editor.
+1. Reserve fresh parent missions for blind measured validation, with independently reviewed phase and event definitions.
+2. Address the measured Cessna phase errors and the synthetic detector's attitude/drift misses. Compare holdout sensitivity and false events per hour before changing defaults.
+3. Test measured forecast intervals by cadence, sensor definition, airframe and altitude convention.
+4. Validate fuel rates and efficiency comparisons on an independently licensed collection with fuel instrumentation.
+5. Observe analysts using the local library and event-inspection workflow, then decide whether annotation editing or packaged desktop distribution comes first.
+
+[Recorded measured transfer](docs/research/independent-transfer.md) · [Model selection](docs/model-selection.md) · [Fleet methods](docs/history.md)

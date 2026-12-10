@@ -1,6 +1,6 @@
 # Telemetry import and processing
 
-Import one recording at a time with `flight_analyzer.telemetry.load_flight`. It accepts a JSON record array, a JSON envelope, a UTF-8 CSV with headers, or a Parquet file. The original `flight-analyzer` viewer still uses the v2 strict JSON contract. The analytics importer accepts partial telemetry and preserves the order of source records.
+Import one recording at a time with `flight_analyzer.telemetry.load_flight`. It accepts a JSON record array, a JSON envelope, a UTF-8 CSV with headers, an Excel worksheet, or a Parquet file. The original `flight-analyzer` viewer still uses the v2 strict JSON contract. The analytics importer accepts partial telemetry and preserves the order of source records.
 
 ## Example
 
@@ -71,3 +71,6 @@ The importer calculates the source file's SHA-256 digest, records unit conversio
 `smooth` appends a mean column per selected measurement using the interval (t − window, t]. It uses a circular mean for heading, wind direction, yaw, roll and longitude. Opposing directions and missing current observations yield a missing smoothed value. The mean weights each sample equally within the elapsed-time window. Record the chosen age limit, interval, columns and window alongside any derived export. [pandas time-window calculations](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.rolling.html)
 
 All current importers materialize one flight in memory. Parquet is the preferred format for repeated analysis and preserving metadata. Use a separate file per flight for collection summaries. Excel imports require explicit conversion into a supported format with documented units.
+
+
+Excel accepts the same canonical fields as CSV. Choose one sheet with `--sheet NAME` for multi-sheet workbooks. Native Excel dates lack an offset, so use elapsed seconds or an ISO-8601 timestamp string with an explicit offset. Formulas and spreadsheet error cells produce a diagnostic. The normalized archive records the worksheet and whole-workbook checksum.
