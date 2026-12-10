@@ -12,3 +12,11 @@
 
 - Added partial-flight JSON, CSV and Parquet ingestion, explicit units and source provenance, clock validation, optional processing views and Parquet round trips. All 35 targeted ingestion tests passed with 95% module coverage.
 - Reviewed first-party data catalogs, access conditions, documented channel units and redistribution terms. The evaluation begins with generated labeled flights. [Data sources](docs/research/data-sources.md)
+
+## Model and collection checkpoints
+
+- Pushed normalized ingestion (`7282573`) and the deterministic simulator (`9945161`). The simulator has two aircraft profiles, three routes, seven scripted phases and twelve selectable-by-seed disturbance categories.
+- Compared rules, supervised phase classifiers and seven anomaly scoring approaches. A preliminary run exposed poor anomaly recall. After developing consistency features, froze the configuration and changed the final test seed stream. Counts, thresholds, split manifests, timings and error curves are in [the executed benchmark](experiments/benchmark.json).
+- The final phase forest scored 0.986 macro-F1 against 0.735 for rules. The selected phase-conditioned Z detector found 28 of 42 labeled events. Five-second altitude regression beat persistence. Persistence had the lowest validation error for fuel rate.
+- Verified the fitted artifact reproduces its held-out metrics. The 17 modeling tests cover causality, independent splits, abstention, serialization, grouping and evaluation.
+- Added local historical summaries, comparable-flight profiles, PCA and clustering. Confirmed search and chart generation on six synthetic flights. [Historical analysis](docs/history.md)
