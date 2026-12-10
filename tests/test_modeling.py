@@ -12,9 +12,10 @@ from flight_analyzer.evaluation import (
     prepare_splits,
     run_experiment,
 )
-from flight_analyzer.features import flight_features, position_segments_nm, rule_phases
+from flight_analyzer.features import TARGETS, flight_features, position_segments_nm, rule_phases
 from flight_analyzer.models import (
     DETECTORS,
+    FORECAST_METHODS,
     Sample,
     analyze,
     detection_scores,
@@ -26,6 +27,8 @@ from flight_analyzer.models import (
     load_model,
     phase_predictions,
     save_model,
+    stabilize_phases,
+    threshold_for,
 )
 from flight_analyzer.simulation import generate_flight
 from flight_analyzer.telemetry import normalize_flight
@@ -69,6 +72,90 @@ def test_distance_crosses_dateline_and_skips_invalid_endpoints():
     assert segments.iloc[1] == pytest.approx(12, abs=0.02)
     assert segments.iloc[4] == pytest.approx(60, abs=0.08)
     assert segments.iloc[[0, 2, 3, 5, 6]].isna().all()
+
+
+def test_curvature_and_pitch_evidence_exclude_stationary_and_missing_observations():
+    frame = pd.DataFrame(
+        {
+            "time": [0, 5, 10, 15, 20, 25],
+            "latitude": [0, 1 / 60, 1 / 60, 1 / 60, np.nan, 2 / 60],
+            "longitude": [0, 0, 1 / 60, 1 / 60, 1 / 60, 1 / 60],
+            "airspeed": [100, 100, 100, 10, np.nan, 100],
+            "pitch": [5] * 6,
+            "vertical_speed": [1000] * 6,
+        }
+    )
+    x = flight_features(frame)
+    assert x.path_curvature_rad_nm.iloc[2] == pytest.approx(np.pi / 2, rel=0.002)
+    assert x.path_curvature_rad_nm.iloc[[0, 1, 3, 4, 5]].isna().all()
+    assert x.pitch_path_difference.iloc[0] == pytest.approx(
+        5 - np.rad2deg(np.arctan2(1000, 100 * 6076.11549 / 60))
+    )
+    assert x.pitch_path_difference.iloc[[3, 4]].isna().all()
+
+
+def test_phase_confirmation_uses_elapsed_consecutive_evidence():
+    raw = np.array(
+        ["climb", "cruise", "climb", "cruise", "cruise", "cruise", "unknown", "descent", "ground"]
+    )
+    gaps = np.array([np.nan, 2, 3, 4, 2, 3, 2, 1, 90])
+    confirmed = stabilize_phases(raw, gaps, 5, 30)
+    assert confirmed.tolist() == ["climb"] * 5 + ["cruise", "unknown", "descent", "ground"]
+    np.testing.assert_array_equal(stabilize_phases(raw, gaps, 0, 30), raw)
+
+
+def test_validation_grid_and_conditional_thresholds_match_data(flights):
+    model, splits = flights
+    grid = {(r["min_samples_leaf"], r["confirmation_s"]) for r in model.phase_trials}
+    assert grid == {(leaf, delay) for leaf in (3, 8) for delay in (0, 5, 10)}
+    chosen = max(model.phase_trials, key=lambda r: r["objective"])
+    assert (chosen["min_samples_leaf"], chosen["confirmation_s"]) == (
+        model.phase_model.min_samples_leaf,
+        model.confirmation_s,
+    )
+    name = model.detector
+    for profile in ("trainer", "commuter"):
+        values = []
+        for sample in splits["validation"]:
+            if sample.metadata["aircraft_type"] == profile:
+                scores, _ = detection_scores(
+                    model, sample.x, phase_predictions(model, sample.x), [name]
+                )
+                values.extend(scores[name][~sample.labels])
+        cutoff = np.nanquantile(values, 0.99)
+        assert threshold_for(model, name, profile) == pytest.approx(cutoff)
+        test = splits["test"][0]
+        aligned, events = analyze(test.frame, test.flight_id, model, aircraft_type=profile)
+        assert (aligned.anomaly_threshold == cutoff).all()
+        np.testing.assert_array_equal(aligned.anomaly_flag, aligned.anomaly_score > cutoff)
+        assert all(e["threshold"] == cutoff and e["observed_features"] for e in events)
+    assert threshold_for(model, name, "unseen") == model.thresholds[name]
+
+
+def test_all_forecasts_serialize_select_and_abstain_on_unobserved_targets(flights, tmp_path):
+    model, splits = flights
+    save_model(model, tmp_path / "models.joblib")
+    loaded = load_model(tmp_path / "models.joblib")
+    assert set(loaded.forecast_method) == set(TARGETS)
+    sample = splits["test"][0]
+    aligned, _ = analyze(sample.frame, sample.flight_id, loaded)
+    for target in TARGETS:
+        methods = loaded.forecast_trials[target]
+        assert set(methods) == set(FORECAST_METHODS)
+        method = min(methods, key=lambda k: methods[k]["validation_mae"])
+        assert loaded.forecast_method[target] == method
+        arrays = forecast_arrays(loaded, sample.x, sample.frame.time.to_numpy(), target)
+        assert all(
+            np.array_equal(np.isfinite(a), np.isfinite(arrays["ridge"])) for a in arrays.values()
+        )
+        np.testing.assert_allclose(arrays[method], aligned[f"expected_{target}"], equal_nan=True)
+        np.testing.assert_allclose(
+            aligned[f"{target}_lower"], arrays[method] - methods[method]["interval_half_width"]
+        )
+    partial = sample.frame.drop(columns="vertical_speed")
+    output, _ = analyze(partial, sample.flight_id, loaded)
+    assert flight_features(partial).vertical_speed.notna().any()
+    assert output.expected_vertical_speed.isna().all()
 
 
 @pytest.mark.parametrize(

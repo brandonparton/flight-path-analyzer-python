@@ -17,6 +17,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import sklearn
+from sklearn.ensemble import GradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     accuracy_score,
@@ -46,8 +47,12 @@ from .models import (
     fit_model,
     forecast_arrays,
     load_model,
+    observed_target,
     phase_predictions,
     save_model,
+    stabilize_phases,
+    threshold_for,
+    transition_counts,
 )
 from .simulation import generate_flight
 
@@ -55,8 +60,8 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "train_flights": 32,
     "validation_flights": 12,
     "test_flights": 18,
-    "seed": 731,
-    "test_seed": 1731,
+    "seed": 9841,
+    "test_seed": 29841,
     "window_s": 30,
     "horizon_s": 5,
     "step_s": 5,
@@ -144,16 +149,10 @@ def _classification(samples, predictions):
     for sample, predicted in zip(samples, predictions, strict=True):
         t = sample.frame.time.to_numpy()
         y = sample.frame.flight_phase.to_numpy()
-        true_ix = np.flatnonzero(y[1:] != y[:-1]) + 1
-        pred_ix = np.flatnonzero(predicted[1:] != predicted[:-1]) + 1
-        unmatched = set(pred_ix)
-        total_true += len(true_ix)
-        total_pred += len(pred_ix)
-        for j in true_ix:
-            candidates = [k for k in unmatched if predicted[k] == y[j] and abs(t[j] - t[k]) <= 15]
-            if candidates:
-                unmatched.remove(min(candidates, key=lambda k: (abs(t[k] - t[j]), k)))
-                matched += 1
+        matches, boundaries, proposed = transition_counts(t, y, predicted)
+        matched += matches
+        total_true += boundaries
+        total_pred += proposed
     return {
         "accuracy": float(accuracy_score(truth, pred)),
         "macro_f1": report["macro avg"]["f1-score"],
@@ -172,26 +171,28 @@ def _curve(x, y, points=81):
     return {"x": x[indices].tolist(), "y": y[indices].tolist()}
 
 
-def _detection(samples, predictions, threshold, max_gap_s):
+def _detection(samples, predictions, threshold, max_gap_s, per_flight=None):
     truth = np.concatenate([s.labels for s in samples])
     scores = np.concatenate(predictions)
     valid = np.isfinite(scores)
     y, score = truth[valid], scores[valid]
-    flags = score > threshold
+    thresholds = per_flight if per_flight is not None else [threshold] * len(samples)
+    row_thresholds = np.repeat(thresholds, [len(s.frame) for s in samples])
+    flags = score > row_thresholds[valid]
     rankable = len(np.unique(y)) == 2
     precision = recall = fpr = tpr = np.array([])
     if rankable:
         precision, recall, _ = precision_recall_curve(y, score)
         fpr, tpr, _ = roc_curve(y, score)
     # Point recall includes unscored positives as missed observations.
-    all_flags = scores > threshold
+    all_flags = scores > row_thresholds
     false_events = predicted_count = 0
     delays = []
     totals: Counter = Counter()
     hits: Counter = Counter()
-    for sample, series in zip(samples, predictions, strict=True):
+    for sample, series, cutoff in zip(samples, predictions, thresholds, strict=True):
         time = sample.frame.time.to_numpy()
-        flagged = series > threshold
+        flagged = series > cutoff
         for group in event_groups(time, flagged, max_gap_s):
             predicted_count += 1
             false_events += int(not sample.labels[group].any())
@@ -246,7 +247,7 @@ def _forecast_metrics(actual, predicted, width):
 
 
 def evaluate(model, train, test):
-    """Score an already-fitted model; fit two additional supervised baselines on train only."""
+    """Score a fitted bundle and its training-only supervised comparators."""
     cols = list(PHASE_FEATURES)
     x = pd.concat([s.x[cols] for s in train]).fillna(model.phase_fill)
     y = np.concatenate([s.frame.flight_phase.to_numpy() for s in train])
@@ -254,15 +255,30 @@ def evaluate(model, train, test):
         "logistic": make_pipeline(
             StandardScaler(), LogisticRegression(max_iter=500, class_weight="balanced")
         ),
+        "gradient_boosting": GradientBoostingClassifier(
+            n_estimators=28, max_depth=2, random_state=model.random_seed
+        ),
         "decision_tree": DecisionTreeClassifier(
             max_depth=6, min_samples_leaf=4, random_state=model.random_seed
         ),
     }
     predicted_phases = [phase_predictions(model, s.x) for s in test]
+    raw_phases = [phase_predictions(model, s.x, raw=True) for s in test]
     phase = {
         "rules": _classification(test, [rule_phases(s.x) for s in test]),
-        "random_forest": _classification(test, predicted_phases),
+        "random_forest": _classification(test, raw_phases),
+        "random_forest_confirmed_5s": _classification(
+            test,
+            [
+                stabilize_phases(p, s.x.sample_gap_s.to_numpy(), 5, model.window_s)
+                for p, s in zip(raw_phases, test, strict=True)
+            ],
+        ),
+        "random_forest_deployed": _classification(test, predicted_phases),
     }
+    if model.version == 1:
+        del variants["gradient_boosting"]
+        del phase["random_forest_confirmed_5s"], phase["random_forest_deployed"]
     for name, estimator in variants.items():
         estimator.fit(x, y)
         class_predictions = []
@@ -275,7 +291,13 @@ def evaluate(model, train, test):
         detection_scores(model, s.x, p)[0] for s, p in zip(test, predicted_phases, strict=True)
     ]
     detection = {
-        name: _detection(test, [p[name] for p in scores], model.thresholds[name], model.window_s)
+        name: _detection(
+            test,
+            [p[name] for p in scores],
+            model.thresholds[name],
+            model.window_s,
+            [threshold_for(model, name, s.metadata.get("aircraft_type")) for s in test],
+        )
         for name in model.thresholds
     }
     subgroups: dict[str, dict] = {}
@@ -299,6 +321,10 @@ def evaluate(model, train, test):
                     [scores[i][model.detector] for i in indices],
                     model.thresholds[model.detector],
                     model.window_s,
+                    [
+                        threshold_for(model, model.detector, s.metadata.get("aircraft_type"))
+                        for s in subset
+                    ],
                 )
                 group.update(
                     {
@@ -316,20 +342,25 @@ def evaluate(model, train, test):
     for target in TARGETS:
         if target not in model.forecast_method:
             continue
-        actual = np.concatenate([s.x[target].to_numpy() for s in test])
+        actual = np.concatenate([observed_target(s.x, target).to_numpy() for s in test])
         forecasts = [forecast_arrays(model, s.x, s.frame.time.to_numpy(), target) for s in test]
-        predictions = {
-            name: np.concatenate([f[name] for f in forecasts]) for name in ("ridge", "persistence")
-        }
-        mean = float(pd.concat([s.x[target] for s in train]).mean())
-        predictions["training_mean"] = np.where(
-            np.isfinite(predictions["persistence"]), mean, np.nan
-        )
+        predictions = {name: np.concatenate([f[name] for f in forecasts]) for name in forecasts[0]}
+        if "training_mean" not in predictions:  # Historic version 1 bundles
+            mean = float(pd.concat([s.x[target] for s in train]).mean())
+            predictions["training_mean"] = np.where(
+                np.isfinite(predictions["persistence"]), mean, np.nan
+            )
         forecast[target] = {
             name: _forecast_metrics(
                 actual,
                 pred,
-                model.interval_width[target] if name == model.forecast_method[target] else None,
+                getattr(model, "forecast_trials", {})
+                .get(target, {})
+                .get(name, {})
+                .get(
+                    "interval_half_width",
+                    model.interval_width[target] if name == model.forecast_method[target] else None,
+                ),
             )
             for name, pred in predictions.items()
         }
@@ -341,12 +372,20 @@ def evaluate(model, train, test):
             if np.any(labels[valid])
             else None
         )
-    return {
+    metrics = {
         "classification": phase,
         "anomaly": detection,
         "forecast": forecast,
         "subgroups": subgroups,
     }
+    if model.version >= 2:
+        metrics["pooled_threshold_comparison"] = _detection(
+            test,
+            [p[model.detector] for p in scores],
+            model.thresholds[model.detector],
+            model.window_s,
+        )
+    return metrics
 
 
 def _regular_entry(path, *, directory=False):
@@ -492,7 +531,7 @@ def run_prepared_experiment(
     latency = []
     for s in splits["test"]:
         clock = perf_counter()
-        analyze(s.frame, s.flight_id, m)
+        analyze(s.frame, s.flight_id, m, aircraft_type=s.metadata.get("aircraft_type"))
         latency.append((perf_counter() - clock) * 1000)
     result = {
         "dataset": dataset,
@@ -517,6 +556,14 @@ def run_prepared_experiment(
         },
         "selected_detector": m.detector,
         "validation_average_precision": m.validation_ap,
+        "aircraft_type_thresholds": m.profile_thresholds,
+        "phase_validation_trials": m.phase_trials,
+        "phase_configuration": {
+            "min_samples_leaf": m.phase_model.min_samples_leaf,
+            "confirmation_s": m.confirmation_s,
+            "objective": "0.65 * macro F1 + 0.35 * 15-second transition F1 on validation flights",
+        },
+        "forecast_validation_trials": m.forecast_trials,
         "forecast_method": m.forecast_method,
         "interval_half_width": m.interval_width,
         "phase_importance": dict(

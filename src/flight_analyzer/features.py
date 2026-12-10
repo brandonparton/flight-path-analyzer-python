@@ -47,8 +47,10 @@ ANOMALY_FEATURES = (
     "roll_deviation",
     "track_heading_difference",
     "wind_change",
+    "pitch_deviation",
+    "pitch_path_difference",
 )
-TARGETS = ("altitude", "fuel_rate")
+TARGETS = ("altitude", "fuel_rate", "airspeed", "ground_speed", "vertical_speed", "pitch")
 
 
 def position_segments_nm(latitude: pd.Series, longitude: pd.Series) -> pd.Series:
@@ -77,11 +79,17 @@ def flight_features(frame: pd.DataFrame, window_s: float = 30) -> pd.DataFrame:
     x = channels.copy()
     x.index = pd.to_timedelta(t - t[0], unit="s")
     dt = pd.Series(t, index=x.index).diff()
+    x["sample_gap_s"] = dt
     window = pd.Timedelta(seconds=window_s)
     x["altitude_from_start"] = x.altitude - x.altitude.iloc[0]
     x["altitude_change"] = x.altitude.diff() / dt * 60
     x["vertical_disagreement"] = x.vertical_speed - x.altitude_change
+    x["observed_vertical_speed"] = x.vertical_speed
     x["vertical_speed"] = x.vertical_speed.fillna(x.altitude_change)
+    # Pitch includes angle of attack. Reference its difference from the approximate
+    # climb angle empirically, only at meaningful forward speeds (kt to ft/min).
+    horizontal_fpm = x.airspeed.where(x.airspeed > 25) * (6076.11549 / 60)
+    x["pitch_path_difference"] = x.pitch - np.rad2deg(np.arctan2(x.vertical_speed, horizontal_fpm))
     x["vertical_acceleration"] = x.vertical_speed.diff() / dt
     # Shortest signed circular increment, including transitions across north.
     x["heading_change"] = ((x.heading.diff() + 180) % 360 - 180) / dt
@@ -108,11 +116,21 @@ def flight_features(frame: pd.DataFrame, window_s: float = 30) -> pd.DataFrame:
         lon.diff()
     )
     bearing = np.rad2deg(np.arctan2(east, north))
+    valid_course = bearing.where(segment_nm > 0.005)
+    reverse_east = -np.sin(lon.diff()) * np.cos(lat.shift())
+    reverse_north = np.cos(lat) * np.sin(lat.shift()) - np.sin(lat) * np.cos(lat.shift()) * np.cos(
+        lon.diff()
+    )
+    arrival = (180 + np.rad2deg(np.arctan2(reverse_east, reverse_north))).where(segment_nm > 0.005)
+    turn = (valid_course - arrival.shift() + 180) % 360 - 180
+    # Signed curvature at the latest fix, radians per nautical mile. Successive
+    # segment bearings lie at their midpoints, separated by half of each segment.
+    x["path_curvature_rad_nm"] = np.deg2rad(turn) / ((segment_nm + segment_nm.shift()) / 2)
     mid_heading = x.heading.shift() + ((x.heading.diff() + 180) % 360 - 180) / 2
     x["track_heading_difference"] = ((bearing - mid_heading + 180) % 360 - 180).where(
         segment_nm > 0.005
     )
-    for col in ("airspeed", "vertical_speed", "roll", "fuel_rate"):
+    for col in ("airspeed", "vertical_speed", "roll", "fuel_rate", "pitch"):
         roll = x[col].rolling(window, min_periods=1)
         x[f"{col}_mean"] = roll.mean()
         x[f"{col}_std"] = roll.std(ddof=0)

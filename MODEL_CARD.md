@@ -1,26 +1,27 @@
 # Flight intelligence model card
 
-**Reference implementation** Flight Path Analyzer 3.0 development candidate, model bundle format 1. **Intended use** Offline study of recorded telemetry and reproducible simulation experiments.
+**Release line:** Flight Path Analyzer 3.0 development branch. **Bundle format:** 2. **Use:** offline post-flight research, simulation analysis and education.
 
-## Training data and selection
+## Data and selection
 
-The reference run uses two fictional aircraft profiles and whole-flight splits. It fit on 32 undisturbed synthetic flights (10,607 rows), calibrated on 12 flights (4,622 rows) and scored 18 held-out flights (5,729 rows). Ten test flights use the plateau route, excluded from development training. Fuel rate is kg/h, both speed channels have distinct definitions and altitude is ft relative to the stated datum. The generator supplies scripted phase labels and timestamped disturbances. [Data and experiment manifest](experiments/benchmark.json)
+The reference model trained on 32 undisturbed generated flights (11,233 rows). Twelve separate flights (3,919 rows) supplied model selection, alert cutoffs and empirical interval widths. Final evaluation used 18 new flights (6,146 rows, 8.51 hours, 42 labeled injections), including an unseen route. Seven phase labels, telemetry noise and disturbances come from two fictional aircraft profiles. Ground speed, airspeed and fuel-flow units retain their individual definitions. [Manifest, models and metrics](experiments/benchmark.json) · [Validation protocol](docs/model-selection.md)
 
-| Component | Reference method | Evaluation |
+| Component | Validation choice | Held-out synthetic result |
 | --- | --- | --- |
-| Phase | Random forest, seven labels | Accuracy 0.989, macro-F1 0.986. Rules scored 0.735 macro-F1. |
-| Events | Maximum absolute phase-standardized feature Z-score with validation cutoff | Point precision 0.728, recall 0.333, average precision 0.525. Found 28/42 events with 29 false events in 7.93 hours. |
-| Five-second altitude | Ridge regression of change from origin | 5.85 ft MAE. Persistence scored 46.75 ft. |
-| Five-second fuel flow | Persistence selected on validation MAE | 5.76 kg/h MAE. Ridge scored 6.95 kg/h. |
+| Phase | Random forest, 80 trees, leaf size 3, zero-second transition delay | Accuracy 0.996, macro F1 0.996. Fixed rules scored 0.728 macro F1. Five-second confirmation increased boundary precision to 0.973 from 0.922 and reduced row macro F1 to 0.962. |
+| Anomaly events | Maximum absolute phase-specific z-score, cutoff per aircraft type when enough normal validation data is available | AP 0.634, point precision 0.808, recall 0.360. Found 27/42 events with 22 false events. On the same flights, one pooled cutoff found 30/42 with 28 false events. |
+| Five-second expected telemetry | A decision tree for each target, selected from two baselines, ridge, a tree and boosted trees | MAE 5.12 ft altitude, 1.02 kt airspeed, 1.04 kt ground speed, 54.81 ft/min vertical speed, 0.517° pitch and 5.53 kg/h fuel flow. |
 
-The 90% validation-residual intervals covered 87.7% and 89.3% of test altitude and fuel-flow targets, respectively. All timing uses the actual seconds separating observations. A five-second target requires an exact matching observation time. [Comparison tables, metrics and limitations](docs/models.md)
+Synthetic 90% empirical intervals covered 89.3–90.7% of available test target values. New forecasts require a matching timestamp exactly one horizon after a measured target origin. Training mean, persistence and each trained comparator use the same available origin–target pairs. [Method and per-target results](docs/models.md) · [Four forecast horizons](experiments/horizons.json)
 
-## Interpretation
+## Measured transfer and limitations
 
-- Event scores rank departures from learned reference behavior. Event details identify associated channels and standardized features at the peak. The code does not estimate malfunction probabilities or causes.
-- Test false-alert rates differed by aircraft profile (6.65 per hour for the commuter, 0.52 for the trainer). Four of four pitch excursions were missed. Subgroup counts are small.
-- Sparse channels can produce unknown phases and unavailable forecasts. An unlabeled measured NOAA bulletin exercised this path. It supplies no accuracy estimate for measured flight phases, forecasts or anomaly events. [External validation](docs/research/external-validation.md)
-- The scripted simulator uses shared kinematic relationships throughout the benchmark. Field conditions, sensor dependencies and the sampling process can differ materially.
-- Trusted local joblib bundles require a compatible scikit-learn version. The benchmark records the artifact digest and package versions. Reproduce the reference run using the training commands in the README. [Reference environment](experiments/reference-constraints.txt)
+* On one measured Cessna 172S flight, the fixed synthetic-trained forest scored **0.241 macro F1**, compared with **0.464 for rules** on 3,060 rows in five comparable phases. The nominal 90% altitude interval covered 57.9%.
+* On the independent ALFA UAV corpus the selected synthetic phase z-score produced a 93.73% false-positive rate. Differences in airframes, sample rates, phase definitions and measured channels substantially affect performance. [External data, methods and scores](docs/research/independent-transfer.md)
+* Synthetic event detection varied by aircraft. The detector recovered 19/21 injections on trainer flights and 8/21 on commuter flights. It missed three of four pitch excursions and all four sensor drifts. An event score ranks unusual observations. Contributing features identify associated measurements at the peak. Root cause and probability of failure are outside the model's inferential scope.
+* Model training uses true labeled phases as supervised targets. Inference computes its own phase estimate and uses training-only fallback values for missing predictors. An unsupported phase or forecast stays unavailable. An undeclared, unseen or sparsely represented aircraft type uses the pooled alert cutoff. A high cutoff trades false alarms for missed events.
+* The interval calibration uses validation timestamps within correlated flights. It offers an empirical range for a comparable population. A different profile, cadence, sensor convention or flight regime can invalidate that range.
 
-This project is for post-flight research, simulation analysis and education. Aviation safety decisions, real-time control and operational fault diagnosis are outside its validated scope.
+## Reproduction and compatibility
+
+Run `flight-intel train work/reference --config configs/experiment.json`, then `flight-intel evaluate work/reference`. The benchmark contains split hashes, method comparisons, calibration values, software versions and a SHA-256 digest of the local model. Only load trusted local joblib files. Format-1 bundles retain the original 18-feature detector and two-target forecast interfaces on the matching scikit-learn version. Their original metrics were replayed against the saved reference. [Training and reproduction](docs/models.md#reproduction-and-handoff) · [Reference versions](experiments/reference-constraints.txt) · [Format-1 benchmark](experiments/benchmark-v2.json)

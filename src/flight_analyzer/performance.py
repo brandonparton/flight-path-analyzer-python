@@ -13,7 +13,10 @@ from .telemetry import UNITS
 PALETTE = ("#087b74", "#bc5b30", "#475da7", "#89528c", "#6a783d", "#8e6223", "#237499")
 NAMES = {
     "rules": "Phase rules",
-    "random_forest": "Random forest",
+    "random_forest": "Random forest · raw",
+    "random_forest_confirmed_5s": "Random forest · 5 s confirmation",
+    "random_forest_deployed": "Random forest · selected configuration",
+    "gradient_boosting": "Gradient boosting",
     "decision_tree": "Decision tree",
     "logistic": "Logistic regression",
     "isolation_forest": "Isolation Forest",
@@ -60,6 +63,8 @@ def _metrics_table(title: str, models: dict[str, dict], metrics: dict[str, str])
 def _confusion(phase: dict) -> go.Figure:
     figure = go.Figure()
     initial = list(phase).index("random_forest") if "random_forest" in phase else 0
+    if "random_forest_deployed" in phase:
+        initial = list(phase).index("random_forest_deployed")
     buttons = []
     for i, (model, metrics) in enumerate(phase.items()):
         labels = metrics["labels"]
@@ -155,6 +160,7 @@ def benchmark_figures(benchmark: dict) -> list[go.Figure]:
                     "macro_precision": "Macro precision",
                     "macro_recall": "Macro recall",
                     "macro_f1": "Macro F1",
+                    "transition_precision_15s": "Transition precision (±15 s)",
                     "transition_recall_15s": "Transition recall (±15 s)",
                 },
             ),
@@ -209,6 +215,38 @@ def benchmark_figures(benchmark: dict) -> list[go.Figure]:
                     yaxis_title="Samples",
                 )
                 figures.append(fig)
+        trials = benchmark.get("phase_validation_trials", [])
+        if trials:
+            figures.append(
+                _metrics_table(
+                    "Phase model selection on validation flights",
+                    {
+                        f"Leaf {t['min_samples_leaf']} · {t['confirmation_s']} s confirmation": t
+                        for t in trials
+                    },
+                    {
+                        "macro_f1": "Macro F1",
+                        "transition_f1_15s": "Transition F1",
+                        "objective": "Selection score",
+                    },
+                )
+            )
+        if "pooled_threshold_comparison" in benchmark:
+            figures.append(
+                _metrics_table(
+                    "Aircraft-type calibration on the same test flights",
+                    {
+                        "Aircraft-type cutoffs": anomaly[benchmark["selected_detector"]],
+                        "Pooled cutoff": benchmark["pooled_threshold_comparison"],
+                    },
+                    {
+                        "event_detection_rate": "Event recall",
+                        "false_alarms_per_flight_hour": "False alarms / h",
+                        "precision": "Point precision",
+                        "recall": "Point recall",
+                    },
+                )
+            )
         importance = benchmark.get("phase_importance", {})
         if importance:
             order = sorted(importance, key=importance.get)

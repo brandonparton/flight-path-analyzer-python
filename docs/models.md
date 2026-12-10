@@ -1,122 +1,107 @@
 # Multivariate Time-Series Machine Learning for Flight Telemetry Anomaly Detection and Flight Performance Analytics
 
-**Technical research report · Flight Path Analyzer 3.0 development branch · synthetic evaluation**
+Technical research report for Flight Path Analyzer 3.0. This is an engineering study of offline post-flight analysis.
 
 ## Abstract
 
-Across 18 held-out simulated flights, a random forest classified seven flight phases with macro-F1 of 0.986. Fixed rules scored 0.735. A phase-specific statistical detector identified 28 of 42 injected events across 7.93 flight hours, with 29 false alerts. A five-second altitude forecast achieved mean absolute error of 5.85 ft against 46.75 ft for persistence. Fuel-flow persistence achieved lower mean absolute error than fitted regression. These experiments evaluate the implementation and the specified simulation scenarios. Operational generalization requires independently collected and labeled telemetry. [Executed benchmark and flight manifest](../experiments/benchmark.json)
+A seven-phase random forest achieved 0.996 macro F1 on 18 held-out synthetic flights. Fixed rules achieved 0.728. The selected phase-specific z-score detector flagged 27 of 42 injected events and raised 22 false events over 8.51 hours. A regression tree predicted altitude five seconds ahead with 5.12 ft mean absolute error, compared with 45.38 ft for persistence. On an independently collected Cessna flight the same forest reached 0.241 macro F1 across five comparable phases. Differences between simulator and measured performance limit the conclusions to the cohorts evaluated. [Synthetic benchmark](../experiments/benchmark.json) · [Independent measured-flight evaluation](research/independent-transfer.md)
 
 ## Problem and research objectives
 
-A climb changes altitude, pitch, vertical speed and fuel flow together. A high vertical speed can be typical in one phase and unusual in another. A post-flight analyst needs the phase, the time span of an unusual observation, and evidence from the measurements themselves. This study asks three questions.
+Vertical speed, pitch, speed and fuel flow change together through a flight. A single global cutoff can flag routine transitions and miss a gradual sensor offset. An analyst needs to know when a deviation occurred, which observations contributed and how common similar observations were within the recorded phase. The experiments examine three questions.
 
-1. How accurately can a supervised classifier reproduce simulator phase boundaries on new flights?
-2. At a common validation false-positive target, do phase-specific deviations or multivariate novelty models identify more injected events?
-3. Does regression improve on the most recent observation at a fixed physical forecast horizon?
+1. How well do learned phases and transition boundaries generalize to other complete flights?
+2. How do phase-aware statistical scores and multivariate novelty models compare, and how does aircraft-type calibration affect false alerts and event recall?
+3. Can causal, direct forecasts improve on persistence across six physical channels, and do their residuals help distinguish labeled disturbances?
 
-## Data and experimental design
+## Data, processing and experimental design
 
-The generator produces two aircraft profiles, three invented routes, variable mission duration, correlated measurement noise and labeled sensor disturbances. Each phase is a scripted label. An injection modifies recorded telemetry over a known interval. Its category describes the controlled disturbance. It gives no evidence of an underlying aircraft failure. [Simulator and event definitions](simulation.md)
+The generator supplies correlated sensor noise, seven scripted phase labels, exact inclusive anomaly windows and two fictional aircraft profiles. Durations vary by seed. The plateau route occurs only on test flights. Every fifth validation or test flight is clean. The splits and model selection protocol were fixed before the reference test evaluation. Samples from a given flight share noise, dynamics and operational settings, so every flight belongs to one partition. [Simulation](simulation.md) · [Validation protocol](model-selection.md)
 
-| Partition | Seeds | Flights | Rows | Injected events | Use |
+| Partition | Seed range | Flights | Samples | Injected events | Role |
 | --- | --- | ---: | ---: | ---: | --- |
-| Training | 731–762 | 32 | 10,607 | 0 | Fit preprocessing, references and estimators |
-| Validation | 763–774 | 12 | 4,622 | 27 | Calibrate thresholds and intervals, select methods |
-| Final test | 1731–1748 | 18 | 5,729 | 42 | Measure performance after selection |
+| Training | 9841–9872 | 32 | 11,233 | 0 | Fit models, phase references and imputation |
+| Validation | 9873–9884 | 12 | 3,919 | 27 | Select models and calibrate thresholds and intervals |
+| Final test | 29841–29858 | 18 | 6,146 | 42 | Score locked settings, including the plateau route |
 
-Each flight uses a distinct seed and identifier. Every fifth validation or test flight is clean. The final test contains 537 annotated positive rows (9.37%), nine flights of each aircraft profile and ten on the plateau route, whose departure elevation was absent from training. Both aircraft profiles occur in training. All splits use the same simulator and five-second nominal cadence. The 17-row original simulated example remains a compatibility fixture. Whole-flight splitting keeps adjacent observations and overlapping feature windows together. [Grouped evaluation in scikit-learn](https://scikit-learn.org/stable/modules/cross_validation.html#cross-validation-iterators-for-grouped-data)
+Ingestion normalizes units and timestamp origins while retaining source identity, provenance and data-quality findings. The reference experiment uses original observations at five-second cadence. A nonmonotonic clock rejects feature extraction. Missing samples stay unavailable. A missing measured vertical speed can be derived from altitude for a phase input. A vertical-speed forecast requires an observed vertical speed at its origin. Canonical hashes cover source measurements, labels, events and generation settings. [Processing and data contract](../src/flight_analyzer/telemetry.py)
 
-On exploratory seeds 775–792, an initial robust-deviation detector and Isolation Forest each detected roughly one quarter of injected events. We examined normal flight transitions, used interval-average speeds for position and fuel consistency, added track-heading and trailing speed-difference features, and compared more novelty estimators on the validation flights. Seeds 1731–1748 were reserved for the final test. Future tuning that reuses these test results requires another holdout.
+## Feature engineering
 
-NASA ATom navigation and housekeeping data are candidates for measured trajectory and attitude comparisons. Public ADS-B traces require interpretation of track, speed, altitude reference and stale positions. Paired turbulence and icing simulations offer an independent source for evaluating event behavior. The benchmark contains zero external or measured flights. [Source availability, schemas, access and licenses](research/data-sources.md)
-
-## Processing and feature engineering
-
-Canonical channels use seconds, feet, knots, degrees and kilograms where specified. Ground speed, airspeed and source fuel percentage have separate meanings. Derivatives use the observed interval between samples. A 30-second trailing window produces means, standard deviations, extrema and deviations from a local median. Circular differences handle north crossings. Adjacent valid positions give great-circle distance and interval speed. Other features compare vertical speed with altitude change and average reported fuel flow with the change in fuel mass. A recent-availability indicator distinguishes a channel dropout from a channel absent throughout a flight. [Feature implementation](../src/flight_analyzer/features.py) · [Input contract](telemetry.md)
-
-Phase inputs include altitude relative to the first observation, both speed channels, vertical speed, pitch, throttle, recent airspeed change, trailing vertical speed and altitude rate. Mid-flight recordings may have an unsuitable altitude reference. The classifier abstains when both speed channels are absent or both motion and pitch evidence are missing. Training medians fill other gaps for classification and regression. Raw observations stay available for inspection. Feature selection excludes flight ID, source phase, event annotations, time-to-landing and future windows.
+Backward differences use actual elapsed time. Trailing windows supply level, variation, extrema and deviations from recent medians. Longitude wrap and angular differences respect circular geometry. Displacement uses the haversine formula. Signed curvature uses the change between incoming and outgoing geodesic courses at the shared fix, divided by the mean length of the adjacent segments in nautical miles. Stationary or missing segments have undefined curvature. Detector inputs include the difference between measured and altitude-derived vertical speed, airspeed–ground speed difference, fuel-flow consistency, previous channel availability, pitch deviation and pitch relative to an approximate airspeed-based climb angle. Relative-to-start altitude cancels a constant altitude offset but can be misleading on partial flights. [Feature implementation](../src/flight_analyzer/features.py)
 
 ## Models and metrics
 
-- **Phase.** Fixed rules use speed, relative altitude, vertical motion and throttle. A standardized logistic model and depth-six decision tree provide supervised baselines. The deployed random forest uses 80 trees, maximum depth 12, balanced subsample weights and at least three samples per leaf. It can learn phase-specific interactions between altitude and vertical speed. Metrics include macro precision, recall and F1, per-phase confusion counts and accuracy. A boundary match requires the same destination phase within 15 seconds, matched once. [Breiman, *Random Forests*, 2001](https://doi.org/10.1023/A:1010933404324)
-- **Novelty detection.** Normal references are conditional on inferred phase. The largest absolute standardized deviation gives a phase Z-score baseline. The robust alternative uses median and scaled median absolute deviation. Feature-specific scale floors guard constant channels. Isolation Forest uses 80 trees and at most 256 samples per tree. PCA retains 90% of training variance and scores reconstruction error. Novelty LOF and a radial one-class SVM fit at most 1,200 randomly selected normal rows. These multivariate approaches use phase-standardized inputs. A global Z-score supplies an unconditioned baseline. [Liu, Ting and Zhou, *Isolation Forest*, 2008](https://doi.org/10.1109/ICDM.2008.17) · [Novelty estimators and score conventions](https://scikit-learn.org/stable/modules/outlier_detection.html)
-- **Selection.** Each threshold is the 99th percentile of normal validation scores. Choose the detector with highest validation average precision (AP). Group consecutive observations scoring strictly above threshold and split gaps longer than the feature window. An event counts as detected if any in-interval sample is flagged. A predicted event is a false alarm if all its samples fall outside all injections. Duration spans first to last flagged observation. A singleton has zero observed span. Detection delay runs from injection start to first in-interval hit. Scores measure unusualness without probability calibration. [Average precision definition](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html)
-- **Forecast.** Standardized ridge regression models the change over five seconds. Inputs are the phase-model features plus current fuel rate, its backward difference and roll. Add predicted change to the origin measurement and align the forecast to the observation exactly one horizon later. A missing origin measurement or missing target timestamp leaves a gap. Compare training mean, persistence and ridge using MAE, RMSE and R². Use persistence or ridge by normal validation MAE. A symmetric empirical interval adds and subtracts the 90th percentile of absolute errors on normal validation target rows. Serial dependence and changes in aircraft mix affect coverage. [Training and inference](../src/flight_analyzer/models.py)
+* **Phase.** The rule baseline uses speed, throttle, climb rate and height relative to the first fix. Compare logistic regression, a depth-six decision tree, boosted trees and a class-weighted random forest. A six-trial grid crosses minimum leaf sizes 3 and 8 with confirmation delays of 0, 5 and 10 seconds. A delayed change needs consecutive matching predictions and resets across gaps or unsupported data. The selection objective weights validation macro F1 at 65% and boundary F1 at 35%. Boundaries match one-to-one by destination phase within 15 seconds.
+* **Events.** Compare global z-score, by-phase z-score, by-phase MAD, Isolation Forest, local outlier factor in novelty mode, one-class SVM and PCA reconstruction error. Train on normal flights, condition novelty inputs on the inferred phase and rank methods by validation average precision (AP). Missing features take the neutral standardized value for multivariate estimators, subject to a minimum feature-coverage check. Calibrate each 99th percentile using normal validation scores. When an aircraft type has two qualifying validation flights and 100 normal scores, apply its own cutoff. Unknown or sparse types use the pooled cutoff. Adjacent exceedances form one event until an unflagged sample or long gap. Count an injection hit on the first overlapping flagged observation. Count a false event when every flagged observation falls outside all labeled intervals. [Isolation Forest](https://doi.org/10.1109/ICDM.2008.17) · [Novelty scoring conventions](https://scikit-learn.org/stable/modules/outlier_detection.html)
+* **Forecasts.** At each exact origin–target separation compare the historical training mean, persistence, standardized ridge, a regression tree and gradient-boosted trees. Fitted regressors predict the change from the last observation of the target. Inputs are altitude relative to the start, distinct air and ground speeds, vertical speed, current pitch, throttle, trailing motion features, fuel flow and roll. Estimate each interval half-width as the 90th percentile of absolute errors on normal validation target rows. Select by validation MAE, then score the same available test pairs. Empirical intervals assume errors resembling the validation population. [Training and inference](../src/flight_analyzer/models.py) · [Ensemble methods](https://scikit-learn.org/stable/modules/ensemble.html)
 
 ## Results
 
-| Phase model | Accuracy | Macro precision | Macro recall | Macro F1 | Boundary precision / recall |
-| --- | ---: | ---: | ---: | ---: | --- |
-| Fixed rules | .858 | .767 | .749 | .735 | .197 / .630 |
-| Logistic regression | .971 | .965 | .976 | .970 | .631 / .935 |
-| Decision tree | .975 | .976 | .965 | .970 | .739 / .917 |
-| Random forest | .988 | .989 | .983 | .986 | .839 / .963 |
+### Flight phase
 
-Approach recall was .919 across 508 rows. The random forest recovered all 204 landing rows. Throttle accounted for .319 of the forest's impurity importance. Scripted throttle settings make this signal unusually informative. With correlated inputs, this importance gives limited evidence about which sensors generalize to another aircraft. [Class metrics and feature importance](../experiments/benchmark.json)
+| Method | Accuracy | Macro F1 | Transition precision | Transition recall |
+| --- | ---: | ---: | ---: | ---: |
+| Rules | 0.857 | 0.728 | 0.178 | 0.630 |
+| Random forest, raw | 0.996 | 0.996 | 0.922 | 0.991 |
+| Random forest, 5 s confirmation | 0.980 | 0.963 | 0.973 | 0.991 |
+| Logistic regression | 0.979 | 0.975 | 0.595 | 0.954 |
+| Decision tree | 0.987 | 0.985 | 0.853 | 0.917 |
+| Gradient boosting | 0.986 | 0.983 | 0.686 | 0.972 |
 
-| Detector | Validation AP | Test AP | Point F1 | Events hit / 42 | False events/hour |
+Validation selected a minimum leaf size of three and zero seconds of confirmation. Applying five seconds of confirmation improved test boundary precision from 0.922 to 0.973 and reduced row macro F1 from 0.996 to 0.962 as labels changed later. Approach had F1 0.981 over 566 observations. Scripted throttle and mission dynamics can make phase boundaries unusually distinct in this simulation. [All trials, class scores and confusion matrices](../experiments/benchmark.json)
+
+### Anomaly detection
+
+| Detector | Validation AP | Test AP | Point F1 | Events hit / 42 | False events per hour |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Global Z-score | .527 | .492 | .435 | 27 | 3.28 |
-| Phase Z-score | .582 | .525 | .457 | 28 | 3.66 |
-| Phase median absolute deviation | .196 | .196 | .064 | 9 | 4.41 |
-| Isolation Forest | .191 | .168 | .045 | 9 | 6.30 |
-| PCA reconstruction | .507 | .478 | .370 | 25 | 3.78 |
-| Local Outlier Factor | .494 | .470 | .343 | 25 | 5.04 |
-| One-class SVM | .406 | .387 | .251 | 17 | 4.92 |
+| Global z-score | 0.488 | 0.538 | 0.463 | 26 | 2.11 |
+| Phase z-score | 0.557 | 0.634 | 0.498 | 27 | 2.58 |
+| Phase MAD | 0.167 | 0.272 | 0.212 | 13 | 5.17 |
+| Isolation Forest | 0.140 | 0.195 | 0.031 | 9 | 4.35 |
+| PCA | 0.475 | 0.555 | 0.417 | 26 | 3.41 |
+| Local outlier factor | 0.433 | 0.538 | 0.422 | 27 | 4.46 |
+| One-class SVM | 0.367 | 0.454 | 0.371 | 22 | 3.29 |
 
-The selected phase Z-score had point precision .728, recall .333, false-positive rate .0129, trapezoidal PR AUC .523 and ROC AUC .819. It raised 63 alerts, with 29 false events. Median delay among the 28 detected injections was zero seconds at five-second sampling resolution. It detected all six missing-telemetry events, five of five trajectory offsets and zero of four pitch excursions. It found 16 of 24 events on the unseen plateau route and 12 of 18 on the familiar coastal route. False alerts were 6.65/hour on commuter flights and 0.52/hour on trainer flights. [Event categories, curves and subgroups](../experiments/benchmark.json)
+The phase z-score produced point precision 0.808, recall 0.360, PR AUC 0.633 and ROC AUC 0.892. Median delay on detected injections was zero sampled seconds. The profile-specific cutoffs flagged 27/42 events at 2.58 false alerts per hour. The pooled cutoff applied to the **same scores** flagged 30/42 at 3.29 false alerts per hour. These thresholds trade event sensitivity for fewer false alarms. The profile-specific detector found 19/21 trainer events and 8/21 commuter events. It detected one of four pitch excursions, zero of four drifts and all six airspeed oscillations. The largest standardized contributing features and their learned reference values are available within each event. Such associations describe evidence within a recording and do not establish the cause of a fault.
 
-| Target and units | Method | MAE | RMSE | Interval coverage |
-| --- | --- | ---: | ---: | ---: |
-| Altitude, ft | Training mean | 4,537.81 | 5,666.47 | — |
-| | Persistence | 46.75 | 65.28 | — |
-| | Ridge | 5.85 | 14.68 | .877 |
-| Fuel flow, kg/h | Training mean | 186.18 | 201.60 | — |
-| | Persistence | 5.76 | 21.86 | .893 |
-| | Ridge | 6.95 | 21.76 | — |
+### Expected telemetry
 
-Validation-selected interval half-widths were 10.66 ft and 12.96 kg/h. Fuel-flow ridge had a slightly smaller test RMSE despite higher MAE. The deployed method follows the previously specified validation MAE criterion. Absolute forecast residuals alone yielded AP .184 for altitude and .103 for fuel flow. The multichannel detector better ranked this mixture of categories. Fuel percentage alone cannot supply the kg/h target. [Forecast distributions and metrics](../experiments/benchmark.json)
+Validation selected the regression tree for each five-second target. Interval coverage below is the fraction of scored test observations falling inside the corresponding symmetric validation interval.
+
+| Target | Unit | Scored rows | Tree MAE | Persistence MAE | Tree RMSE | 90% interval coverage |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Altitude | ft | 6,128 | 5.120 | 45.381 | 11.428 | 90.4% |
+| Fuel Rate | kg/h | 6,128 | 5.529 | 5.604 | 18.300 | 90.7% |
+| Airspeed | kt | 6,128 | 1.023 | 1.614 | 1.860 | 89.7% |
+| Ground Speed | kt | 6,128 | 1.036 | 1.612 | 1.459 | 90.7% |
+| Vertical Speed | ft/min | 6,128 | 54.811 | 67.898 | 98.033 | 89.3% |
+| Pitch | deg | 6,048 | 0.517 | 0.593 | 0.779 | 89.5% |
+
+On the held-out flights, AP from the six individual absolute forecast residuals ranged from 0.123 to 0.205. The selected multivariate detector scored 0.634. The benchmark records each target's residual histogram, calibration half-width, R², RMSE, MAE and coverage for all five methods. [Forecast and anomaly scores](../experiments/benchmark.json)
 
 ### Sensitivity to the forecast horizon
 
-We repeated the forecast comparison at 5, 15, 30 and 60 seconds using the same 32 training, 12 validation and 18 previously examined test flights. The script verifies the content digest and membership of every flight before fitting. Each horizon gets its own ridge fit with the same feature set, training-only scaling, regularization and sampling policy. All three methods are evaluated on identical observed origin–target pairs. Each method's interval half-width comes from its own 90th percentile absolute residual on normal validation target rows. The test includes injected disturbances. This sensitivity study does not select a new deployment horizon. [Executed results, including all interval widths, coverages, RMSE and R²](../experiments/horizons.json)
+At 5, 15, 30 and 60 seconds the selected altitude estimator had MAE of 5.12, 14.16, 32.38 and 80.66 ft. The corresponding fuel-flow MAEs were 5.53, 9.21, 12.88 and 15.24 kg/h. The separate horizon study refits every target and estimator at each horizon. These horizons share a test sample of flights and represent sensitivity on that cohort. [All 120 method–target–horizon results](../experiments/horizons.json)
 
-| Horizon | Valid test pairs per target | Altitude MAE in ft, persistence / ridge / mean | Fuel flow MAE in kg/h, persistence / ridge / mean |
-| ---: | ---: | --- | --- |
-| 5 s | 5,711 | 46.75 / 5.85 / 4,537.81 | 5.76 / 6.95 / 186.18 |
-| 15 s | 5,675 | 137.84 / 18.24 / 4,551.71 | 11.67 / 15.11 / 186.54 |
-| 30 s | 5,621 | 275.18 / 45.20 / 4,572.88 | 17.91 / 24.75 / 187.07 |
-| 60 s | 5,513 | 554.69 / 116.45 / 4,616.46 | 25.80 / 36.58 / 187.84 |
+## Independent evaluation, limitations and future research
 
-Ridge reduced altitude MAE at every horizon. Over 60 seconds it captured much of the altitude trend, but error grew to 116.45 ft. Fuel-flow persistence retained lower MAE at every horizon. Ridge altitude interval coverage rose from 87.7% at five seconds to 89.6% at 60 seconds. Fuel-flow persistence interval coverage stayed between 89.3% and 90.0%. A longer horizon removes pairs near the end of each flight, so counts and target distributions differ slightly across horizons.
+The independently acquired NGAFID Cessna 172S recording provides expert-informed phase labels. Of 3,781 observations, 3,060 mapped to five comparable classes. The synthetic-trained forest scored 0.241 macro F1 and fixed rules scored 0.464. Five-second altitude MAE was 13.75 ft versus 18.02 ft for persistence, while the nominal 90% altitude interval covered 57.9%. The ALFA UAV corpus provides a different evaluation signal through physically flown, provider-commanded failure intervals. The selected synthetic phase z-score had a 93.73% false-positive rate there. Alert overlap can occur simply because a detector remains above threshold before a failure starts. The external evaluation reports onset and overlap separately. [Acquisition, exact label mapping and independent results](research/independent-transfer.md) · [Executed transfer metrics](../experiments/external-transfer.json)
 
-Reproduce the compact JSON and an offline interactive comparison with the following command. The top panels use logarithmic MAE axes to show the training-mean baseline alongside both time-dependent forecasts.
-
-```bash
-python scripts/benchmark_horizons.py --output work/horizons.json --html work/horizons.html
-```
-
-## Error analysis and future research
-
-On clean commuter flight `sim-1736-1f88ffb2a439` at 110 seconds, the classifier correctly identified climb. A rapid vertical-speed change pushed the anomaly score to 12.55 above the 8.22 threshold. The false event spanned 105–110 seconds. On `sim-1734-24b67d80d654`, a pitch excursion with signed amplitude +8.16 degrees lasted 50 seconds from 490 to 540 seconds. Its peak score was only 3.42. The feature set uses pitch change, so a smooth excursion can produce small per-sample changes even with a sizeable total offset.
-
-Position-derived speeds and fuel mass balance are particularly regular in this generator. Both profiles follow a single phase sequence. Missingness experiments cover brief drops in one channel. Aircraft and route variation here does not establish accuracy on independent flights, holding patterns, long gaps, different instrumentation or departures absent from a recording. Small per-category sample counts give imprecise comparisons. Peak feature deviations describe the data. Determining an aircraft's physical condition requires independent evidence.
-
-Future experiments should add independent simulator runs, blind review of event intervals and aircraft-level holdouts. Evaluate pitch versus vertical motion across phases and measure false-alert uncertainty by resampling whole flights. Compare causal transition smoothing with its added delay. Before considering deep sequence models, measure whether broader normal training coverage narrows the inter-profile false-alert gap.
+Seven-class synthetic scores rely on scripted labels, repeated dynamical relationships and two aircraft profiles. A single measured reference sortie limits independent phase conclusions. The classifier can produce plausible labels even when input distributions have shifted. A generated fuel-flow relationship involves a simulator-specific throttle response, and synthetic intervals can under-cover measured data. The modest synthetic event count gives limited precision for category rates. Future work should reserve independent labeled missions for measured calibration, evaluate coverage at the flight and profile level, add sustained drift scenarios and compare event onset delay on higher-frequency recordings. The present CPU study prioritizes empirical reference distributions, tabular trees and measured transfer before sequence networks. This technical report describes offline research software.
 
 ## Reproduction and handoff
 
-From an installed checkout, run the following commands in a new experiment directory.
+Install the project and reference dependencies, then run the commands below. Generated model binaries stay local. Trusted joblib loading requires the same scikit-learn version as training. The evaluator verifies the model digest and the regenerated full-flight hashes before refitting auxiliary comparators on the original training split. Precision for float-valued source digests is seven decimal places in the channel's units. [Reference versions](../experiments/reference-constraints.txt) · [Experiment implementation](../src/flight_analyzer/evaluation.py)
 
 ```bash
-flight-intel train runs/study --config configs/experiment.json
-flight-intel evaluate runs/study
-flight-intel performance runs/study/benchmark.json runs/study/performance.html
+flight-intel train work/reference --config configs/experiment.json
+flight-intel evaluate work/reference
+flight-intel performance work/reference/benchmark.json work/reference/performance.html
+python scripts/benchmark_horizons.py --reference work/reference/benchmark.json --output work/horizons.json --html work/horizons.html
 ```
 
-The JSON records seeds, flight identifiers, package versions, settings, split membership, confusion matrices, score thresholds, curves, residual distributions, event counts and a model digest. The evaluator verifies the model digest and regenerates every flight in all three partitions. Each manifest entry includes a SHA-256 digest of the complete generated envelope, including ordered measurements, phase labels, event intervals, severity and configuration. The encoding uses compact UTF-8 JSON with sorted object keys. Floating-point values are rounded to seven decimal places in the channel's native units, with integral values and signed zero written as integers. Differences within a rounding bin deliberately compare equal. Values near a bin boundary may compare differently across scientific-library implementations. The evaluator refits the two auxiliary classification comparators on the verified original training split. Version-one benchmark JSON remains readable for reporting. Train a new run to obtain content-verified re-evaluation. Use a trusted locally trained joblib since deserialization executes Python object reconstruction. [Experiment code](../src/flight_analyzer/evaluation.py) · [Model persistence](https://scikit-learn.org/stable/model_persistence.html)
-
-The recorded local CPU run used Python 3.14.7, scikit-learn 1.10.0, NumPy 2.5.5 and pandas 3.1.2. Dataset preparation and hashing took 1.30 s, training and calibration 1.66 s, and test evaluation 1.32 s. Median full analysis of a held-out flight took 43.4 ms. Raw dataframes occupied 2,989,599 bytes by pandas deep accounting. These are single-run timings. The memory figure excludes model state, features and interpreter overhead. [Benchmark record](../experiments/benchmark.json)
+The reference run used Python 3.14.7, scikit-learn 1.10.0, NumPy 2.5.5 and pandas 3.1.2. Training and calibration took 7.32 seconds, evaluation took 4.75 seconds and median analysis latency was 63.7 ms per test flight on the reference machine. Source dataframes occupied 3,037,864 bytes by pandas deep accounting. Features, model state and interpreter allocations are additional. Timings vary with hardware and load. A second independent training run reproduced all numeric metrics, split hashes, thresholds and selections. The earlier two-target study remains accessible in the archive. Compatible format-1 bundles replay their original feature sets and evaluation metrics. [Original benchmark](../experiments/benchmark-v2.json) · [Original horizon study](../experiments/horizons-v2.json)
 
 ## Training on other labeled flights
 

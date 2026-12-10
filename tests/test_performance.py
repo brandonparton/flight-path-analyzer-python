@@ -13,7 +13,9 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_recorded_experiment_charts_match_metrics():
     record = json.loads((ROOT / "experiments" / "benchmark.json").read_text(encoding="utf-8"))
     figures = benchmark_figures(record)
-    assert len(figures) == 5 + 2 * len(record["forecast_method"])
+    assert len(figures) == 7 + 2 * len(record["forecast_method"])
+    assert len(figures[-3].data[0].cells.values[0]) == len(record["phase_validation_trials"])
+    assert "Pooled cutoff" in figures[-2].data[0].cells.values[0]
     matrix = figures[1].data
     assert len(matrix) == len(record["classification"])
     for trace, phase in zip(matrix, record["classification"].values(), strict=True):
