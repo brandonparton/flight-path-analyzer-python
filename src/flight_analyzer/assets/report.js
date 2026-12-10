@@ -80,7 +80,27 @@ message("quality-overview", [
 function scoredInPhase(selected) {
   return a.anomaly_score.some((v,i)=>Number.isFinite(v) && (selected==="all" || a.phase[i]===selected));
 }
+function volumetricFuel(selected) {
+  const analysis = r.volumetric_fuel;
+  if(!analysis) return;
+  byId("fuel-volume").hidden=false;
+  const scope=selected==="all" ? analysis.totals : analysis.by_phase[selected];
+  const container=byId("fuel-volume-table");
+  container.replaceChildren();
+  message("fuel-volume-info", "Recorder gallons. Differences use adjacent observations with both flow and tank readings. The maximum supported gap is "+num(analysis.max_gap_s)+" s.");
+  if(!scope) { container.textContent="No supported intervals in this phase."; return; }
+  table(container,["Measurement","Gallons","Covered seconds"],[
+    ["Integrated engine flow",num(scope.flow_burn_gal,3),num(scope.flow_coverage_s)],
+    ["Net tank-level decrease",num(scope.signed_tank_decrease_gal,3),num(scope.tank_coverage_s)],
+    ["Flow minus tank decrease on shared intervals",num(scope.flow_minus_tank_gal,3),num(scope.paired_coverage_s)]
+  ]);
+  const summary=selected==="all" ? summaries : summaries.phase_summary[selected];
+  if(summary?.efficiency_nm_per_gal!=null) {
+    text(container,"p", "Observed efficiency was "+num(summary.efficiency_nm_per_gal,2)+" NM/gal over "+num(summary.efficiency_volume_coverage_s)+" shared seconds.");
+  }
+}
 function overviewStats(selected) {
+  volumetricFuel(selected);
   byId("metrics").replaceChildren();
   byId("stats").replaceChildren();
   const scoped = selected === "all" ? summaries : (summaries.phase_summary[selected] || {});
@@ -105,6 +125,7 @@ function overviewStats(selected) {
     "Fuel used",
     scoped.fuel_used_kg != null
       ? num(scoped.fuel_used_kg, 2) + " kg"
+      : scoped.flow_burn_gal != null ? measure(scoped.flow_burn_gal, "gal")
       : scoped.fuel_used_pct_points != null
         ? num(scoped.fuel_used_pct_points) + " pp"
         : "Unavailable",
@@ -114,7 +135,7 @@ function overviewStats(selected) {
   ["Peak ground speed", measure(stats.ground_speed?.maximum, "kt")],
   ["Mean airspeed", measure(stats.airspeed?.mean, "kt")],
   ["Peak airspeed", measure(stats.airspeed?.maximum, "kt")],
-  ["Mean fuel flow", measure(scoped.mean_fuel_rate_kg_h, "kg/h")],
+  ["Mean fuel flow", scoped.mean_fuel_rate_kg_h != null ? measure(scoped.mean_fuel_rate_kg_h, "kg/h") : measure(scoped.flow_coverage_s > 0 ? 3600*scoped.flow_burn_gal/scoped.flow_coverage_s : null, "gal/h")],
   [
     "Anomaly events",
     count == null

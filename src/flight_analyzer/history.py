@@ -134,6 +134,9 @@ def summarize_flight(
         dt,
         usable,
     )
+    volume = None
+    if "fuel_flow_gph" in frame:
+        volume = np.where(usable, _integral(_values(frame, "fuel_flow_gph", low=0), dt), np.nan)
     percent = np.where(usable, _depletion(_values(frame, "fuel", 0, 100)), np.nan)
     labels = np.asarray(
         rule_phases(flight_features(frame)) if phases is None else phases, dtype=object
@@ -146,12 +149,18 @@ def summarize_flight(
     phase_summary = {}
     for phase in dict.fromkeys(interval_phase):
         mask = interval_phase == phase
-        phase_summary[phase] = interval_summary(dt[mask], distance[mask], mass[mask], percent[mask])
+        phase_summary[phase] = interval_summary(
+            dt[mask],
+            distance[mask],
+            mass[mask],
+            percent[mask],
+            volume[mask] if volume is not None else None,
+        )
 
     speed_ok = usable & np.isfinite(integral_nm)
     altitude = _values(frame, "altitude")
     meta = flight.metadata
-    summary = interval_summary(dt, distance, mass, percent)
+    summary = interval_summary(dt, distance, mass, percent, volume)
     if analysis_model is not None and not isinstance(analysis_model, dict):
         raise ValueError("analysis_model must describe the analysis as a JSON object")
     return {
@@ -167,6 +176,7 @@ def summarize_flight(
         "sample_count": len(frame),
         "distance_method": distance_method,
         "fuel_method": fuel_method,
+        **({"gallon_standard": meta.get("gallon_standard")} if volume is not None else {}),
         "max_altitude_ft": float(np.nanmax(altitude)) if np.isfinite(altitude).any() else None,
         "ground_speed_coverage_s": float(dt[speed_ok].sum()),
         "mean_ground_speed_kt": (

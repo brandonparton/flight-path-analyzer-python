@@ -10,6 +10,7 @@
 <div class="panel"><div class="panelhead"><h2>Flight trajectory</h2><div><label id="expected-path-control" hidden><input id="expected-path" type="checkbox"><span id="expected-path-label"> Expected trajectory</span></label></div></div><div id="path" class="path"></div>
 <div class="transport"><button id="play">Play</button><label for="clock">Recording time</label><input id="clock" type="range" min="0" step="1" value="0"><output id="clocktime"></output></div></div>
 <div class="panel"><h2>Flight phase timeline</h2><div id="timeline"></div></div>
+<div class="panel" id="fuel-volume" hidden><h2>Recorded fuel volume</h2><p id="fuel-volume-info"></p><div id="fuel-volume-table"></div></div>
 <div class="panel"><h2>Recording quality</h2><div id="quality-overview"></div></div>
 <div class="panel"><h2>Flight statistics</h2><div id="stats"></div></div></section>
 <section id="telemetry" hidden><div class="panel"><h2>Telemetry comparison</h2><div class="controls"><label>Measurement <select id="channel"></select></label><label>Compare with <select id="companion"></select></label><label><input id="smooth" type="checkbox"> 30 s trailing mean</label><label><input id="phase-bands" type="checkbox"> Phase bands</label><label><input id="reference" type="checkbox"> Observed 10th–90th percentiles</label></div><div id="signals"></div><button id="locate-time">Locate selected time on trajectory</button></div></section>

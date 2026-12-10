@@ -449,6 +449,10 @@ def phase_comparison_figure(comparison):
     )
     views: list[tuple[str, list[str]]] = []
     for metric, (name, unit) in PHASE_METRICS.items():
+        if metric in ("flow_burn_gal", "efficiency_nm_per_gal") and all(
+            row["metrics"][metric]["value"] is None for row in comparison["flights"]
+        ):
+            continue
         label = f"{name} ({unit})"
         groups = [r for r in comparison["cohorts"] if r["metric"] == metric]
         ticks = [f"{r['context'][1]} / {r['context'][2]}" for r in groups]

@@ -7,7 +7,7 @@ from .models import future_rows
 from .telemetry import Flight
 
 
-def interval_summary(dt, distance, mass, percent):
+def interval_summary(dt, distance, mass, percent, volume=None):
     def total(values):
         return float(np.nansum(values)) if np.isfinite(values).any() else None
 
@@ -15,7 +15,7 @@ def interval_summary(dt, distance, mass, percent):
     consumed = total(mass)
     overlap = np.isfinite(distance) & np.isfinite(mass)
     nm, kg = distance[overlap].sum(), mass[overlap].sum()
-    return {
+    result = {
         "duration_s": float(dt.sum()),
         "distance_nm": total(distance),
         "distance_coverage_s": float(dt[np.isfinite(distance)].sum()),
@@ -30,6 +30,17 @@ def interval_summary(dt, distance, mass, percent):
         "efficiency_nm_per_kg": float(nm / kg) if kg > 0 else None,
         "fuel_kg_per_nm": float(kg / nm) if nm > 0 else None,
     }
+
+    if volume is not None:
+        paired = np.isfinite(distance) & np.isfinite(volume)
+        gallons = float(volume[paired].sum())
+        result.update(
+            flow_burn_gal=total(volume),
+            flow_coverage_s=float(dt[np.isfinite(volume)].sum()),
+            efficiency_volume_coverage_s=float(dt[paired].sum()),
+            efficiency_nm_per_gal=float(distance[paired].sum() / gallons) if gallons > 0 else None,
+        )
+    return result
 
 
 def forecast_remaining(flight: Flight, result: pd.DataFrame, horizon_s: float) -> None:

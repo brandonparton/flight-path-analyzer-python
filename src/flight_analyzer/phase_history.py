@@ -4,13 +4,15 @@ from collections import defaultdict
 
 import numpy as np
 
-from .fleet_statistics import context, known
+from .fleet_statistics import context, known, volume_inputs
 
 PHASE_METRICS = {
     "duration_s": ("Phase duration", "s"),
     "mean_altitude_ft": ("Mean altitude", "ft"),
     "mean_ground_speed_kt": ("Mean ground speed", "kt"),
     "mean_airspeed_kt": ("Mean airspeed", "kt"),
+    "flow_burn_gal": ("Integrated engine flow", "gal"),
+    "efficiency_nm_per_gal": ("Fuel efficiency by volume", "NM/gal"),
     "fuel_used_kg": ("Fuel used", "kg"),
     "mean_fuel_rate_kg_h": ("Mean fuel flow", "kg/h"),
     "fuel_used_pct_points": ("Fuel used", "percentage points"),
@@ -58,6 +60,15 @@ def _fields(row, phase):
         "coverage_s": summary.get("fuel_pct_coverage_s"),
         "inputs": ["fuel", provenance.get("fuel", "unknown")],
     }
+    for metric, covered_key in (
+        ("flow_burn_gal", "flow_coverage_s"),
+        ("efficiency_nm_per_gal", "efficiency_volume_coverage_s"),
+    ):
+        metrics[metric] = {
+            "value": summary.get(metric),
+            "coverage_s": summary.get(covered_key),
+            "inputs": list(volume_inputs(row, with_distance=metric == "efficiency_nm_per_gal")),
+        }
     return metrics
 
 

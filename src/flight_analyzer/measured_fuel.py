@@ -202,8 +202,9 @@ def analyze_volumetric_fuel(
         labels = np.asarray(phases, dtype=object)
         if labels.shape != time.shape or pd.isna(labels).any():
             raise ValueError("Fuel analysis requires one phase label per observation")
-        for label in pd.unique(labels[:-1]):
-            keep = labels[:-1] == label
+        interval_labels = np.where(dt <= max_gap_s, labels[:-1], "unobserved")
+        for label in pd.unique(interval_labels):
+            keep = interval_labels == label
             phases_summary[str(label)] = _summary(dt[keep], flow[keep], tank[keep])
     windows = []
     if len(dt):

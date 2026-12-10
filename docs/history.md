@@ -156,3 +156,7 @@ Reproduce with a freshly trained v2 artifact from the reference experiment and a
 ```sh
 python scripts/benchmark_history_inference.py work/scored-library work/experiment/model.joblib --output work/scored-results.json
 ```
+
+## Fuel volume in matched comparisons
+
+A recording with engine flow in gallons per hour can contribute integrated recorder gallons and NM per recorded gallon to peer, monthly and phase comparisons. The scope needs full coverage for the corresponding measurements. Efficiency uses the overlap with the selected distance method. Shared units, source, route, type, provenance and phase assignment govern pooling. Gauges without engine flow support individual signed tank changes. A recording with an unspecified gallon standard retains its individual results. [Fuel measurement contract](telemetry.md)

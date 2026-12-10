@@ -22,6 +22,8 @@ METRICS = {
     "distance_nm": ("Distance", "NM"),
     "fuel_used_kg": ("Fuel used", "kg"),
     "efficiency_nm_per_kg": ("Fuel efficiency", "NM/kg"),
+    "flow_burn_gal": ("Integrated engine flow", "gal"),
+    "efficiency_nm_per_gal": ("Fuel efficiency by volume", "NM/gal"),
     "anomaly_events_per_scored_hour": ("Event rate", "events/scored h"),
 }
 
@@ -85,6 +87,25 @@ def known(value):
     return bool(value and str(value).strip().lower() != "unknown")
 
 
+def volume_inputs(row, *, with_distance=False):
+    standard = row.get("gallon_standard")
+    provenance = row.get("channel_provenance", {})
+    evidence = provenance.get("fuel_flow_gph")
+    if standard not in ("us_liquid", "imperial") or not known(evidence):
+        return ()
+    inputs: tuple[str, ...] = ("fuel_flow_gph", standard, evidence)
+    if with_distance:
+        method = row.get("distance_method")
+        channels = {
+            "position": ("latitude", "longitude"),
+            "ground_speed_integral": ("ground_speed",),
+        }.get(method)
+        if not channels or any(not known(provenance.get(c)) for c in channels):
+            return ()
+        inputs += (method, *(provenance[c] for c in channels))
+    return inputs
+
+
 def metric_signature(row, metric):
     """Comparable metric with sufficient temporal coverage and common input provenance."""
     value = row.get(metric)
@@ -112,7 +133,13 @@ def metric_signature(row, metric):
             if np.isclose(exposure, duration)
             else None
         )
+    if metric in ("flow_burn_gal", "efficiency_nm_per_gal"):
+        coverage = metric_coverage(row, metric)
+        if coverage is None or not np.isclose(coverage, duration, atol=1e-6, rtol=0):
+            return None
+        return volume_inputs(row, with_distance=metric == "efficiency_nm_per_gal") or None
     requirements = []
+    signature = []
     if metric in ("distance_nm", "efficiency_nm_per_kg"):
         requirements.append(("distance_method", "distance_coverage_s"))
     if metric in ("fuel_used_kg", "efficiency_nm_per_kg"):
@@ -123,7 +150,6 @@ def metric_signature(row, metric):
         "remaining_mass": ("fuel_kg",),
         "integrated_flow": ("fuel_rate",),
     }
-    signature = []
     for method_key, coverage in requirements:
         method = row.get(method_key)
         if method not in inputs or not np.isclose(row.get(coverage, 0), duration):
@@ -145,6 +171,8 @@ def metric_coverage(row, metric):
         "distance_nm": "distance_coverage_s",
         "fuel_used_kg": "fuel_coverage_s",
         "efficiency_nm_per_kg": "efficiency_coverage_s",
+        "flow_burn_gal": "flow_coverage_s",
+        "efficiency_nm_per_gal": "efficiency_volume_coverage_s",
         "anomaly_events_per_scored_hour": "scored_duration_s",
     }[metric]
     return row.get(key)
@@ -153,6 +181,8 @@ def metric_coverage(row, metric):
 def peer_metrics(selected, peers):
     results = []
     for metric, (label, unit) in METRICS.items():
+        if metric not in selected and metric in ("flow_burn_gal", "efficiency_nm_per_gal"):
+            continue
         signature = metric_signature(selected, metric)
         matches = [r for r in peers if signature and metric_signature(r, metric) == signature]
         values = [r[metric] for r in matches]

@@ -74,3 +74,9 @@ All current importers materialize one flight in memory. Parquet is the preferred
 
 
 Excel accepts the same canonical fields as CSV. Choose one sheet with `--sheet NAME` for multi-sheet workbooks. Native Excel dates lack an offset, so use elapsed seconds or an ISO-8601 timestamp string with an explicit offset. Formulas and spreadsheet error cells produce a diagnostic. The normalized archive records the worksheet and whole-workbook checksum.
+
+## Recorded fuel volume
+
+Native Garmin CSVs with the metadata row, units row, offset-aware local clock and one or more of `FQtyL`, `FQtyR`, and `E1 FFlow` can be imported with `flight-intel import-garmin`. Canonical channels are `fuel_left_gal`, `fuel_right_gal` and `fuel_flow_gph`. The adapter records partial lines, exact consecutive duplicates, source hash and declared provenance. For research comparisons, provide `--aircraft-type`, `--route` and, when documented for that recorder, `--gallon-standard us_liquid` or `imperial`. An unspecified convention retains recorder gallons for the individual flight.
+
+The report integrates flow by trapezoids on adjacent supported observations. Each interval's signed tank decrease sums both tanks at each end. Flow-minus-tank uses only intervals supported by both instruments. Flow-derived NM/gal uses only intervals supporting both distance and nonnegative engine flow. Fleet and phase comparisons require full scope coverage, the same declared gallon standard, method and known input provenance. Fuel mass remains a separate measurement. [Fuel data and evaluation](research/measured-fuel.md)

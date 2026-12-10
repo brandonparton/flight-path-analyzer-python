@@ -72,6 +72,14 @@ async () => {
     stats.append(doc.importNode(document.querySelector("#stats table"),true));
     table(stats,["Phase","Duration (s)","Fuel used (kg)","Flow (kg/h)","Fuel coverage (s)"],
       Object.entries(r.summary.phase_summary).map(([p,v])=>[p,v.duration_s,v.fuel_used_kg?.toFixed(2),v.mean_fuel_rate_kg_h?.toFixed(2),v.fuel_coverage_s]));
+    if(r.volumetric_fuel) {
+      const volume=section("Recorded fuel volume");
+      el(volume,"p",document.querySelector("#fuel-volume-info").textContent);
+      if (r.summary.efficiency_nm_per_gal != null) el(volume,"p", "Observed efficiency was "+r.summary.efficiency_nm_per_gal.toFixed(2)+" NM/gal over "+r.summary.efficiency_volume_coverage_s+" shared seconds.");
+      const rows=[["Whole flight",r.volumetric_fuel.totals],...Object.entries(r.volumetric_fuel.by_phase)];
+      table(volume,["Scope","Integrated flow (gal)","Net tank decrease (gal)","Paired difference (gal)","Paired seconds"],
+        rows.map(([label,v])=>[label,v.flow_burn_gal?.toFixed(3),v.signed_tank_decrease_gal?.toFixed(3),v.flow_minus_tank_gal?.toFixed(3),v.paired_coverage_s]));
+    }
     document.querySelector('[data-view="telemetry"]').click();
     const selector = document.querySelector("#channel");
     const channels = Array.from(selector.options,option=>option.value);

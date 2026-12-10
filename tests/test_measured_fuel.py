@@ -121,6 +121,8 @@ def test_paired_support_signed_increases_and_gaps():
             "flow_minus_tank_gal": 1.2,
         }
     )
+    assert analysis["by_phase"]["unobserved"]["duration_s"] == 6
+    assert analysis["by_phase"]["cruise"]["duration_s"] == 1
     assert analysis["by_phase"]["climb"]["flow_burn_gal"] == pytest.approx(0.25)
     assert analysis["by_phase"]["cruise"]["flow_burn_gal"] is None
     assert [w["start_s"] for w in analysis["windows"]] == [0, 4, 10]

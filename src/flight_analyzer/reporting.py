@@ -180,6 +180,12 @@ def analyze_flight(
             "Training provenance and evaluation coverage determine where a model can be interpreted.",
         ],
     }
+    if {"fuel_flow_gph", "fuel_left_gal", "fuel_right_gal"}.intersection(flight.frame):
+        from .measured_fuel import analyze_volumetric_fuel
+
+        report["volumetric_fuel"] = analyze_volumetric_fuel(
+            flight, inference.phase, max_gap_s=summary["quality"]["gap_limit_s"] or 3.0
+        )
     if model and info["training_source"] != flight.source:
         report["transfer_note"] = (
             f"This flight is marked {flight.source}. The model was trained on {info['training_source']} data. "
