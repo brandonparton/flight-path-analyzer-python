@@ -36,9 +36,15 @@ def parser() -> argparse.ArgumentParser:
     )
     commands = root.add_subparsers(dest="command", required=True)
     from .interval_fuel_cli import configure as configure_interval_fuel
+    from .phase_compare_cli import configure as configure_phase_compare
     from .review_cli import register_reviews
 
     register_reviews(commands, _input)
+    configure_phase_compare(
+        commands.add_parser(
+            "compare-phases", help="Compare experimental phase assignments on a local recording"
+        )
+    )
     configure_interval_fuel(
         commands.add_parser(
             "estimate-fuel", help="Estimate interval fuel mass using historical aircraft records"
@@ -239,6 +245,10 @@ def _collection(args: argparse.Namespace) -> object:
 
 def run(args: argparse.Namespace) -> object:
     command = args.command
+    if command == "compare-phases":
+        from .phase_compare_cli import run as compare_phases
+
+        return compare_phases(args)
     if command == "estimate-fuel":
         from .interval_fuel_cli import run as estimate_interval_fuel
 

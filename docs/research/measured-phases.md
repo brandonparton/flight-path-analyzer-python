@@ -66,3 +66,16 @@ Use the reference dependencies and a trusted local model matching its companion 
 flight-intel train work/reference --config configs/experiment.json
 python scripts/benchmark_phase_transfer.py --model work/reference/model.joblib --reference work/reference/benchmark.json --cache work/external-cache --output work/measured-phases.json --html work/measured-phases.html
 ```
+
+## Compare phases on your recording
+
+Use the experimental local command to inspect disagreements across the same five methods on an unlabeled recording. Each CSV row follows one original observation. Filter `motion_forest_disagrees_with_reference_forest` to find timestamps to inspect in the regular flight viewer. Disagreement measures how often two methods assign different phases. Reference labels or independent human review are needed to measure accuracy.
+
+```bash
+flight-intel compare-phases my-flight.csv work/my-flight-phases.csv --model work/reference/model.joblib --flight-id recorder-001 --source measured --candidate-cache work/phase-candidates.joblib
+flight-intel compare-phases other-flight.parquet work/other-flight-phases.csv --model work/reference/model.joblib --candidate-cache work/phase-candidates.joblib
+```
+
+The command loads the synthetic benchmark next to the model. Use `--reference PATH` for another location. On the first run it regenerates only the benchmark's synthetic training flights, checks each content digest, fits both exploratory forests and optionally writes a local cache. With an existing cache, it verifies the model and benchmark hashes, scikit-learn version and feature schema before inference. Omitting the cache fits in memory. Model and cache files use joblib and require trusted local artifacts. A new CSV destination protects previous results. The command accepts the usual JSON, CSV, Parquet and Excel inputs, including `--sheet NAME` for Excel. [Command implementation](../../src/flight_analyzer/phase_compare_cli.py)
+
+The CSV includes source time, seconds since the first observation, time since the previous sample, and UTC time when recorded. Each input channel has an availability flag and its declared provenance. Source, original recording and input file digests, model and benchmark digests, altitude/airspeed references and the feature version travel with the data. The row also identifies whether vertical rate came from a source channel or a causal altitude difference. Disagreement cells are blank wherever the two input sets lack comparable support. The existing rules and forest consume the same native features as the application. Experimental candidates exclude negative speed values, so unsupported rows may differ by method. Labels, identified events and arbitrary extra recorder columns are excluded from the predictor inputs and CSV. A separate annotation pass can supply an independent reference.

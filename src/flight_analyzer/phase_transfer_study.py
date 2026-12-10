@@ -112,10 +112,17 @@ def fit_candidates(train: list[Sample], bundle: ModelBundle) -> dict[str, Candid
     return variants
 
 
-def all_predictions(x: pd.DataFrame, bundle: ModelBundle, variants: dict[str, Candidate]) -> dict:
+def all_predictions(
+    x: pd.DataFrame,
+    bundle: ModelBundle,
+    variants: dict[str, Candidate],
+    *,
+    reference_inputs: pd.DataFrame | None = None,
+) -> dict:
+    native = x if reference_inputs is None else reference_inputs
     return {
-        "reference_rules": rule_phases(x),
-        "reference_forest": phase_predictions(bundle, x),
+        "reference_rules": rule_phases(native),
+        "reference_forest": phase_predictions(bundle, native),
         "motion_rules": motion_rules(x),
         **{
             name: variant.predict(x, bundle.confirmation_s, bundle.window_s)
