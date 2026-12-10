@@ -1,10 +1,12 @@
-from pathlib import Path
 import json
+import sysconfig
+from pathlib import Path
 from typing import Any
-
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = PROJECT_ROOT / "data"
+if not (DATA_DIR / "flight_data.json").is_file():
+    DATA_DIR = Path(sysconfig.get_path("data")) / "share" / "flight-path-analyzer"
 
 
 def load_data(filename: str, data_dir: Path = DATA_DIR) -> list[dict[str, Any]]:

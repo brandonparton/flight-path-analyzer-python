@@ -1,8 +1,8 @@
-from pandas import DataFrame
 import plotly.graph_objects as go
+from pandas import DataFrame
 
 
-def create_flight_path(df: DataFrame) -> None:
+def flight_path_figure(df: DataFrame) -> go.Figure:
     """
     Create a 3D visualization of the aircraft flight path.
 
@@ -18,30 +18,30 @@ def create_flight_path(df: DataFrame) -> None:
 
     # Flight path line
     fig.add_trace(
-    go.Scatter3d(
-        x=df["longitude"],
-        y=df["latitude"],
-        z=df["altitude"],
-        mode="lines+markers",
-        line=dict(
-            color=df["altitude"],
-            colorscale="Viridis",
-            width=6,
-        ),
-        marker=dict(
-            size=3,
-            color=df["altitude"],
-            colorscale="Viridis",
-            showscale=True,
-            colorbar=dict(
-                title="Altitude (ft)",
-                len=0.6,
-                thickness=15,
-            )
-        ),
-        name="Flight Path",
+        go.Scatter3d(
+            x=df["longitude"],
+            y=df["latitude"],
+            z=df["altitude"],
+            mode="lines+markers",
+            line=dict(
+                color=df["altitude"],
+                colorscale="Viridis",
+                width=6,
+            ),
+            marker=dict(
+                size=3,
+                color=df["altitude"],
+                colorscale="Viridis",
+                showscale=True,
+                colorbar=dict(
+                    title="Altitude (ft)",
+                    len=0.6,
+                    thickness=15,
+                ),
+            ),
+            name="Flight Path",
+        )
     )
-)
 
     # Starting point
     fig.add_trace(
@@ -50,10 +50,7 @@ def create_flight_path(df: DataFrame) -> None:
             y=[df["latitude"].iloc[0]],
             z=[df["altitude"].iloc[0]],
             mode="markers",
-            marker=dict(
-                size=8,
-                color="#00ff00"
-            ),
+            marker=dict(size=8, color="#00ff00"),
             name="Takeoff",
         )
     )
@@ -65,10 +62,7 @@ def create_flight_path(df: DataFrame) -> None:
             y=[df["latitude"].iloc[-1]],
             z=[df["altitude"].iloc[-1]],
             mode="markers",
-            marker=dict(
-                size=8,
-                color="#ff3333"
-            ),
+            marker=dict(size=8, color="#ff3333"),
             name="Landing",
         )
     )
@@ -120,7 +114,11 @@ def create_flight_path(df: DataFrame) -> None:
             x=0,
             y=1,
             bgcolor="rgba(0,0,0,0.5)",
-        )
+        ),
     )
 
-    fig.show()
+    return fig
+
+
+def create_flight_path(df: DataFrame) -> None:
+    flight_path_figure(df).show()

@@ -34,9 +34,7 @@ def validate_dataframe(df: DataFrame) -> None:
 
     if missing:
         missing_str = ", ".join(sorted(missing))
-        raise ValueError(
-            f"Telemetry data is missing required columns: {missing_str}"
-        )
+        raise ValueError(f"Telemetry data is missing required columns: {missing_str}")
 
     for column in sorted(REQUIRED_COLUMNS):
         for row, value in enumerate(df[column], start=1):

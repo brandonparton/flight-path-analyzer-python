@@ -1,4 +1,5 @@
 import json
+
 import pytest
 
 from flight_analyzer.loader import load_data

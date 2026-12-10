@@ -44,8 +44,17 @@ def test_missing_columns():
     "columns",
     [
         [],
-        ["time", "altitude", "airspeed", "pitch", "roll", "throttle", "fuel",
-         "latitude", "longitude"],
+        [
+            "time",
+            "altitude",
+            "airspeed",
+            "pitch",
+            "roll",
+            "throttle",
+            "fuel",
+            "latitude",
+            "longitude",
+        ],
     ],
 )
 def test_empty_dataframe_is_rejected(columns):
@@ -55,8 +64,7 @@ def test_empty_dataframe_is_rejected(columns):
 
 @pytest.mark.parametrize(
     "field",
-    ["time", "altitude", "airspeed", "pitch", "roll", "throttle", "fuel",
-     "latitude", "longitude"],
+    ["time", "altitude", "airspeed", "pitch", "roll", "throttle", "fuel", "latitude", "longitude"],
 )
 @pytest.mark.parametrize(
     "value",
@@ -93,8 +101,12 @@ def test_missing_value_in_one_record_reports_its_position(telemetry_record):
 
 def test_extra_columns_and_finite_values_are_preserved(telemetry_record):
     record = {
-        **telemetry_record, "time": 0.5, "altitude": -20.5, "fuel": 101.0,
-        "yaw": "unvalidated extra", "note": None,
+        **telemetry_record,
+        "time": 0.5,
+        "altitude": -20.5,
+        "fuel": 101.0,
+        "yaw": "unvalidated extra",
+        "note": None,
     }
     df = pd.DataFrame([record])
     original = df.copy(deep=True)

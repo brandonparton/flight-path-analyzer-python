@@ -1,9 +1,9 @@
 import json
 import logging
 import os
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 
 import plotly.graph_objects as go
 import pytest
@@ -34,11 +34,18 @@ def forbid_figures(monkeypatch):
     ],
 )
 def test_invalid_telemetry_fails_before_plotting(
-    tmp_path, telemetry_record, monkeypatch, caplog, forbid_figures, updates, field,
+    tmp_path,
+    telemetry_record,
+    monkeypatch,
+    caplog,
+    forbid_figures,
+    updates,
+    field,
 ):
     path = tmp_path / "flight.json"
     path.write_text(
-        json.dumps([{**telemetry_record, **updates}]), encoding="utf-8",
+        json.dumps([{**telemetry_record, **updates}]),
+        encoding="utf-8",
     )
     monkeypatch.setattr(sys, "argv", ["flight-analyzer", str(path)])
 
@@ -59,7 +66,12 @@ def test_invalid_telemetry_fails_before_plotting(
     ],
 )
 def test_invalid_structure_fails_before_plotting(
-    tmp_path, monkeypatch, caplog, forbid_figures, payload, message,
+    tmp_path,
+    monkeypatch,
+    caplog,
+    forbid_figures,
+    payload,
+    message,
 ):
     path = tmp_path / "flight.json"
     path.write_text(json.dumps(payload), encoding="utf-8")
@@ -73,7 +85,12 @@ def test_invalid_structure_fails_before_plotting(
 
 @pytest.mark.parametrize("times", [[0, 0], [1, 0]])
 def test_invalid_time_order_fails_before_plotting(
-    tmp_path, telemetry_record, monkeypatch, caplog, forbid_figures, times,
+    tmp_path,
+    telemetry_record,
+    monkeypatch,
+    caplog,
+    forbid_figures,
+    times,
 ):
     path = tmp_path / "flight.json"
     records = [{**telemetry_record, "time": time} for time in times]
@@ -97,7 +114,11 @@ def test_module_exits_nonzero_for_invalid_input(tmp_path, contents, message):
 
     result = subprocess.run(
         [sys.executable, "-m", "flight_analyzer.main", str(path)],
-        cwd=tmp_path, env=env, capture_output=True, text=True, timeout=30,
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=30,
     )
 
     assert result.returncode == 1
@@ -107,7 +128,9 @@ def test_module_exits_nonzero_for_invalid_input(tmp_path, contents, message):
 
 def test_missing_file_returns_failure(tmp_path, monkeypatch, caplog, forbid_figures):
     monkeypatch.setattr(
-        sys, "argv", ["flight-analyzer", str(tmp_path / "missing.json")],
+        sys,
+        "argv",
+        ["flight-analyzer", str(tmp_path / "missing.json")],
     )
 
     with caplog.at_level(logging.ERROR):
@@ -118,7 +141,10 @@ def test_missing_file_returns_failure(tmp_path, monkeypatch, caplog, forbid_figu
 
 @pytest.mark.parametrize("sample", ["repository", "single_record"])
 def test_valid_input_keeps_both_visualizations(
-    tmp_path, telemetry_record, monkeypatch, sample,
+    tmp_path,
+    telemetry_record,
+    monkeypatch,
+    sample,
 ):
     if sample == "repository":
         path = PROJECT_ROOT / "data" / "flight_data.json"
