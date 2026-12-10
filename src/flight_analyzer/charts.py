@@ -1,7 +1,6 @@
-from pandas import DataFrame
 import plotly.graph_objects as go
+from pandas import DataFrame
 from plotly.subplots import make_subplots
-
 
 # (column, display name, row, y-axis label, line color)
 PLOTS = [
@@ -14,7 +13,7 @@ PLOTS = [
 ]
 
 
-def create_charts(df: DataFrame) -> None:
+def telemetry_figure(df: DataFrame) -> go.Figure:
     """
     Generate interactive telemetry charts.
     """
@@ -28,7 +27,6 @@ def create_charts(df: DataFrame) -> None:
     )
 
     for column, name, row, ylabel, color in PLOTS:
-
         line = {}
 
         if color:
@@ -87,4 +85,8 @@ def create_charts(df: DataFrame) -> None:
     fig.update_xaxes(showgrid=False)
     fig.update_yaxes(showgrid=False)
 
-    fig.show()
+    return fig
+
+
+def create_charts(df: DataFrame) -> None:
+    telemetry_figure(df).show()

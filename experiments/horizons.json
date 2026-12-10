@@ -1,0 +1,1180 @@
+{
+  "dataset": "synthetic",
+  "study": "Forecast horizon sensitivity on the previously examined reference test flights",
+  "reference_manifest_sha256": "1015449162ff3719ed374b4d15226319b1fb7dcf41c6c4fd456ae3b85aa37efb",
+  "splits": {
+    "train": {
+      "flights": 32,
+      "rows": 11233,
+      "labeled_events": 0
+    },
+    "validation": {
+      "flights": 12,
+      "rows": 3919,
+      "labeled_events": 27
+    },
+    "test": {
+      "flights": 18,
+      "rows": 6146,
+      "labeled_events": 42
+    }
+  },
+  "environment": {
+    "python": "3.14.7",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "sklearn": "1.10.0"
+  },
+  "window_s": 30,
+  "interval_nominal_coverage": 0.9,
+  "horizons": [
+    {
+      "seconds": 5,
+      "targets": {
+        "altitude": {
+          "train_pairs": 11201,
+          "normal_validation_pairs": 3574,
+          "test_pairs": 6128,
+          "methods": {
+            "persistence": {
+              "validation_mae": 48.331074332014055,
+              "interval_half_width": 117.9104748241083,
+              "mae": 45.380774622090044,
+              "rmse": 63.488139942269626,
+              "r2": 0.9997949559094493,
+              "interval_coverage": 0.8909921671018277
+            },
+            "training_mean": {
+              "validation_mae": 3548.9982069379894,
+              "interval_half_width": 8098.496990105111,
+              "mae": 3963.7696771583273,
+              "rmse": 5018.652319758754,
+              "r2": -0.2812570559979424,
+              "interval_coverage": 0.8973563968668408
+            },
+            "ridge": {
+              "validation_mae": 5.576090317974642,
+              "interval_half_width": 11.547963495076889,
+              "mae": 5.710681769868726,
+              "rmse": 13.240422936722648,
+              "r2": 0.9999910820349442,
+              "interval_coverage": 0.8911553524804178
+            },
+            "decision_tree": {
+              "validation_mae": 5.172219183454514,
+              "interval_half_width": 10.03622143767989,
+              "mae": 5.120149462552737,
+              "rmse": 11.427734822459495,
+              "r2": 0.9999933567230395,
+              "interval_coverage": 0.9037206266318538
+            },
+            "gradient_boosting": {
+              "validation_mae": 6.316219320971065,
+              "interval_half_width": 12.01615004980804,
+              "mae": 6.1130520752518525,
+              "rmse": 11.515201390691752,
+              "r2": 0.9999932546401075,
+              "interval_coverage": 0.9095953002610966
+            }
+          }
+        },
+        "fuel_rate": {
+          "train_pairs": 11201,
+          "normal_validation_pairs": 3574,
+          "test_pairs": 6128,
+          "methods": {
+            "persistence": {
+              "validation_mae": 6.019640641405915,
+              "interval_half_width": 13.360635172029236,
+              "mae": 5.603855670354219,
+              "rmse": 21.535383673525484,
+              "r2": 0.9884219342870854,
+              "interval_coverage": 0.9024151436031331
+            },
+            "training_mean": {
+              "validation_mae": 185.703093707026,
+              "interval_half_width": 333.0277064439935,
+              "mae": 184.73753547673863,
+              "rmse": 200.38135484638758,
+              "r2": -0.0024100229152435038,
+              "interval_coverage": 0.908289817232376
+            },
+            "ridge": {
+              "validation_mae": 6.848576651573694,
+              "interval_half_width": 14.105487720759367,
+              "mae": 6.621621317355697,
+              "rmse": 21.37267327292811,
+              "r2": 0.9885962292939199,
+              "interval_coverage": 0.9087793733681462
+            },
+            "decision_tree": {
+              "validation_mae": 5.7637425985397295,
+              "interval_half_width": 14.077292886615991,
+              "mae": 5.528996922420676,
+              "rmse": 18.299664835950317,
+              "r2": 0.9916397925492554,
+              "interval_coverage": 0.9071475195822454
+            },
+            "gradient_boosting": {
+              "validation_mae": 5.9829092529573815,
+              "interval_half_width": 14.185961565634216,
+              "mae": 5.681687232384154,
+              "rmse": 17.64669862559809,
+              "r2": 0.9922257639934525,
+              "interval_coverage": 0.9095953002610966
+            }
+          }
+        },
+        "airspeed": {
+          "train_pairs": 11201,
+          "normal_validation_pairs": 3574,
+          "test_pairs": 6128,
+          "methods": {
+            "persistence": {
+              "validation_mae": 1.6356868601370387,
+              "interval_half_width": 2.9556229652002437,
+              "mae": 1.61360502499957,
+              "rmse": 3.0628326837966133,
+              "r2": 0.9980089244224811,
+              "interval_coverage": 0.9035574412532638
+            },
+            "training_mean": {
+              "validation_mae": 61.62230103814128,
+              "interval_half_width": 101.62919418590364,
+              "mae": 60.33568010286699,
+              "rmse": 68.65571179900967,
+              "r2": -0.0004480634511072612,
+              "interval_coverage": 0.8787532637075718
+            },
+            "ridge": {
+              "validation_mae": 1.1024166811039657,
+              "interval_half_width": 2.231562525492301,
+              "mae": 1.2301507840401573,
+              "rmse": 2.146168003177603,
+              "r2": 0.9990223832562198,
+              "interval_coverage": 0.8890339425587467
+            },
+            "decision_tree": {
+              "validation_mae": 0.9502852547322618,
+              "interval_half_width": 1.9227097267886513,
+              "mae": 1.0227899466515433,
+              "rmse": 1.8602111689519851,
+              "r2": 0.999265544149153,
+              "interval_coverage": 0.8971932114882507
+            },
+            "gradient_boosting": {
+              "validation_mae": 1.0003552364005974,
+              "interval_half_width": 1.9886477958684556,
+              "mae": 1.0582763791497616,
+              "rmse": 1.8280514956357052,
+              "r2": 0.9992907194500782,
+              "interval_coverage": 0.8973563968668408
+            }
+          }
+        },
+        "ground_speed": {
+          "train_pairs": 11201,
+          "normal_validation_pairs": 3574,
+          "test_pairs": 6128,
+          "methods": {
+            "persistence": {
+              "validation_mae": 1.7144275428817957,
+              "interval_half_width": 3.214454106277252,
+              "mae": 1.6116408180495077,
+              "rmse": 2.9311992744166684,
+              "r2": 0.9982478811945267,
+              "interval_coverage": 0.9148172323759791
+            },
+            "training_mean": {
+              "validation_mae": 60.375326078758185,
+              "interval_half_width": 105.3586824357528,
+              "mae": 60.78955127309915,
+              "rmse": 70.23304650987345,
+              "r2": -0.005902474553140635,
+              "interval_coverage": 0.8870757180156658
+            },
+            "ridge": {
+              "validation_mae": 1.177660722268162,
+              "interval_half_width": 2.4152105931563423,
+              "mae": 1.300559221663488,
+              "rmse": 1.9997437360780403,
+              "r2": 0.9991845045314446,
+              "interval_coverage": 0.8872389033942559
+            },
+            "decision_tree": {
+              "validation_mae": 1.0454424002554523,
+              "interval_half_width": 2.1523928266442653,
+              "mae": 1.0358447698338222,
+              "rmse": 1.459315624951433,
+              "r2": 0.9995657185022369,
+              "interval_coverage": 0.9074738903394256
+            },
+            "gradient_boosting": {
+              "validation_mae": 1.0871196981801088,
+              "interval_half_width": 2.200754251419558,
+              "mae": 1.082110249507766,
+              "rmse": 1.5401896945855256,
+              "r2": 0.999516249654331,
+              "interval_coverage": 0.9045365535248042
+            }
+          }
+        },
+        "vertical_speed": {
+          "train_pairs": 11201,
+          "normal_validation_pairs": 3574,
+          "test_pairs": 6128,
+          "methods": {
+            "persistence": {
+              "validation_mae": 67.82811571993822,
+              "interval_half_width": 159.54514309141265,
+              "mae": 67.89834528184609,
+              "rmse": 120.1995773443979,
+              "r2": 0.9749473583362824,
+              "interval_coverage": 0.9033942558746736
+            },
+            "training_mean": {
+              "validation_mae": 578.6436704800198,
+              "interval_half_width": 1421.5891819065275,
+              "mae": 544.8740944059628,
+              "rmse": 759.4099187516928,
+              "r2": -4.050015289802644e-07,
+              "interval_coverage": 0.8952349869451697
+            },
+            "ridge": {
+              "validation_mae": 66.08187380733918,
+              "interval_half_width": 142.50312016300998,
+              "mae": 69.16504247285489,
+              "rmse": 121.21387164562213,
+              "r2": 0.9745227650804892,
+              "interval_coverage": 0.8913185378590078
+            },
+            "decision_tree": {
+              "validation_mae": 54.2479851625096,
+              "interval_half_width": 111.83800251813939,
+              "mae": 54.81117852557901,
+              "rmse": 98.03344194202364,
+              "r2": 0.9833353518989156,
+              "interval_coverage": 0.8926240208877284
+            },
+            "gradient_boosting": {
+              "validation_mae": 56.233635683366565,
+              "interval_half_width": 120.62562932540459,
+              "mae": 56.19064699912097,
+              "rmse": 97.70542193594511,
+              "r2": 0.9834466851883898,
+              "interval_coverage": 0.8988250652741514
+            }
+          }
+        },
+        "pitch": {
+          "train_pairs": 11201,
+          "normal_validation_pairs": 3570,
+          "test_pairs": 6048,
+          "methods": {
+            "persistence": {
+              "validation_mae": 0.6001234158770626,
+              "interval_half_width": 1.2578568987604466,
+              "mae": 0.5934247463916956,
+              "rmse": 0.9139278852837187,
+              "r2": 0.9656923154990195,
+              "interval_coverage": 0.8973214285714286
+            },
+            "training_mean": {
+              "validation_mae": 3.798730801412123,
+              "interval_half_width": 9.398379314029178,
+              "mae": 3.5957022062560906,
+              "rmse": 4.934722967035892,
+              "r2": -0.00021440243169479345,
+              "interval_coverage": 0.9108796296296297
+            },
+            "ridge": {
+              "validation_mae": 0.5651063709356734,
+              "interval_half_width": 1.1673052388967717,
+              "mae": 0.5754342409576657,
+              "rmse": 0.8931915259779059,
+              "r2": 0.9672314866366969,
+              "interval_coverage": 0.8940145502645502
+            },
+            "decision_tree": {
+              "validation_mae": 0.5259268479400513,
+              "interval_half_width": 1.0593130839594302,
+              "mae": 0.5170871863400529,
+              "rmse": 0.7791933335374785,
+              "r2": 0.9750622074946202,
+              "interval_coverage": 0.894510582010582
+            },
+            "gradient_boosting": {
+              "validation_mae": 0.5358712458221742,
+              "interval_half_width": 1.1035845230483736,
+              "mae": 0.5261497277222187,
+              "rmse": 0.7984677790133253,
+              "r2": 0.9738132054085948,
+              "interval_coverage": 0.8998015873015873
+            }
+          }
+        }
+      }
+    },
+    {
+      "seconds": 15,
+      "targets": {
+        "altitude": {
+          "train_pairs": 11137,
+          "normal_validation_pairs": 3551,
+          "test_pairs": 6092,
+          "methods": {
+            "persistence": {
+              "validation_mae": 142.8846070836986,
+              "interval_half_width": 352.06574674599847,
+              "mae": 133.64534363792,
+              "rmse": 189.24145385218208,
+              "r2": 0.9981741734138231,
+              "interval_coverage": 0.8834537097833224
+            },
+            "training_mean": {
+              "validation_mae": 3541.1482380739976,
+              "interval_half_width": 8175.184970797107,
+              "mae": 3973.5832449942936,
+              "rmse": 5026.866220529573,
+              "r2": -0.28831371440801745,
+              "interval_coverage": 0.8975705843729481
+            },
+            "ridge": {
+              "validation_mae": 17.682139032647555,
+              "interval_half_width": 33.784087822060854,
+              "mae": 17.618409069288475,
+              "rmse": 37.27108376549646,
+              "r2": 0.999929177538413,
+              "interval_coverage": 0.8952724885095207
+            },
+            "decision_tree": {
+              "validation_mae": 15.536175518470749,
+              "interval_half_width": 26.527840964300594,
+              "mae": 14.164457660829394,
+              "rmse": 32.09860665762175,
+              "r2": 0.9999474709753896,
+              "interval_coverage": 0.9205515430072226
+            },
+            "gradient_boosting": {
+              "validation_mae": 19.576052663994464,
+              "interval_half_width": 37.46886844947039,
+              "mae": 18.539702887180102,
+              "rmse": 32.201080997979275,
+              "r2": 0.9999471350437037,
+              "interval_coverage": 0.9215364412344058
+            }
+          }
+        },
+        "fuel_rate": {
+          "train_pairs": 11137,
+          "normal_validation_pairs": 3551,
+          "test_pairs": 6092,
+          "methods": {
+            "persistence": {
+              "validation_mae": 12.001335365295425,
+              "interval_half_width": 25.26030215858441,
+              "mae": 11.417759943074442,
+              "rmse": 37.624237228360265,
+              "r2": 0.9647541796973998,
+              "interval_coverage": 0.9034799737360473
+            },
+            "training_mean": {
+              "validation_mae": 186.12012844084526,
+              "interval_half_width": 333.08811912499726,
+              "mae": 185.08191692043354,
+              "rmse": 200.6892185510783,
+              "r2": -0.0028137921103918995,
+              "interval_coverage": 0.9080761654629022
+            },
+            "ridge": {
+              "validation_mae": 14.316280438722478,
+              "interval_half_width": 26.973670034988913,
+              "mae": 14.416332024999479,
+              "rmse": 36.751828174152635,
+              "r2": 0.9663697489481681,
+              "interval_coverage": 0.8956007879185818
+            },
+            "decision_tree": {
+              "validation_mae": 9.720788995574605,
+              "interval_half_width": 22.597696363398086,
+              "mae": 9.210724281240646,
+              "rmse": 23.557978412334876,
+              "r2": 0.9861819024748824,
+              "interval_coverage": 0.9047931713722915
+            },
+            "gradient_boosting": {
+              "validation_mae": 10.843029594794144,
+              "interval_half_width": 24.88992469553625,
+              "mae": 10.533953022692884,
+              "rmse": 26.14377392610382,
+              "r2": 0.9829819900467797,
+              "interval_coverage": 0.9023309258043336
+            }
+          }
+        },
+        "airspeed": {
+          "train_pairs": 11137,
+          "normal_validation_pairs": 3551,
+          "test_pairs": 6092,
+          "methods": {
+            "persistence": {
+              "validation_mae": 4.02426789004836,
+              "interval_half_width": 6.755781176155125,
+              "mae": 3.8975750488663023,
+              "rmse": 8.049106764553006,
+              "r2": 0.9859871046580557,
+              "interval_coverage": 0.8956007879185818
+            },
+            "training_mean": {
+              "validation_mae": 61.12907886371821,
+              "interval_half_width": 101.09211849093478,
+              "mae": 59.87580944936295,
+              "rmse": 68.03420634197492,
+              "r2": -0.0011223294561579777,
+              "interval_coverage": 0.8785292186474064
+            },
+            "ridge": {
+              "validation_mae": 2.6921115076230038,
+              "interval_half_width": 5.163390704965167,
+              "mae": 3.00120391560089,
+              "rmse": 5.725900459002698,
+              "r2": 0.9929087941915472,
+              "interval_coverage": 0.889198949441891
+            },
+            "decision_tree": {
+              "validation_mae": 1.9022749964053303,
+              "interval_half_width": 3.73560747927754,
+              "mae": 2.0712309842095538,
+              "rmse": 4.240666160923203,
+              "r2": 0.9961104382388627,
+              "interval_coverage": 0.9001969796454367
+            },
+            "gradient_boosting": {
+              "validation_mae": 2.16227538552247,
+              "interval_half_width": 4.116598681884824,
+              "mae": 2.2906557941545542,
+              "rmse": 4.315927577853692,
+              "r2": 0.9959711527716343,
+              "interval_coverage": 0.902166776099803
+            }
+          }
+        },
+        "ground_speed": {
+          "train_pairs": 11137,
+          "normal_validation_pairs": 3551,
+          "test_pairs": 6092,
+          "methods": {
+            "persistence": {
+              "validation_mae": 4.15259718721806,
+              "interval_half_width": 6.997628070505561,
+              "mae": 3.8546921391189493,
+              "rmse": 7.9914038502852796,
+              "r2": 0.986727999070352,
+              "interval_coverage": 0.9080761654629022
+            },
+            "training_mean": {
+              "validation_mae": 59.88062321039935,
+              "interval_half_width": 104.47632895352274,
+              "mae": 60.337899447639266,
+              "rmse": 69.64585865843335,
+              "r2": -0.008047137266649518,
+              "interval_coverage": 0.8885423506237689
+            },
+            "ridge": {
+              "validation_mae": 2.7808887584093047,
+              "interval_half_width": 5.333039678411268,
+              "mae": 3.0526692780095415,
+              "rmse": 5.4799113597085665,
+              "r2": 0.99375924241036,
+              "interval_coverage": 0.8821405121470781
+            },
+            "decision_tree": {
+              "validation_mae": 2.0773276278461483,
+              "interval_half_width": 4.150745238053673,
+              "mae": 2.0978427001980697,
+              "rmse": 3.6300448540845167,
+              "r2": 0.9972614906436945,
+              "interval_coverage": 0.9102101116217991
+            },
+            "gradient_boosting": {
+              "validation_mae": 2.327948173591153,
+              "interval_half_width": 4.509754154318465,
+              "mae": 2.29471705677877,
+              "rmse": 3.9265638894959194,
+              "r2": 0.9967958297562676,
+              "interval_coverage": 0.9131648063033486
+            }
+          }
+        },
+        "vertical_speed": {
+          "train_pairs": 11137,
+          "normal_validation_pairs": 3551,
+          "test_pairs": 6092,
+          "methods": {
+            "persistence": {
+              "validation_mae": 91.52231308866953,
+              "interval_half_width": 192.35055502984085,
+              "mae": 88.7912491880207,
+              "rmse": 191.52102933969763,
+              "r2": 0.9367698230455364,
+              "interval_coverage": 0.9011818778726198
+            },
+            "training_mean": {
+              "validation_mae": 582.219479148686,
+              "interval_half_width": 1425.4141131066258,
+              "mae": 547.973906436347,
+              "rmse": 761.6481170151228,
+              "r2": -4.795873718155264e-07,
+              "interval_coverage": 0.8980630334865397
+            },
+            "ridge": {
+              "validation_mae": 99.18284606104662,
+              "interval_half_width": 194.90017060091597,
+              "mae": 97.7396138457699,
+              "rmse": 185.13980268630206,
+              "r2": 0.9409131203240076,
+              "interval_coverage": 0.8983913328956008
+            },
+            "decision_tree": {
+              "validation_mae": 81.07854939982349,
+              "interval_half_width": 166.9228153764237,
+              "mae": 81.54312470151008,
+              "rmse": 172.99240708365028,
+              "r2": 0.9484123735841897,
+              "interval_coverage": 0.9001969796454367
+            },
+            "gradient_boosting": {
+              "validation_mae": 82.90511614596792,
+              "interval_half_width": 165.127971052978,
+              "mae": 80.78646826136298,
+              "rmse": 162.48943939380786,
+              "r2": 0.9544863418276993,
+              "interval_coverage": 0.9008535784635587
+            }
+          }
+        },
+        "pitch": {
+          "train_pairs": 11137,
+          "normal_validation_pairs": 3539,
+          "test_pairs": 6002,
+          "methods": {
+            "persistence": {
+              "validation_mae": 0.845846387499007,
+              "interval_half_width": 1.641142705338095,
+              "mae": 0.8195509428476565,
+              "rmse": 1.393484288347825,
+              "r2": 0.9206453493993989,
+              "interval_coverage": 0.8993668777074308
+            },
+            "training_mean": {
+              "validation_mae": 3.824639205415003,
+              "interval_half_width": 9.414316964013947,
+              "mae": 3.6119832553438402,
+              "rmse": 4.947381004767325,
+              "r2": -0.00027391988035652126,
+              "interval_coverage": 0.9115294901699433
+            },
+            "ridge": {
+              "validation_mae": 0.7863488052444301,
+              "interval_half_width": 1.5710408763937849,
+              "mae": 0.7818584896440852,
+              "rmse": 1.3305604499404713,
+              "r2": 0.9276501805959531,
+              "interval_coverage": 0.8997000999666778
+            },
+            "decision_tree": {
+              "validation_mae": 0.7437639006510947,
+              "interval_half_width": 1.4752000847542126,
+              "mae": 0.7491980764883373,
+              "rmse": 1.2828339665572916,
+              "r2": 0.9327473917582224,
+              "interval_coverage": 0.9006997667444185
+            },
+            "gradient_boosting": {
+              "validation_mae": 0.7636259613868962,
+              "interval_half_width": 1.4810933583900725,
+              "mae": 0.7418955606071165,
+              "rmse": 1.2281391933599672,
+              "r2": 0.9383598888288813,
+              "interval_coverage": 0.9018660446517828
+            }
+          }
+        }
+      }
+    },
+    {
+      "seconds": 30,
+      "targets": {
+        "altitude": {
+          "train_pairs": 11041,
+          "normal_validation_pairs": 3518,
+          "test_pairs": 6038,
+          "methods": {
+            "persistence": {
+              "validation_mae": 285.55596030196114,
+              "interval_half_width": 703.1718514126579,
+              "mae": 266.6178991335015,
+              "rmse": 377.8789053780833,
+              "r2": 0.9926942140473891,
+              "interval_coverage": 0.8848956608148394
+            },
+            "training_mean": {
+              "validation_mae": 3529.820536808124,
+              "interval_half_width": 8272.1807062683,
+              "mae": 3988.518674308387,
+              "rmse": 5039.341917784634,
+              "r2": -0.29929958242498755,
+              "interval_coverage": 0.8973169923815834
+            },
+            "ridge": {
+              "validation_mae": 44.74368238338077,
+              "interval_half_width": 86.90972831390884,
+              "mae": 43.305635338035735,
+              "rmse": 84.69098047129548,
+              "r2": 0.9996330254317862,
+              "interval_coverage": 0.9012918184829414
+            },
+            "decision_tree": {
+              "validation_mae": 35.80595538518652,
+              "interval_half_width": 58.99754456893673,
+              "mae": 32.38420348040287,
+              "rmse": 76.81772232162896,
+              "r2": 0.9996980851333874,
+              "interval_coverage": 0.9107320304736668
+            },
+            "gradient_boosting": {
+              "validation_mae": 46.52082677025606,
+              "interval_half_width": 106.17299083035354,
+              "mae": 44.113525984329215,
+              "rmse": 74.46507520984767,
+              "r2": 0.9997162950510919,
+              "interval_coverage": 0.9208347134812852
+            }
+          }
+        },
+        "fuel_rate": {
+          "train_pairs": 11041,
+          "normal_validation_pairs": 3518,
+          "test_pairs": 6038,
+          "methods": {
+            "persistence": {
+              "validation_mae": 18.3609900052212,
+              "interval_half_width": 36.356266663307245,
+              "mae": 17.753703319489922,
+              "rmse": 53.22826382467478,
+              "r2": 0.9297329265142754,
+              "interval_coverage": 0.9051010268300762
+            },
+            "training_mean": {
+              "validation_mae": 186.7690387616836,
+              "interval_half_width": 333.45086055222754,
+              "mae": 185.58971199651052,
+              "rmse": 201.15194824437023,
+              "r2": -0.003496243712817426,
+              "interval_coverage": 0.9080821464060947
+            },
+            "ridge": {
+              "validation_mae": 23.022171669664367,
+              "interval_half_width": 42.083559335896695,
+              "mae": 23.20766448149556,
+              "rmse": 50.22696857048781,
+              "r2": 0.9374335953437704,
+              "interval_coverage": 0.8900298111957602
+            },
+            "decision_tree": {
+              "validation_mae": 13.216864364194036,
+              "interval_half_width": 30.862357792739758,
+              "mae": 12.881651707259413,
+              "rmse": 30.690479565019846,
+              "r2": 0.9766399044913875,
+              "interval_coverage": 0.9021199072540577
+            },
+            "gradient_boosting": {
+              "validation_mae": 15.284319198917995,
+              "interval_half_width": 34.6488747501042,
+              "mae": 15.317054185824553,
+              "rmse": 35.68988200054668,
+              "r2": 0.96840942805791,
+              "interval_coverage": 0.8996356409407088
+            }
+          }
+        },
+        "airspeed": {
+          "train_pairs": 11041,
+          "normal_validation_pairs": 3518,
+          "test_pairs": 6038,
+          "methods": {
+            "persistence": {
+              "validation_mae": 7.146142965361174,
+              "interval_half_width": 12.457539467696074,
+              "mae": 6.850280349410681,
+              "rmse": 14.621739214729704,
+              "r2": 0.9524069258833571,
+              "interval_coverage": 0.8979794633984763
+            },
+            "training_mean": {
+              "validation_mae": 60.43404410643074,
+              "interval_half_width": 100.53619496000812,
+              "mae": 59.19475961074465,
+              "rmse": 67.11560831345174,
+              "r2": -0.00275018689112394,
+              "interval_coverage": 0.8790990394170255
+            },
+            "ridge": {
+              "validation_mae": 5.6334132815574485,
+              "interval_half_width": 11.111176088566824,
+              "mae": 5.886546691481729,
+              "rmse": 11.058160109860268,
+              "r2": 0.9727785385644518,
+              "interval_coverage": 0.8906922822126532
+            },
+            "decision_tree": {
+              "validation_mae": 3.062360420712451,
+              "interval_half_width": 5.68305327873264,
+              "mae": 3.3201447042380687,
+              "rmse": 7.21901060307615,
+              "r2": 0.9883988498089872,
+              "interval_coverage": 0.8895329579330904
+            },
+            "gradient_boosting": {
+              "validation_mae": 3.7505986590531775,
+              "interval_half_width": 7.560622679521705,
+              "mae": 3.935133300137463,
+              "rmse": 7.534046473028604,
+              "r2": 0.9873642134938059,
+              "interval_coverage": 0.8979794633984763
+            }
+          }
+        },
+        "ground_speed": {
+          "train_pairs": 11041,
+          "normal_validation_pairs": 3518,
+          "test_pairs": 6038,
+          "methods": {
+            "persistence": {
+              "validation_mae": 7.319829412495944,
+              "interval_half_width": 12.734181820317044,
+              "mae": 6.804240070602926,
+              "rmse": 14.696183694590893,
+              "r2": 0.9537980424177429,
+              "interval_coverage": 0.9085789996687645
+            },
+            "training_mean": {
+              "validation_mae": 59.18400511504355,
+              "interval_half_width": 103.38720862505676,
+              "mae": 59.66949662771231,
+              "rmse": 68.78002295719196,
+              "r2": -0.011989173562582556,
+              "interval_coverage": 0.8903610467042067
+            },
+            "ridge": {
+              "validation_mae": 5.752400741644188,
+              "interval_half_width": 11.806150371138848,
+              "mae": 5.900253917558623,
+              "rmse": 10.900191438662779,
+              "r2": 0.9745832811815955,
+              "interval_coverage": 0.8981450811526995
+            },
+            "decision_tree": {
+              "validation_mae": 3.2319709435657034,
+              "interval_half_width": 6.105541690019782,
+              "mae": 3.235460094414561,
+              "rmse": 6.558080302011395,
+              "r2": 0.990799642696397,
+              "interval_coverage": 0.9084133819145412
+            },
+            "gradient_boosting": {
+              "validation_mae": 4.000885471764545,
+              "interval_half_width": 7.881456311931581,
+              "mae": 3.9963754001600993,
+              "rmse": 7.40020111982947,
+              "r2": 0.9882851082625056,
+              "interval_coverage": 0.9021199072540577
+            }
+          }
+        },
+        "vertical_speed": {
+          "train_pairs": 11041,
+          "normal_validation_pairs": 3518,
+          "test_pairs": 6038,
+          "methods": {
+            "persistence": {
+              "validation_mae": 126.89157482322744,
+              "interval_half_width": 287.25044066406485,
+              "mae": 122.13348179891973,
+              "rmse": 266.7968837153011,
+              "r2": 0.878383757683078,
+              "interval_coverage": 0.9087446174229877
+            },
+            "training_mean": {
+              "validation_mae": 587.4519968249524,
+              "interval_half_width": 1428.297081577306,
+              "mae": 552.6880588522876,
+              "rmse": 765.0416225489996,
+              "r2": -4.676383111856808e-07,
+              "interval_coverage": 0.9002981119576019
+            },
+            "ridge": {
+              "validation_mae": 141.33979845777014,
+              "interval_half_width": 274.2168362368549,
+              "mae": 134.10925799939258,
+              "rmse": 235.9769811850278,
+              "r2": 0.9048586395229361,
+              "interval_coverage": 0.9042729380589599
+            },
+            "decision_tree": {
+              "validation_mae": 113.98223841632363,
+              "interval_half_width": 239.33840316240878,
+              "mae": 108.88946327498228,
+              "rmse": 224.5342559603534,
+              "r2": 0.9138618992060822,
+              "interval_coverage": 0.9110632659821133
+            },
+            "gradient_boosting": {
+              "validation_mae": 119.14726149916687,
+              "interval_half_width": 264.6550761305398,
+              "mae": 112.95823373524189,
+              "rmse": 215.93170564161872,
+              "r2": 0.9203358538072767,
+              "interval_coverage": 0.909572706194104
+            }
+          }
+        },
+        "pitch": {
+          "train_pairs": 11041,
+          "normal_validation_pairs": 3494,
+          "test_pairs": 5935,
+          "methods": {
+            "persistence": {
+              "validation_mae": 1.1297950618231203,
+              "interval_half_width": 2.4295729231136605,
+              "mae": 1.1065668313674413,
+              "rmse": 1.913349036440346,
+              "r2": 0.8515697603850136,
+              "interval_coverage": 0.9093513058129739
+            },
+            "training_mean": {
+              "validation_mae": 3.861604029962531,
+              "interval_half_width": 9.444207013934419,
+              "mae": 3.638860293099805,
+              "rmse": 4.967199632717278,
+              "r2": -0.000362064109457938,
+              "interval_coverage": 0.9133951137320977
+            },
+            "ridge": {
+              "validation_mae": 1.0448300331037608,
+              "interval_half_width": 2.106465757925332,
+              "mae": 1.0249559823133192,
+              "rmse": 1.6853293405213614,
+              "r2": 0.8848394984072888,
+              "interval_coverage": 0.904296545914069
+            },
+            "decision_tree": {
+              "validation_mae": 1.0039163757011034,
+              "interval_half_width": 1.9797394296315332,
+              "mae": 0.983885650639233,
+              "rmse": 1.6373040138369794,
+              "r2": 0.891309236988198,
+              "interval_coverage": 0.9029486099410278
+            },
+            "gradient_boosting": {
+              "validation_mae": 0.9805978934291082,
+              "interval_half_width": 2.0708405129327003,
+              "mae": 0.9663782787580353,
+              "rmse": 1.5951033465691604,
+              "r2": 0.8968399279174206,
+              "interval_coverage": 0.9049705139005897
+            }
+          }
+        }
+      }
+    },
+    {
+      "seconds": 60,
+      "targets": {
+        "altitude": {
+          "train_pairs": 10849,
+          "normal_validation_pairs": 3452,
+          "test_pairs": 5930,
+          "methods": {
+            "persistence": {
+              "validation_mae": 576.2399680412323,
+              "interval_half_width": 1401.4503777205716,
+              "mae": 536.362077753028,
+              "rmse": 754.3656242043127,
+              "r2": 0.970655805513318,
+              "interval_coverage": 0.8851602023608769
+            },
+            "training_mean": {
+              "validation_mae": 3506.5507881302506,
+              "interval_half_width": 8457.797636327507,
+              "mae": 4019.15692770089,
+              "rmse": 5064.877367453228,
+              "r2": -0.32280638332076905,
+              "interval_coverage": 0.8974704890387858
+            },
+            "ridge": {
+              "validation_mae": 116.58883890883263,
+              "interval_half_width": 234.82014116924,
+              "mae": 110.24883170473169,
+              "rmse": 193.7148119470497,
+              "r2": 0.9980649861783905,
+              "interval_coverage": 0.9059021922428331
+            },
+            "decision_tree": {
+              "validation_mae": 91.31661691908357,
+              "interval_half_width": 172.95400483763675,
+              "mae": 80.65724194490286,
+              "rmse": 170.32609722320586,
+              "r2": 0.99850403716759,
+              "interval_coverage": 0.9134907251264756
+            },
+            "gradient_boosting": {
+              "validation_mae": 114.95073286409179,
+              "interval_half_width": 252.1078403737585,
+              "mae": 110.8708388179428,
+              "rmse": 182.31436444812266,
+              "r2": 0.998286041948368,
+              "interval_coverage": 0.9086003372681282
+            }
+          }
+        },
+        "fuel_rate": {
+          "train_pairs": 10849,
+          "normal_validation_pairs": 3452,
+          "test_pairs": 5930,
+          "methods": {
+            "persistence": {
+              "validation_mae": 25.969432208707683,
+              "interval_half_width": 47.440660596502404,
+              "mae": 25.70404089227731,
+              "rmse": 71.50654826886385,
+              "r2": 0.8737543838525047,
+              "interval_coverage": 0.8986509274873524
+            },
+            "training_mean": {
+              "validation_mae": 187.87056512208056,
+              "interval_half_width": 333.77377393817375,
+              "mae": 186.35099594802682,
+              "rmse": 201.72957323610441,
+              "r2": -0.004763423061424854,
+              "interval_coverage": 0.9080944350758853
+            },
+            "ridge": {
+              "validation_mae": 34.173509733609656,
+              "interval_half_width": 87.51300739759947,
+              "mae": 33.907382499997354,
+              "rmse": 61.64492984243725,
+              "r2": 0.9061748207908613,
+              "interval_coverage": 0.8979763912310287
+            },
+            "decision_tree": {
+              "validation_mae": 15.644067145542998,
+              "interval_half_width": 36.94596544079953,
+              "mae": 15.239677696020848,
+              "rmse": 36.914619761596974,
+              "r2": 0.9663549269189962,
+              "interval_coverage": 0.9074198988195615
+            },
+            "gradient_boosting": {
+              "validation_mae": 19.8020669508786,
+              "interval_half_width": 50.7123146122962,
+              "mae": 20.010930328620248,
+              "rmse": 42.88666897634681,
+              "r2": 0.954588138068897,
+              "interval_coverage": 0.9013490725126475
+            }
+          }
+        },
+        "airspeed": {
+          "train_pairs": 10849,
+          "normal_validation_pairs": 3452,
+          "test_pairs": 5930,
+          "methods": {
+            "persistence": {
+              "validation_mae": 12.264973133821675,
+              "interval_half_width": 27.204549061413115,
+              "mae": 11.688690844576701,
+              "rmse": 24.396835971895914,
+              "r2": 0.8595948139952965,
+              "interval_coverage": 0.911973018549747
+            },
+            "training_mean": {
+              "validation_mae": 59.136456545201916,
+              "interval_half_width": 99.65513382845066,
+              "mae": 57.89695604630192,
+              "rmse": 65.38087474508792,
+              "r2": -0.008364598668146428,
+              "interval_coverage": 0.884822934232715
+            },
+            "ridge": {
+              "validation_mae": 10.672689426165075,
+              "interval_half_width": 21.468480163186896,
+              "mae": 10.26834861745782,
+              "rmse": 18.592433007800288,
+              "r2": 0.9184566428909646,
+              "interval_coverage": 0.8989881956155144
+            },
+            "decision_tree": {
+              "validation_mae": 3.805367535669697,
+              "interval_half_width": 8.070788112510519,
+              "mae": 3.985641431549472,
+              "rmse": 7.353184637585814,
+              "r2": 0.9872453930740301,
+              "interval_coverage": 0.8836424957841484
+            },
+            "gradient_boosting": {
+              "validation_mae": 6.036995599491085,
+              "interval_half_width": 11.929956618752524,
+              "mae": 6.238419913145387,
+              "rmse": 12.268439133409213,
+              "r2": 0.9644945712143611,
+              "interval_coverage": 0.8854974704890388
+            }
+          }
+        },
+        "ground_speed": {
+          "train_pairs": 10849,
+          "normal_validation_pairs": 3452,
+          "test_pairs": 5930,
+          "methods": {
+            "persistence": {
+              "validation_mae": 12.471431891890395,
+              "interval_half_width": 27.47754333903129,
+              "mae": 11.729629659401411,
+              "rmse": 24.762529084688786,
+              "r2": 0.8609654961477174,
+              "interval_coverage": 0.9126475548060708
+            },
+            "training_mean": {
+              "validation_mae": 57.878905534896106,
+              "interval_half_width": 102.03373047563935,
+              "mae": 58.39908814128265,
+              "rmse": 67.15570933051093,
+              "r2": -0.022582781073046343,
+              "interval_coverage": 0.8961214165261383
+            },
+            "ridge": {
+              "validation_mae": 10.82649724458166,
+              "interval_half_width": 21.861068891673945,
+              "mae": 10.292941643407216,
+              "rmse": 18.741357238422058,
+              "r2": 0.9203593726834887,
+              "interval_coverage": 0.9021922428330523
+            },
+            "decision_tree": {
+              "validation_mae": 3.92695974329174,
+              "interval_half_width": 8.264481961814013,
+              "mae": 3.8907856224422654,
+              "rmse": 7.127281173351143,
+              "r2": 0.9884819123656117,
+              "interval_coverage": 0.900168634064081
+            },
+            "gradient_boosting": {
+              "validation_mae": 6.326112697996312,
+              "interval_half_width": 13.268334079910364,
+              "mae": 6.33232336997944,
+              "rmse": 12.48271207716595,
+              "r2": 0.9646694416620104,
+              "interval_coverage": 0.896795952782462
+            }
+          }
+        },
+        "vertical_speed": {
+          "train_pairs": 10849,
+          "normal_validation_pairs": 3452,
+          "test_pairs": 5930,
+          "methods": {
+            "persistence": {
+              "validation_mae": 195.42146233780352,
+              "interval_half_width": 562.0464345132023,
+              "mae": 190.66270207715536,
+              "rmse": 380.3730594210198,
+              "r2": 0.7571896597429691,
+              "interval_coverage": 0.8998313659359191
+            },
+            "training_mean": {
+              "validation_mae": 598.0713771446287,
+              "interval_half_width": 1435.4797517543439,
+              "mae": 562.1333260843735,
+              "rmse": 771.9273461302329,
+              "r2": -1.2226743066889867e-06,
+              "interval_coverage": 0.9055649241146712
+            },
+            "ridge": {
+              "validation_mae": 189.69714104013173,
+              "interval_half_width": 411.5824957840667,
+              "mae": 181.2282196294624,
+              "rmse": 292.2599853077396,
+              "r2": 0.8566537307577093,
+              "interval_coverage": 0.9146711635750422
+            },
+            "decision_tree": {
+              "validation_mae": 159.1765585229596,
+              "interval_half_width": 388.8911821925972,
+              "mae": 152.72842459151977,
+              "rmse": 282.3192322204353,
+              "r2": 0.8662392772604965,
+              "interval_coverage": 0.9111298482293423
+            },
+            "gradient_boosting": {
+              "validation_mae": 164.76080691315462,
+              "interval_half_width": 406.7926451103965,
+              "mae": 161.70445070894039,
+              "rmse": 278.60225389576874,
+              "r2": 0.8697382437462297,
+              "interval_coverage": 0.9074198988195615
+            }
+          }
+        },
+        "pitch": {
+          "train_pairs": 10849,
+          "normal_validation_pairs": 3405,
+          "test_pairs": 5807,
+          "methods": {
+            "persistence": {
+              "validation_mae": 1.5379951657693591,
+              "interval_half_width": 3.9052971208759844,
+              "mae": 1.546644613610297,
+              "rmse": 2.664042356095117,
+              "r2": 0.717347388932604,
+              "interval_coverage": 0.9035646633373515
+            },
+            "training_mean": {
+              "validation_mae": 3.935501798282041,
+              "interval_half_width": 9.472302374707583,
+              "mae": 3.696703478284349,
+              "rmse": 5.012021466957333,
+              "r2": -0.00045278068174003927,
+              "interval_coverage": 0.9132081970036163
+            },
+            "ridge": {
+              "validation_mae": 1.3285055959218186,
+              "interval_half_width": 2.779675083875923,
+              "mae": 1.3109371587906957,
+              "rmse": 2.036742535660969,
+              "r2": 0.834787456453346,
+              "interval_coverage": 0.9020148097124161
+            },
+            "decision_tree": {
+              "validation_mae": 1.2024886426198165,
+              "interval_half_width": 2.887900125164137,
+              "mae": 1.224334259884541,
+              "rmse": 2.012199172972465,
+              "r2": 0.8387451880703947,
+              "interval_coverage": 0.9070087825038746
+            },
+            "gradient_boosting": {
+              "validation_mae": 1.241164820932958,
+              "interval_half_width": 2.8612370611073032,
+              "mae": 1.2499642728761131,
+              "rmse": 2.022884405658481,
+              "r2": 0.8370280418850409,
+              "interval_coverage": 0.9052867229206131
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,5150 @@
+{
+  "protocol": "measured-phase-transfer-v1",
+  "model_sha256": "698831f889b47f00c0e3c30ea3e31ada4ec88ab2ef4ba2f018e7de33411d650b",
+  "source_environment": {
+    "python": "3.14.7",
+    "sklearn": "1.10.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2"
+  },
+  "synthetic_config": {
+    "train_flights": 32,
+    "validation_flights": 12,
+    "test_flights": 18,
+    "seed": 9841,
+    "test_seed": 834201,
+    "window_s": 30,
+    "horizon_s": 5,
+    "step_s": 5,
+    "trees": 80,
+    "normal_quantile": 0.99
+  },
+  "manifest": {
+    "train": [
+      {
+        "flight_id": "sim-9841-e5ab754b5a04",
+        "seed": 9841,
+        "profile": "trainer",
+        "route": "valley",
+        "duration_s": 2380,
+        "rows": 477,
+        "events": 0,
+        "content_sha256": "ced299e0009ce2ea1eff2f76ac52dad76b3870a07c496d5fdace17d1f42a0a7e"
+      },
+      {
+        "flight_id": "sim-9842-eb6599380f80",
+        "seed": 9842,
+        "profile": "commuter",
+        "route": "valley",
+        "duration_s": 945,
+        "rows": 190,
+        "events": 0,
+        "content_sha256": "dfad9e01cb7e43b099dd3d92868ccbfd5e97ed533b343529b586b1a661fe8a33"
+      },
+      {
+        "flight_id": "sim-9843-fa5a1c204eb3",
+        "seed": 9843,
+        "profile": "trainer",
+        "route": "coastal",
+        "duration_s": 1995,
+        "rows": 400,
+        "events": 0,
+        "content_sha256": "738a76f430ed9609956f117862a7346e7d813298f25be27aac48fdc65ae16a7e"
+      },
+      {
+        "flight_id": "sim-9844-7ae2d917c157",
+        "seed": 9844,
+        "profile": "commuter",
+        "route": "coastal",
+        "duration_s": 885,
+        "rows": 178,
+        "events": 0,
+        "content_sha256": "8b97d08a9bc6e54dbacf2067f897b84bd374874a0256e635ff5cb77079877b2d"
+      },
+      {
+        "flight_id": "sim-9845-b15499d78669",
+        "seed": 9845,
+        "profile": "trainer",
+        "route": "valley",
+        "duration_s": 2290,
+        "rows": 459,
+        "events": 0,
+        "content_sha256": "b73f4d6293a5e88b2fa9ee14af5cdf3418c2d0583b01aa1b6b0ae7931449d353"
+      },
+      {
+        "flight_id": "sim-9846-86df23853407",
+        "seed": 9846,
+        "profile": "commuter",
+        "route": "valley",
+        "duration_s": 1225,
+        "rows": 246,
+        "events": 0,
+        "content_sha256": "20a7faa47fecad13c01c10c82ca1e102ba1a41bdddd4d1f3905768dd4fb4a935"
+      },
+      {
+        "flight_id": "sim-9847-4ceb587636b1",
+        "seed": 9847,
+        "profile": "trainer",
+        "route": "coastal",
+        "duration_s": 895,
+        "rows": 180,
+        "events": 0,
+        "content_sha256": "272dfa38b43632612f74d12c574b299c317989a6e6a17cd79e542197314926ee"
+      },
+      {
+        "flight_id": "sim-9848-16d5154e9bcc",
+        "seed": 9848,
+        "profile": "commuter",
+        "route": "coastal",
+        "duration_s": 1110,
+        "rows": 223,
+        "events": 0,
+        "content_sha256": "26a89b0c6d3bef8f348f426fe026cf84d956efbe303ec7dd9b0b503e9ce35f0f"
+      },
+      {
+        "flight_id": "sim-9849-e4d542e9a120",
+        "seed": 9849,
+        "profile": "trainer",
+        "route": "valley",
+        "duration_s": 2240,
+        "rows": 449,
+        "events": 0,
+        "content_sha256": "6b377d13b48aba64c1cdf1a330ff058a062d959cac80ec6ce37a50d77de8b774"
+      },
+      {
+        "flight_id": "sim-9850-ba9690941db5",
+        "seed": 9850,
+        "profile": "commuter",
+        "route": "valley",
+        "duration_s": 2250,
+        "rows": 451,
+        "events": 0,
+        "content_sha256": "35869df503b6e3eec84af9ff6c27e0aec96eaed61adebe6582b8488513f8e302"
+      },
+      {
+        "flight_id": "sim-9851-1e11cdd432bf",
+        "seed": 9851,
+        "profile": "trainer",
+        "route": "coastal",
+        "duration_s": 1520,
+        "rows": 305,
+        "events": 0,
+        "content_sha256": "4bdef09515a92e7465eaaa230b7380996389296798f93d0bc3f69a2ae8c5db9b"
+      },
+      {
+        "flight_id": "sim-9852-69a269069ba5",
+        "seed": 9852,
+        "profile": "commuter",
+        "route": "coastal",
+        "duration_s": 2395,
+        "rows": 480,
+        "events": 0,
+        "content_sha256": "17032a01b710c1a1086702d162d8e4f37a818201b1479bc5f46ac54f183b5131"
+      },
+      {
+        "flight_id": "sim-9853-986f344f804c",
+        "seed": 9853,
+        "profile": "trainer",
+        "route": "valley",
+        "duration_s": 2340,
+        "rows": 469,
+        "events": 0,
+        "content_sha256": "3b3762be06e0b556fdb7c13e930330923d07addab1d7875814ffcca384861fe2"
+      },
+      {
+        "flight_id": "sim-9854-d887e43a2b31",
+        "seed": 9854,
+        "profile": "commuter",
+        "route": "valley",
+        "duration_s": 1925,
+        "rows": 386,
+        "events": 0,
+        "content_sha256": "5e1ad1575e313bdfa6cee1e7b7500b0bb340367cc19f1f11528cb3268d7ec03d"
+      },
+      {
+        "flight_id": "sim-9855-1f3de377fc82",
+        "seed": 9855,
+        "profile": "trainer",
+        "route": "coastal",
+        "duration_s": 1785,
+        "rows": 358,
+        "events": 0,
+        "content_sha256": "790d6ca366f948ef2fc4bed2f7422b25606fbc554571e7ff9858ec7635fb9853"
+      },
+      {
+        "flight_id": "sim-9856-3ddd56d4c177",
+        "seed": 9856,
+        "profile": "commuter",
+        "route": "coastal",
+        "duration_s": 1400,
+        "rows": 281,
+        "events": 0,
+        "content_sha256": "5bb069bb8a74ae742a79159ea288795698f827dd23ce5c916dc53c19ca98db8e"
+      },
+      {
+        "flight_id": "sim-9857-ca23456f9ee0",
+        "seed": 9857,
+        "profile": "trainer",
+        "route": "valley",
+        "duration_s": 1925,
+        "rows": 386,
+        "events": 0,
+        "content_sha256": "5dd98929386eada5d1430ebea1a59fb5445f5c38ed7a90bd9c6731494c3978c8"
+      },
+      {
+        "flight_id": "sim-9858-d54102e6abca",
+        "seed": 9858,
+        "profile": "commuter",
+        "route": "valley",
+        "duration_s": 1865,
+        "rows": 374,
+        "events": 0,
+        "content_sha256": "79f2829436e7d2931257f4e2e38dc89277d55f0e4e237aab2fe9a8ec2ba9e8df"
+      },
+      {
+        "flight_id": "sim-9859-c3fddd086b52",
+        "seed": 9859,
+        "profile": "trainer",
+        "route": "coastal",
+        "duration_s": 1780,
+        "rows": 357,
+        "events": 0,
+        "content_sha256": "6e082789349ae671b6e677cb7b284fa8697762ab71a990cf57e4c5ce16aaf8c3"
+      },
+      {
+        "flight_id": "sim-9860-5b2611c66bd8",
+        "seed": 9860,
+        "profile": "commuter",
+        "route": "coastal",
+        "duration_s": 2465,
+        "rows": 494,
+        "events": 0,
+        "content_sha256": "171f2d73bb323c57c53a72ddefcaeeebcc2fe0935f6f28df8dc157f2acbbf952"
+      },
+      {
+        "flight_id": "sim-9861-69fc8660bf84",
+        "seed": 9861,
+        "profile": "trainer",
+        "route": "valley",
+        "duration_s": 1605,
+        "rows": 322,
+        "events": 0,
+        "content_sha256": "194cd51ce1cf29b0cc967aee4d3b4418ec7ec6863be437a92db4b7f697ddc813"
+      },
+      {
+        "flight_id": "sim-9862-1e4a1ef1030d",
+        "seed": 9862,
+        "profile": "commuter",
+        "route": "valley",
+        "duration_s": 2010,
+        "rows": 403,
+        "events": 0,
+        "content_sha256": "17ec7eb2d72afb83853a5241df3d379d7ab393c1af4e60bc894a58327d961a0e"
+      },
+      {
+        "flight_id": "sim-9863-7a1d141be493",
+        "seed": 9863,
+        "profile": "trainer",
+        "route": "coastal",
+        "duration_s": 1090,
+        "rows": 219,
+        "events": 0,
+        "content_sha256": "908cea81d619f36af09a889072c6c45df101ab49f7d60e5cdcbd9cdba77ac550"
+      },
+      {
+        "flight_id": "sim-9864-7278ab102a8f",
+        "seed": 9864,
+        "profile": "commuter",
+        "route": "coastal",
+        "duration_s": 1930,
+        "rows": 387,
+        "events": 0,
+        "content_sha256": "4acfecb31bf687a4dcd7bb74e057413493789a34b639835d3aec5b99e65f7542"
+      },
+      {
+        "flight_id": "sim-9865-4e202a460370",
+        "seed": 9865,
+        "profile": "trainer",
+        "route": "valley",
+        "duration_s": 2130,
+        "rows": 427,
+        "events": 0,
+        "content_sha256": "e6d4c8a3171c9212da2243d55435ff1b9388c67b445e9ff42c80fc60564cc0d8"
+      },
+      {
+        "flight_id": "sim-9866-df205ef8e240",
+        "seed": 9866,
+        "profile": "commuter",
+        "route": "valley",
+        "duration_s": 1480,
+        "rows": 297,
+        "events": 0,
+        "content_sha256": "96e235df9b5294e652b0bb43b81faa46917a638795261c9ab815a5a9ef71d258"
+      },
+      {
+        "flight_id": "sim-9867-940589e7be4c",
+        "seed": 9867,
+        "profile": "trainer",
+        "route": "coastal",
+        "duration_s": 2115,
+        "rows": 424,
+        "events": 0,
+        "content_sha256": "a9c6219b66e427c4bef6ce43d83d3bf144898ca650065a04a83614dd8eeab64b"
+      },
+      {
+        "flight_id": "sim-9868-9c5588b44e8a",
+        "seed": 9868,
+        "profile": "commuter",
+        "route": "coastal",
+        "duration_s": 1235,
+        "rows": 248,
+        "events": 0,
+        "content_sha256": "ae97f0d1213f10a65b5637571bca19dfe33a2a82b76edaa404c385b3450af12a"
+      },
+      {
+        "flight_id": "sim-9869-4e1eb200f4c2",
+        "seed": 9869,
+        "profile": "trainer",
+        "route": "valley",
+        "duration_s": 2045,
+        "rows": 410,
+        "events": 0,
+        "content_sha256": "362a47b9d86a83b8ee24c68751ad8d7d994cc3aa5f3cf6e98bafb76332d36af0"
+      },
+      {
+        "flight_id": "sim-9870-a701a54450d6",
+        "seed": 9870,
+        "profile": "commuter",
+        "route": "valley",
+        "duration_s": 1020,
+        "rows": 205,
+        "events": 0,
+        "content_sha256": "dedc1227ce7fe60d411fad46cf2778207caffb543bc49195877372022ed4a305"
+      },
+      {
+        "flight_id": "sim-9871-9bb9b8ca9433",
+        "seed": 9871,
+        "profile": "trainer",
+        "route": "coastal",
+        "duration_s": 2405,
+        "rows": 482,
+        "events": 0,
+        "content_sha256": "b60b41a82b30b0e97636b9be609ec22aa45203f6d3e034f869cc98f4bb0d4364"
+      },
+      {
+        "flight_id": "sim-9872-7c23fcc91c37",
+        "seed": 9872,
+        "profile": "commuter",
+        "route": "coastal",
+        "duration_s": 1325,
+        "rows": 266,
+        "events": 0,
+        "content_sha256": "f9f97fb5143cfe9093d215eebfc304de070a7f25c94319bca79f29998e5eaa62"
+      }
+    ],
+    "validation": [
+      {
+        "flight_id": "sim-9873-7a697e56b92a",
+        "seed": 9873,
+        "profile": "trainer",
+        "route": "valley",
+        "duration_s": 2470,
+        "rows": 495,
+        "events": 0,
+        "content_sha256": "9bc22fb1605a8da762f8261f53420521b4766a7a62abaf46270e0cd41e975063"
+      },
+      {
+        "flight_id": "sim-9874-22601e8ae6a5",
+        "seed": 9874,
+        "profile": "commuter",
+        "route": "valley",
+        "duration_s": 1500,
+        "rows": 301,
+        "events": 3,
+        "content_sha256": "038d80de7a755db900b25811936b8aa7d52825ad81aa6a164e0dd9e826bbb2d7"
+      },
+      {
+        "flight_id": "sim-9875-2cbca37a8c40",
+        "seed": 9875,
+        "profile": "trainer",
+        "route": "coastal",
+        "duration_s": 1035,
+        "rows": 208,
+        "events": 3,
+        "content_sha256": "3973d19dca4a94b1c618caba0bda3ee75900f0e33fde72515fd73d08d158a13f"
+      },
+      {
+        "flight_id": "sim-9876-e80a632a442c",
+        "seed": 9876,
+        "profile": "commuter",
+        "route": "coastal",
+        "duration_s": 1410,
+        "rows": 283,
+        "events": 3,
+        "content_sha256": "3fbd2a4dd1f5bc251f6632bc74eed8968ec2a46c1a9974adcb3c74a0ac8e2c28"
+      },
+      {
+        "flight_id": "sim-9877-e6523a0cb136",
+        "seed": 9877,
+        "profile": "trainer",
+        "route": "valley",
+        "duration_s": 1505,
+        "rows": 302,
+        "events": 3,
+        "content_sha256": "f376ff631ee06aa2f4d3f77da0f20abb1b2e84a39e5cf41fad029c40cf8318a5"
+      },
+      {
+        "flight_id": "sim-9878-d25cc8bf4506",
+        "seed": 9878,
+        "profile": "commuter",
+        "route": "valley",
+        "duration_s": 2495,
+        "rows": 500,
+        "events": 0,
+        "content_sha256": "e6eb5b832f7719d93e443d9290dbdfff73e0ad638896c9323f423ea85b18dc1c"
+      },
+      {
+        "flight_id": "sim-9879-fb43f5e2f94d",
+        "seed": 9879,
+        "profile": "trainer",
+        "route": "coastal",
+        "duration_s": 840,
+        "rows": 169,
+        "events": 3,
+        "content_sha256": "ad7ed0a26419b34cef6688c6c141b204b79049c9307b67535df4c6864992600c"
+      },
+      {
+        "flight_id": "sim-9880-24acf711dbf1",
+        "seed": 9880,
+        "profile": "commuter",
+        "route": "coastal",
+        "duration_s": 1360,
+        "rows": 273,
+        "events": 3,
+        "content_sha256": "9f4907ae53152725b721cf55278bb88ee4c3b96ee0e69a4d90300a25cc0aab32"
+      },
+      {
+        "flight_id": "sim-9881-89db04867952",
+        "seed": 9881,
+        "profile": "trainer",
+        "route": "valley",
+        "duration_s": 1695,
+        "rows": 340,
+        "events": 3,
+        "content_sha256": "906e8d130a02b8c80125331b341fc5ac82f8d1ee225f0b96790ad94e1d8cb2d1"
+      },
+      {
+        "flight_id": "sim-9882-ed6e7bf4ff52",
+        "seed": 9882,
+        "profile": "commuter",
+        "route": "valley",
+        "duration_s": 2140,
+        "rows": 429,
+        "events": 3,
+        "content_sha256": "5b724f1115c798816617d005cfd9d76faa67a472bf1032dd72f23fcdf7d9a7ac"
+      },
+      {
+        "flight_id": "sim-9883-498ec8422b18",
+        "seed": 9883,
+        "profile": "trainer",
+        "route": "coastal",
+        "duration_s": 1640,
+        "rows": 329,
+        "events": 0,
+        "content_sha256": "3372bda0770b155b7caa1bcb62fbfaec0696cf67108e0124ba62addf017f659d"
+      },
+      {
+        "flight_id": "sim-9884-0796c1089a69",
+        "seed": 9884,
+        "profile": "commuter",
+        "route": "coastal",
+        "duration_s": 1445,
+        "rows": 290,
+        "events": 3,
+        "content_sha256": "fee25877941ed8be86f72d7798bd1c1dba2ccb8f692ab15db3cfed616364328e"
+      }
+    ],
+    "test": [
+      {
+        "flight_id": "sim-834201-1031a952fbc1",
+        "seed": 834201,
+        "profile": "trainer",
+        "route": "plateau",
+        "duration_s": 2095,
+        "rows": 420,
+        "events": 0,
+        "content_sha256": "ff53d335e78ac60302093c066589c110ed983160a8443be198d978fdd1bdb5e8"
+      },
+      {
+        "flight_id": "sim-834202-cbe9a5b4f99b",
+        "seed": 834202,
+        "profile": "commuter",
+        "route": "plateau",
+        "duration_s": 1640,
+        "rows": 329,
+        "events": 3,
+        "content_sha256": "69a04d2d132f86ac99bb49e5fb9bfd352314f2683c51d891b4603226c5972795"
+      },
+      {
+        "flight_id": "sim-834203-82df57631112",
+        "seed": 834203,
+        "profile": "trainer",
+        "route": "coastal",
+        "duration_s": 1365,
+        "rows": 274,
+        "events": 3,
+        "content_sha256": "e6a06d9aaa1ee6e7274079705358790f6f709672c037f70daea6ee735e7edb57"
+      },
+      {
+        "flight_id": "sim-834204-cf4c3dcaf7ca",
+        "seed": 834204,
+        "profile": "commuter",
+        "route": "coastal",
+        "duration_s": 1925,
+        "rows": 386,
+        "events": 3,
+        "content_sha256": "6365168e21a8b8de8d811f520330a74ba1c36b77224f7d9e87c0be67ec74a3f5"
+      },
+      {
+        "flight_id": "sim-834205-f5013ca026f4",
+        "seed": 834205,
+        "profile": "trainer",
+        "route": "plateau",
+        "duration_s": 2495,
+        "rows": 500,
+        "events": 3,
+        "content_sha256": "abf40ede73b0eb1f3d7d36d2fc1ce8ab635a9361c0b0aca1b86c1432adeba6af"
+      },
+      {
+        "flight_id": "sim-834206-972fabf118e8",
+        "seed": 834206,
+        "profile": "commuter",
+        "route": "plateau",
+        "duration_s": 840,
+        "rows": 169,
+        "events": 0,
+        "content_sha256": "f2b378015ceebcc2c913bef13efae6642a75998e16ab19cb2c711c0a2df3bf52"
+      },
+      {
+        "flight_id": "sim-834207-2e5cf05b45f4",
+        "seed": 834207,
+        "profile": "trainer",
+        "route": "coastal",
+        "duration_s": 1405,
+        "rows": 282,
+        "events": 3,
+        "content_sha256": "c72e48884e765990cccd8986c5104acd34d65a68313dcdc61ab0e55b8adaa944"
+      },
+      {
+        "flight_id": "sim-834208-96b3b8c61916",
+        "seed": 834208,
+        "profile": "commuter",
+        "route": "coastal",
+        "duration_s": 835,
+        "rows": 168,
+        "events": 3,
+        "content_sha256": "628ba643d55a031e8b930428148225163dc28cce9b592ef03a4777230d013097"
+      },
+      {
+        "flight_id": "sim-834209-6f53fc08d75b",
+        "seed": 834209,
+        "profile": "trainer",
+        "route": "plateau",
+        "duration_s": 755,
+        "rows": 152,
+        "events": 3,
+        "content_sha256": "1740016ae463449545687fc68ff1b4cbb129b201ba2b6c22f3fd3c6c86badec9"
+      },
+      {
+        "flight_id": "sim-834210-441c03929d1c",
+        "seed": 834210,
+        "profile": "commuter",
+        "route": "plateau",
+        "duration_s": 2150,
+        "rows": 431,
+        "events": 3,
+        "content_sha256": "2e017b9a13558a2836c73abd339a4f7624ec42f398081bd960a4fea3d6a8af0a"
+      },
+      {
+        "flight_id": "sim-834211-5a8d1067c554",
+        "seed": 834211,
+        "profile": "trainer",
+        "route": "coastal",
+        "duration_s": 1275,
+        "rows": 256,
+        "events": 0,
+        "content_sha256": "e4b94dde060556c08efc09a778e62465958eec2bb2d7bd8086ce626ab2e3f8ab"
+      },
+      {
+        "flight_id": "sim-834212-f563207b6296",
+        "seed": 834212,
+        "profile": "commuter",
+        "route": "coastal",
+        "duration_s": 2375,
+        "rows": 476,
+        "events": 3,
+        "content_sha256": "eb2c69a675a8227be94eb01476040f5afcd2f9ac6c6a2bb931ac0f5801f1693f"
+      },
+      {
+        "flight_id": "sim-834213-7226cf97ade8",
+        "seed": 834213,
+        "profile": "trainer",
+        "route": "plateau",
+        "duration_s": 1570,
+        "rows": 315,
+        "events": 3,
+        "content_sha256": "1c04a018b8a42ae39c421a80ef20174ca8312d2272a76046dc6bb2dbf2ff8a84"
+      },
+      {
+        "flight_id": "sim-834214-88bba7e0ae0c",
+        "seed": 834214,
+        "profile": "commuter",
+        "route": "plateau",
+        "duration_s": 975,
+        "rows": 196,
+        "events": 3,
+        "content_sha256": "b1c6808d5aee323ae4be12acd59d84a5f245e9282cdfdd746d3832ca4e9c02c4"
+      },
+      {
+        "flight_id": "sim-834215-953bc82c2ce1",
+        "seed": 834215,
+        "profile": "trainer",
+        "route": "coastal",
+        "duration_s": 915,
+        "rows": 184,
+        "events": 3,
+        "content_sha256": "1993a63bda81fa0d1bfa30c4d481f84eb775b072dab4c1bb4670aa9c440a3395"
+      },
+      {
+        "flight_id": "sim-834216-911526d97401",
+        "seed": 834216,
+        "profile": "commuter",
+        "route": "coastal",
+        "duration_s": 1150,
+        "rows": 231,
+        "events": 0,
+        "content_sha256": "e7ae7e1c5334834a9c4e9fd02888ad5f16decac930b8da4fa28ab73815516876"
+      },
+      {
+        "flight_id": "sim-834217-891203bf6396",
+        "seed": 834217,
+        "profile": "trainer",
+        "route": "plateau",
+        "duration_s": 1970,
+        "rows": 395,
+        "events": 3,
+        "content_sha256": "c785a6e0b1ab84ca47f6947c8106937f35d6f7c2e53a0774210aed11225b60ed"
+      },
+      {
+        "flight_id": "sim-834218-53967c1feb59",
+        "seed": 834218,
+        "profile": "commuter",
+        "route": "plateau",
+        "duration_s": 2465,
+        "rows": 494,
+        "events": 3,
+        "content_sha256": "8fb9cdec147456fc154361a8d1ab3897f748fc1f1cd7c625a2e08b528bc24960"
+      }
+    ]
+  },
+  "training": {
+    "number_of_flights": 32,
+    "rows": 11233,
+    "forest_parameters": {
+      "bootstrap": true,
+      "categorical_features": null,
+      "ccp_alpha": 0.0,
+      "class_weight": "balanced_subsample",
+      "criterion": "gini",
+      "max_depth": 12,
+      "max_features": "sqrt",
+      "max_leaf_nodes": null,
+      "max_samples": null,
+      "min_impurity_decrease": 0.0,
+      "min_samples_leaf": 3,
+      "min_samples_split": 2,
+      "min_weight_fraction_leaf": 0.0,
+      "monotonic_cst": null,
+      "n_estimators": 80,
+      "n_jobs": 1,
+      "oob_score": false,
+      "random_state": 9841,
+      "verbose": 0,
+      "warm_start": false
+    },
+    "confirmation_s": 0,
+    "candidates": {
+      "no_throttle_forest": {
+        "training_fill": {
+          "altitude_from_start": 4334.100212710627,
+          "airspeed": 116.3363081863157,
+          "ground_speed": 114.32451508655826,
+          "vertical_speed": -23.57824174821131,
+          "pitch": -0.24373457327730796,
+          "airspeed_change": -0.0008375918272719218,
+          "vertical_speed_mean": -7.7306581370282395,
+          "altitude_change": -23.133920116947536
+        },
+        "training_impurity_importance": {
+          "altitude_from_start": 0.17040597885979894,
+          "airspeed": 0.09610643930290744,
+          "ground_speed": 0.07783465318021271,
+          "vertical_speed": 0.135601235304121,
+          "pitch": 0.04763274302294782,
+          "airspeed_change": 0.16102923405007655,
+          "vertical_speed_mean": 0.14811080051339,
+          "altitude_change": 0.1632789157665455
+        }
+      },
+      "motion_forest": {
+        "training_fill": {
+          "initial_field_height": 4334.100212710627,
+          "airspeed": 116.3363081863157,
+          "ground_speed": 114.32451508655826,
+          "vertical_speed": -23.57824174821131,
+          "vertical_speed_mean": -7.7306581370282395,
+          "pitch": -0.24373457327730796,
+          "ground_speed_change": -0.001224305572452522,
+          "recent_min_ground_speed": 112.53322461071524,
+          "recent_max_ground_speed": 115.99367666533189,
+          "ground_flight_path_angle": -0.10330224166329027
+        },
+        "training_impurity_importance": {
+          "initial_field_height": 0.18803233256730922,
+          "airspeed": 0.07045678110085046,
+          "ground_speed": 0.029971016864919067,
+          "vertical_speed": 0.1526813149446313,
+          "vertical_speed_mean": 0.13991097347897197,
+          "pitch": 0.06506224215041577,
+          "ground_speed_change": 0.12622802783922207,
+          "recent_min_ground_speed": 0.0572487367177507,
+          "recent_max_ground_speed": 0.09920472146174357,
+          "ground_flight_path_angle": 0.07120385287418594
+        }
+      }
+    }
+  },
+  "synthetic": {
+    "validation": {
+      "full": {
+        "reference_rules": {
+          "accuracy": 0.8525133962745598,
+          "macro_f1": 0.7212973599370622,
+          "macro_precision": 0.7609480105717105,
+          "macro_recall": 0.7327747033743813,
+          "per_class": {
+            "ground": {
+              "precision": 0.845360824742268,
+              "recall": 0.5093167701863354,
+              "f1-score": 0.6356589147286822,
+              "support": 161.0
+            },
+            "takeoff": {
+              "precision": 0.6038647342995169,
+              "recall": 1.0,
+              "f1-score": 0.7530120481927711,
+              "support": 125.0
+            },
+            "climb": {
+              "precision": 0.9526493799323562,
+              "recall": 0.9115426105717368,
+              "f1-score": 0.9316427783902976,
+              "support": 927.0
+            },
+            "cruise": {
+              "precision": 0.9854077253218884,
+              "recall": 0.9318181818181818,
+              "f1-score": 0.9578639966624948,
+              "support": 1232.0
+            },
+            "descent": {
+              "precision": 0.7629688747007183,
+              "recall": 0.9855670103092784,
+              "f1-score": 0.8600989653621233,
+              "support": 970.0
+            },
+            "approach": {
+              "precision": 0.7212121212121212,
+              "recall": 0.3296398891966759,
+              "f1-score": 0.4524714828897338,
+              "support": 361.0
+            },
+            "landing": {
+              "precision": 0.45517241379310347,
+              "recall": 0.46153846153846156,
+              "f1-score": 0.4583333333333333,
+              "support": 143.0
+            }
+          },
+          "labels": [
+            "ground",
+            "takeoff",
+            "climb",
+            "cruise",
+            "descent",
+            "approach",
+            "landing"
+          ],
+          "confusion_matrix": [
+            [
+              82,
+              0,
+              0,
+              0,
+              0,
+              0,
+              79
+            ],
+            [
+              0,
+              125,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              82,
+              845,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              42,
+              1148,
+              42,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              4,
+              956,
+              10,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              242,
+              119,
+              0
+            ],
+            [
+              15,
+              0,
+              0,
+              13,
+              13,
+              36,
+              66
+            ]
+          ],
+          "transition_recall_15s": 0.6527777777777778,
+          "transition_precision_15s": 0.1950207468879668
+        },
+        "reference_forest": {
+          "accuracy": 0.9956621587139577,
+          "macro_f1": 0.9953642482474053,
+          "macro_precision": 0.9959805737333828,
+          "macro_recall": 0.9947633598374667,
+          "per_class": {
+            "ground": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 161.0
+            },
+            "takeoff": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 125.0
+            },
+            "climb": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 927.0
+            },
+            "cruise": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 1232.0
+            },
+            "descent": {
+              "precision": 0.9887179487179487,
+              "recall": 0.9938144329896907,
+              "f1-score": 0.9912596401028277,
+              "support": 970.0
+            },
+            "approach": {
+              "precision": 0.9831460674157303,
+              "recall": 0.9695290858725761,
+              "f1-score": 0.9762900976290098,
+              "support": 361.0
+            },
+            "landing": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 143.0
+            }
+          },
+          "labels": [
+            "ground",
+            "takeoff",
+            "climb",
+            "cruise",
+            "descent",
+            "approach",
+            "landing"
+          ],
+          "confusion_matrix": [
+            [
+              161,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              125,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              927,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1232,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              964,
+              6,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              11,
+              350,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              143
+            ]
+          ],
+          "transition_recall_15s": 0.9861111111111112,
+          "transition_precision_15s": 0.9342105263157895
+        },
+        "motion_rules": {
+          "accuracy": 0.8693544271497831,
+          "macro_f1": 0.7524611718117858,
+          "macro_precision": 0.832917907058573,
+          "macro_recall": 0.7282058776577994,
+          "per_class": {
+            "ground": {
+              "precision": 0.8289473684210527,
+              "recall": 0.782608695652174,
+              "f1-score": 0.805111821086262,
+              "support": 161.0
+            },
+            "takeoff": {
+              "precision": 0.680672268907563,
+              "recall": 0.648,
+              "f1-score": 0.6639344262295082,
+              "support": 125.0
+            },
+            "climb": {
+              "precision": 0.9203187250996016,
+              "recall": 0.9967637540453075,
+              "f1-score": 0.9570170895908856,
+              "support": 927.0
+            },
+            "cruise": {
+              "precision": 0.9704142011834319,
+              "recall": 0.9318181818181818,
+              "f1-score": 0.9507246376811594,
+              "support": 1232.0
+            },
+            "descent": {
+              "precision": 0.762779552715655,
+              "recall": 0.9845360824742269,
+              "f1-score": 0.8595859585958596,
+              "support": 970.0
+            },
+            "approach": {
+              "precision": 0.8120300751879699,
+              "recall": 0.29916897506925205,
+              "f1-score": 0.43724696356275305,
+              "support": 361.0
+            },
+            "landing": {
+              "precision": 0.8552631578947368,
+              "recall": 0.45454545454545453,
+              "f1-score": 0.593607305936073,
+              "support": 143.0
+            }
+          },
+          "labels": [
+            "ground",
+            "takeoff",
+            "climb",
+            "cruise",
+            "descent",
+            "approach",
+            "landing"
+          ],
+          "confusion_matrix": [
+            [
+              126,
+              35,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              81,
+              38,
+              6,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              3,
+              924,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              42,
+              1148,
+              42,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              4,
+              955,
+              11,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              242,
+              108,
+              11
+            ],
+            [
+              26,
+              0,
+              0,
+              25,
+              13,
+              14,
+              65
+            ]
+          ],
+          "transition_recall_15s": 0.6527777777777778,
+          "transition_precision_15s": 0.17870722433460076
+        },
+        "no_throttle_forest": {
+          "accuracy": 0.9882623118142383,
+          "macro_f1": 0.9837291373026554,
+          "macro_precision": 0.9848615414294714,
+          "macro_recall": 0.9828890922136279,
+          "per_class": {
+            "ground": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 161.0
+            },
+            "takeoff": {
+              "precision": 0.9615384615384616,
+              "recall": 1.0,
+              "f1-score": 0.9803921568627451,
+              "support": 125.0
+            },
+            "climb": {
+              "precision": 0.9989177489177489,
+              "recall": 0.9956850053937433,
+              "f1-score": 0.9972987574284171,
+              "support": 927.0
+            },
+            "cruise": {
+              "precision": 0.9959448499594485,
+              "recall": 0.9967532467532467,
+              "f1-score": 0.9963488843813387,
+              "support": 1232.0
+            },
+            "descent": {
+              "precision": 0.9795291709314228,
+              "recall": 0.98659793814433,
+              "f1-score": 0.9830508474576272,
+              "support": 970.0
+            },
+            "approach": {
+              "precision": 0.9581005586592178,
+              "recall": 0.9501385041551247,
+              "f1-score": 0.9541029207232267,
+              "support": 361.0
+            },
+            "landing": {
+              "precision": 1.0,
+              "recall": 0.951048951048951,
+              "f1-score": 0.974910394265233,
+              "support": 143.0
+            }
+          },
+          "labels": [
+            "ground",
+            "takeoff",
+            "climb",
+            "cruise",
+            "descent",
+            "approach",
+            "landing"
+          ],
+          "confusion_matrix": [
+            [
+              161,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              125,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              4,
+              923,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              1,
+              1228,
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              5,
+              957,
+              8,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              18,
+              343,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              7,
+              136
+            ]
+          ],
+          "transition_recall_15s": 0.9722222222222222,
+          "transition_precision_15s": 0.8974358974358975
+        },
+        "motion_forest": {
+          "accuracy": 0.9887726460831845,
+          "macro_f1": 0.983171960380384,
+          "macro_precision": 0.9838759671667622,
+          "macro_recall": 0.9826241016548413,
+          "per_class": {
+            "ground": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 161.0
+            },
+            "takeoff": {
+              "precision": 0.9689922480620154,
+              "recall": 1.0,
+              "f1-score": 0.984251968503937,
+              "support": 125.0
+            },
+            "climb": {
+              "precision": 0.9989177489177489,
+              "recall": 0.9956850053937433,
+              "f1-score": 0.9972987574284171,
+              "support": 927.0
+            },
+            "cruise": {
+              "precision": 0.9959514170040485,
+              "recall": 0.9983766233766234,
+              "f1-score": 0.9971625456019457,
+              "support": 1232.0
+            },
+            "descent": {
+              "precision": 0.9815762538382804,
+              "recall": 0.988659793814433,
+              "f1-score": 0.9851052901900359,
+              "support": 970.0
+            },
+            "approach": {
+              "precision": 0.963276836158192,
+              "recall": 0.9445983379501385,
+              "f1-score": 0.9538461538461539,
+              "support": 361.0
+            },
+            "landing": {
+              "precision": 0.9784172661870504,
+              "recall": 0.951048951048951,
+              "f1-score": 0.9645390070921985,
+              "support": 143.0
+            }
+          },
+          "labels": [
+            "ground",
+            "takeoff",
+            "climb",
+            "cruise",
+            "descent",
+            "approach",
+            "landing"
+          ],
+          "confusion_matrix": [
+            [
+              161,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              125,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              4,
+              923,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              1230,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              5,
+              959,
+              6,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              17,
+              341,
+              3
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              7,
+              136
+            ]
+          ],
+          "transition_recall_15s": 0.9722222222222222,
+          "transition_precision_15s": 0.8974358974358975
+        }
+      },
+      "no_throttle": {
+        "reference_rules": {
+          "accuracy": 0.8247001786169942,
+          "macro_f1": 0.539376845010187,
+          "macro_precision": 0.5804659679417662,
+          "macro_recall": 0.5366202645014959,
+          "per_class": {
+            "ground": {
+              "precision": 0.845360824742268,
+              "recall": 0.5093167701863354,
+              "f1-score": 0.6356589147286822,
+              "support": 161.0
+            },
+            "takeoff": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 125.0
+            },
+            "climb": {
+              "precision": 0.8939247830279653,
+              "recall": 1.0,
+              "f1-score": 0.9439918533604889,
+              "support": 927.0
+            },
+            "cruise": {
+              "precision": 0.8397951719092904,
+              "recall": 0.9318181818181818,
+              "f1-score": 0.8834166987302808,
+              "support": 1232.0
+            },
+            "descent": {
+              "precision": 0.7629688747007183,
+              "recall": 0.9855670103092784,
+              "f1-score": 0.8600989653621233,
+              "support": 970.0
+            },
+            "approach": {
+              "precision": 0.7212121212121212,
+              "recall": 0.3296398891966759,
+              "f1-score": 0.4524714828897338,
+              "support": 361.0
+            },
+            "landing": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 143.0
+            }
+          },
+          "labels": [
+            "ground",
+            "takeoff",
+            "climb",
+            "cruise",
+            "descent",
+            "approach",
+            "landing"
+          ],
+          "confusion_matrix": [
+            [
+              82,
+              0,
+              0,
+              79,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              68,
+              57,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              927,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              42,
+              1148,
+              42,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              4,
+              956,
+              10,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              242,
+              119,
+              0
+            ],
+            [
+              15,
+              0,
+              0,
+              79,
+              13,
+              36,
+              0
+            ]
+          ],
+          "transition_recall_15s": 0.4444444444444444,
+          "transition_precision_15s": 0.13617021276595745
+        },
+        "reference_forest": {
+          "accuracy": 0.6542485327889768,
+          "macro_f1": 0.37992979627648016,
+          "macro_precision": 0.49937903324462535,
+          "macro_recall": 0.43509795207869845,
+          "per_class": {
+            "ground": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 161.0
+            },
+            "takeoff": {
+              "precision": 0.024242424242424242,
+              "recall": 0.032,
+              "f1-score": 0.027586206896551724,
+              "support": 125.0
+            },
+            "climb": {
+              "precision": 0.22077922077922077,
+              "recall": 0.036677454153182305,
+              "f1-score": 0.06290471785383904,
+              "support": 927.0
+            },
+            "cruise": {
+              "precision": 0.5778611632270169,
+              "recall": 1.0,
+              "f1-score": 0.7324613555291319,
+              "support": 1232.0
+            },
+            "descent": {
+              "precision": 0.9946751863684771,
+              "recall": 0.9628865979381444,
+              "f1-score": 0.9785227867993714,
+              "support": 970.0
+            },
+            "approach": {
+              "precision": 0.6780952380952381,
+              "recall": 0.9861495844875346,
+              "f1-score": 0.8036117381489842,
+              "support": 361.0
+            },
+            "landing": {
+              "precision": 1.0,
+              "recall": 0.027972027972027972,
+              "f1-score": 0.05442176870748299,
+              "support": 143.0
+            }
+          },
+          "labels": [
+            "ground",
+            "takeoff",
+            "climb",
+            "cruise",
+            "descent",
+            "approach",
+            "landing"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              161,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              4,
+              120,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              34,
+              893,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1232,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              6,
+              934,
+              30,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              5,
+              356,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              139,
+              4
+            ]
+          ],
+          "transition_recall_15s": 0.3333333333333333,
+          "transition_precision_15s": 0.3287671232876712
+        },
+        "motion_rules": {
+          "accuracy": 0.8693544271497831,
+          "macro_f1": 0.7524611718117858,
+          "macro_precision": 0.832917907058573,
+          "macro_recall": 0.7282058776577994,
+          "per_class": {
+            "ground": {
+              "precision": 0.8289473684210527,
+              "recall": 0.782608695652174,
+              "f1-score": 0.805111821086262,
+              "support": 161.0
+            },
+            "takeoff": {
+              "precision": 0.680672268907563,
+              "recall": 0.648,
+              "f1-score": 0.6639344262295082,
+              "support": 125.0
+            },
+            "climb": {
+              "precision": 0.9203187250996016,
+              "recall": 0.9967637540453075,
+              "f1-score": 0.9570170895908856,
+              "support": 927.0
+            },
+            "cruise": {
+              "precision": 0.9704142011834319,
+              "recall": 0.9318181818181818,
+              "f1-score": 0.9507246376811594,
+              "support": 1232.0
+            },
+            "descent": {
+              "precision": 0.762779552715655,
+              "recall": 0.9845360824742269,
+              "f1-score": 0.8595859585958596,
+              "support": 970.0
+            },
+            "approach": {
+              "precision": 0.8120300751879699,
+              "recall": 0.29916897506925205,
+              "f1-score": 0.43724696356275305,
+              "support": 361.0
+            },
+            "landing": {
+              "precision": 0.8552631578947368,
+              "recall": 0.45454545454545453,
+              "f1-score": 0.593607305936073,
+              "support": 143.0
+            }
+          },
+          "labels": [
+            "ground",
+            "takeoff",
+            "climb",
+            "cruise",
+            "descent",
+            "approach",
+            "landing"
+          ],
+          "confusion_matrix": [
+            [
+              126,
+              35,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              81,
+              38,
+              6,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              3,
+              924,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              42,
+              1148,
+              42,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              4,
+              955,
+              11,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              242,
+              108,
+              11
+            ],
+            [
+              26,
+              0,
+              0,
+              25,
+              13,
+              14,
+              65
+            ]
+          ],
+          "transition_recall_15s": 0.6527777777777778,
+          "transition_precision_15s": 0.17870722433460076
+        },
+        "no_throttle_forest": {
+          "accuracy": 0.9882623118142383,
+          "macro_f1": 0.9837291373026554,
+          "macro_precision": 0.9848615414294714,
+          "macro_recall": 0.9828890922136279,
+          "per_class": {
+            "ground": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 161.0
+            },
+            "takeoff": {
+              "precision": 0.9615384615384616,
+              "recall": 1.0,
+              "f1-score": 0.9803921568627451,
+              "support": 125.0
+            },
+            "climb": {
+              "precision": 0.9989177489177489,
+              "recall": 0.9956850053937433,
+              "f1-score": 0.9972987574284171,
+              "support": 927.0
+            },
+            "cruise": {
+              "precision": 0.9959448499594485,
+              "recall": 0.9967532467532467,
+              "f1-score": 0.9963488843813387,
+              "support": 1232.0
+            },
+            "descent": {
+              "precision": 0.9795291709314228,
+              "recall": 0.98659793814433,
+              "f1-score": 0.9830508474576272,
+              "support": 970.0
+            },
+            "approach": {
+              "precision": 0.9581005586592178,
+              "recall": 0.9501385041551247,
+              "f1-score": 0.9541029207232267,
+              "support": 361.0
+            },
+            "landing": {
+              "precision": 1.0,
+              "recall": 0.951048951048951,
+              "f1-score": 0.974910394265233,
+              "support": 143.0
+            }
+          },
+          "labels": [
+            "ground",
+            "takeoff",
+            "climb",
+            "cruise",
+            "descent",
+            "approach",
+            "landing"
+          ],
+          "confusion_matrix": [
+            [
+              161,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              125,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              4,
+              923,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              1,
+              1228,
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              5,
+              957,
+              8,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              18,
+              343,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              7,
+              136
+            ]
+          ],
+          "transition_recall_15s": 0.9722222222222222,
+          "transition_precision_15s": 0.8974358974358975
+        },
+        "motion_forest": {
+          "accuracy": 0.9887726460831845,
+          "macro_f1": 0.983171960380384,
+          "macro_precision": 0.9838759671667622,
+          "macro_recall": 0.9826241016548413,
+          "per_class": {
+            "ground": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 161.0
+            },
+            "takeoff": {
+              "precision": 0.9689922480620154,
+              "recall": 1.0,
+              "f1-score": 0.984251968503937,
+              "support": 125.0
+            },
+            "climb": {
+              "precision": 0.9989177489177489,
+              "recall": 0.9956850053937433,
+              "f1-score": 0.9972987574284171,
+              "support": 927.0
+            },
+            "cruise": {
+              "precision": 0.9959514170040485,
+              "recall": 0.9983766233766234,
+              "f1-score": 0.9971625456019457,
+              "support": 1232.0
+            },
+            "descent": {
+              "precision": 0.9815762538382804,
+              "recall": 0.988659793814433,
+              "f1-score": 0.9851052901900359,
+              "support": 970.0
+            },
+            "approach": {
+              "precision": 0.963276836158192,
+              "recall": 0.9445983379501385,
+              "f1-score": 0.9538461538461539,
+              "support": 361.0
+            },
+            "landing": {
+              "precision": 0.9784172661870504,
+              "recall": 0.951048951048951,
+              "f1-score": 0.9645390070921985,
+              "support": 143.0
+            }
+          },
+          "labels": [
+            "ground",
+            "takeoff",
+            "climb",
+            "cruise",
+            "descent",
+            "approach",
+            "landing"
+          ],
+          "confusion_matrix": [
+            [
+              161,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              125,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              4,
+              923,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              1230,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              5,
+              959,
+              6,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              17,
+              341,
+              3
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              7,
+              136
+            ]
+          ],
+          "transition_recall_15s": 0.9722222222222222,
+          "transition_precision_15s": 0.8974358974358975
+        }
+      },
+      "no_throttle_or_airspeed": {
+        "reference_rules": {
+          "accuracy": 0.7968869609594285,
+          "macro_f1": 0.46744467042144355,
+          "macro_precision": 0.4657602806352574,
+          "macro_recall": 0.4910016058091872,
+          "per_class": {
+            "ground": {
+              "precision": 0.845360824742268,
+              "recall": 0.5093167701863354,
+              "f1-score": 0.6356589147286822,
+              "support": 161.0
+            },
+            "takeoff": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 125.0
+            },
+            "climb": {
+              "precision": 0.8939247830279653,
+              "recall": 1.0,
+              "f1-score": 0.9439918533604889,
+              "support": 927.0
+            },
+            "cruise": {
+              "precision": 0.8397951719092904,
+              "recall": 0.9318181818181818,
+              "f1-score": 0.8834166987302808,
+              "support": 1232.0
+            },
+            "descent": {
+              "precision": 0.6812411847672779,
+              "recall": 0.9958762886597938,
+              "f1-score": 0.8090452261306532,
+              "support": 970.0
+            },
+            "approach": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 361.0
+            },
+            "landing": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 143.0
+            }
+          },
+          "labels": [
+            "ground",
+            "takeoff",
+            "climb",
+            "cruise",
+            "descent",
+            "approach",
+            "landing"
+          ],
+          "confusion_matrix": [
+            [
+              82,
+              0,
+              0,
+              79,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              68,
+              57,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              927,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              42,
+              1148,
+              42,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              4,
+              966,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              361,
+              0,
+              0
+            ],
+            [
+              15,
+              0,
+              0,
+              79,
+              49,
+              0,
+              0
+            ]
+          ],
+          "transition_recall_15s": 0.4305555555555556,
+          "transition_precision_15s": 0.13716814159292035
+        },
+        "reference_forest": {
+          "accuracy": 0.6330696606277112,
+          "macro_f1": 0.3417180028946179,
+          "macro_precision": 0.3666216454477747,
+          "macro_recall": 0.4015306327248848,
+          "per_class": {
+            "ground": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 161.0
+            },
+            "takeoff": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 125.0
+            },
+            "climb": {
+              "precision": 0.49122807017543857,
+              "recall": 0.030204962243797196,
+              "f1-score": 0.056910569105691054,
+              "support": 927.0
+            },
+            "cruise": {
+              "precision": 0.5148349352277476,
+              "recall": 1.0,
+              "f1-score": 0.6797241379310345,
+              "support": 1232.0
+            },
+            "descent": {
+              "precision": 0.9378818737270875,
+              "recall": 0.9494845360824742,
+              "f1-score": 0.9436475409836066,
+              "support": 970.0
+            },
+            "approach": {
+              "precision": 0.6224066390041494,
+              "recall": 0.8310249307479224,
+              "f1-score": 0.7117437722419929,
+              "support": 361.0
+            },
+            "landing": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 143.0
+            }
+          },
+          "labels": [
+            "ground",
+            "takeoff",
+            "climb",
+            "cruise",
+            "descent",
+            "approach",
+            "landing"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              5,
+              0,
+              156,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              29,
+              96,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              28,
+              899,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1232,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              6,
+              921,
+              43,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              61,
+              300,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              4,
+              0,
+              139,
+              0
+            ]
+          ],
+          "transition_recall_15s": 0.3472222222222222,
+          "transition_precision_15s": 0.2976190476190476
+        },
+        "motion_rules": {
+          "accuracy": 0.8693544271497831,
+          "macro_f1": 0.7524611718117858,
+          "macro_precision": 0.832917907058573,
+          "macro_recall": 0.7282058776577994,
+          "per_class": {
+            "ground": {
+              "precision": 0.8289473684210527,
+              "recall": 0.782608695652174,
+              "f1-score": 0.805111821086262,
+              "support": 161.0
+            },
+            "takeoff": {
+              "precision": 0.680672268907563,
+              "recall": 0.648,
+              "f1-score": 0.6639344262295082,
+              "support": 125.0
+            },
+            "climb": {
+              "precision": 0.9203187250996016,
+              "recall": 0.9967637540453075,
+              "f1-score": 0.9570170895908856,
+              "support": 927.0
+            },
+            "cruise": {
+              "precision": 0.9704142011834319,
+              "recall": 0.9318181818181818,
+              "f1-score": 0.9507246376811594,
+              "support": 1232.0
+            },
+            "descent": {
+              "precision": 0.762779552715655,
+              "recall": 0.9845360824742269,
+              "f1-score": 0.8595859585958596,
+              "support": 970.0
+            },
+            "approach": {
+              "precision": 0.8120300751879699,
+              "recall": 0.29916897506925205,
+              "f1-score": 0.43724696356275305,
+              "support": 361.0
+            },
+            "landing": {
+              "precision": 0.8552631578947368,
+              "recall": 0.45454545454545453,
+              "f1-score": 0.593607305936073,
+              "support": 143.0
+            }
+          },
+          "labels": [
+            "ground",
+            "takeoff",
+            "climb",
+            "cruise",
+            "descent",
+            "approach",
+            "landing"
+          ],
+          "confusion_matrix": [
+            [
+              126,
+              35,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              81,
+              38,
+              6,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              3,
+              924,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              42,
+              1148,
+              42,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              4,
+              955,
+              11,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              242,
+              108,
+              11
+            ],
+            [
+              26,
+              0,
+              0,
+              25,
+              13,
+              14,
+              65
+            ]
+          ],
+          "transition_recall_15s": 0.6527777777777778,
+          "transition_precision_15s": 0.17870722433460076
+        },
+        "no_throttle_forest": {
+          "accuracy": 0.9512630773156417,
+          "macro_f1": 0.8960663711915023,
+          "macro_precision": 0.9573155233633592,
+          "macro_recall": 0.8645236085389211,
+          "per_class": {
+            "ground": {
+              "precision": 0.9583333333333334,
+              "recall": 1.0,
+              "f1-score": 0.9787234042553191,
+              "support": 161.0
+            },
+            "takeoff": {
+              "precision": 1.0,
+              "recall": 0.488,
+              "f1-score": 0.6559139784946236,
+              "support": 125.0
+            },
+            "climb": {
+              "precision": 0.9685863874345549,
+              "recall": 0.9978425026968716,
+              "f1-score": 0.9829968119022316,
+              "support": 927.0
+            },
+            "cruise": {
+              "precision": 0.9675889328063241,
+              "recall": 0.9935064935064936,
+              "f1-score": 0.9803764517420905,
+              "support": 1232.0
+            },
+            "descent": {
+              "precision": 0.9207258834765998,
+              "recall": 0.9938144329896907,
+              "f1-score": 0.9558750619732276,
+              "support": 970.0
+            },
+            "approach": {
+              "precision": 0.9111842105263158,
+              "recall": 0.7673130193905817,
+              "f1-score": 0.8330827067669173,
+              "support": 361.0
+            },
+            "landing": {
+              "precision": 0.9747899159663865,
+              "recall": 0.8111888111888111,
+              "f1-score": 0.8854961832061069,
+              "support": 143.0
+            }
+          },
+          "labels": [
+            "ground",
+            "takeoff",
+            "climb",
+            "cruise",
+            "descent",
+            "approach",
+            "landing"
+          ],
+          "confusion_matrix": [
+            [
+              161,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              6,
+              61,
+              24,
+              34,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              925,
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              6,
+              1224,
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              5,
+              964,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              81,
+              277,
+              3
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              26,
+              116
+            ]
+          ],
+          "transition_recall_15s": 0.9444444444444444,
+          "transition_precision_15s": 0.49635036496350365
+        },
+        "motion_forest": {
+          "accuracy": 0.9885174789487114,
+          "macro_f1": 0.9816609931699009,
+          "macro_precision": 0.9834412872006857,
+          "macro_recall": 0.9802460856935739,
+          "per_class": {
+            "ground": {
+              "precision": 1.0,
+              "recall": 0.9937888198757764,
+              "f1-score": 0.9968847352024922,
+              "support": 161.0
+            },
+            "takeoff": {
+              "precision": 0.9615384615384616,
+              "recall": 1.0,
+              "f1-score": 0.9803921568627451,
+              "support": 125.0
+            },
+            "climb": {
+              "precision": 0.9989177489177489,
+              "recall": 0.9956850053937433,
+              "f1-score": 0.9972987574284171,
+              "support": 927.0
+            },
+            "cruise": {
+              "precision": 0.9959514170040485,
+              "recall": 0.9983766233766234,
+              "f1-score": 0.9971625456019457,
+              "support": 1232.0
+            },
+            "descent": {
+              "precision": 0.9767206477732794,
+              "recall": 0.9948453608247423,
+              "f1-score": 0.9856996935648621,
+              "support": 970.0
+            },
+            "approach": {
+              "precision": 0.97953216374269,
+              "recall": 0.9279778393351801,
+              "f1-score": 0.9530583214793741,
+              "support": 361.0
+            },
+            "landing": {
+              "precision": 0.9714285714285714,
+              "recall": 0.951048951048951,
+              "f1-score": 0.9611307420494699,
+              "support": 143.0
+            }
+          },
+          "labels": [
+            "ground",
+            "takeoff",
+            "climb",
+            "cruise",
+            "descent",
+            "approach",
+            "landing"
+          ],
+          "confusion_matrix": [
+            [
+              160,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              125,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              4,
+              923,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              1230,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              5,
+              965,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              22,
+              335,
+              4
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              7,
+              136
+            ]
+          ],
+          "transition_recall_15s": 0.9861111111111112,
+          "transition_precision_15s": 0.9102564102564102
+        }
+      }
+    },
+    "test": {
+      "full": {
+        "reference_rules": {
+          "accuracy": 0.8616118769883351,
+          "macro_f1": 0.736485457288979,
+          "macro_precision": 0.7652273108106622,
+          "macro_recall": 0.7505040834016619,
+          "per_class": {
+            "ground": {
+              "precision": 0.8323353293413174,
+              "recall": 0.5815899581589958,
+              "f1-score": 0.6847290640394089,
+              "support": 239.0
+            },
+            "takeoff": {
+              "precision": 0.574750830564784,
+              "recall": 0.9942528735632183,
+              "f1-score": 0.728421052631579,
+              "support": 174.0
+            },
+            "climb": {
+              "precision": 0.9476744186046512,
+              "recall": 0.8991331757289204,
+              "f1-score": 0.9227658714112414,
+              "support": 1269.0
+            },
+            "cruise": {
+              "precision": 0.9859383450513791,
+              "recall": 0.9387229660144182,
+              "f1-score": 0.9617515167501979,
+              "support": 1942.0
+            },
+            "descent": {
+              "precision": 0.7771836007130125,
+              "recall": 0.9834586466165414,
+              "f1-score": 0.8682376369067375,
+              "support": 1330.0
+            },
+            "approach": {
+              "precision": 0.7595419847328244,
+              "recall": 0.3940594059405941,
+              "f1-score": 0.5189048239895697,
+              "support": 505.0
+            },
+            "landing": {
+              "precision": 0.4791666666666667,
+              "recall": 0.4623115577889447,
+              "f1-score": 0.47058823529411764,
+              "support": 199.0
+            }
+          },
+          "labels": [
+            "ground",
+            "takeoff",
+            "climb",
+            "cruise",
+            "descent",
+            "approach",
+            "landing"
+          ],
+          "confusion_matrix": [
+            [
+              139,
+              0,
+              0,
+              0,
+              0,
+              0,
+              100
+            ],
+            [
+              1,
+              173,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              128,
+              1141,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              63,
+              1823,
+              56,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              6,
+              1308,
+              16,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              303,
+              199,
+              0
+            ],
+            [
+              27,
+              0,
+              0,
+              17,
+              16,
+              47,
+              92
+            ]
+          ],
+          "transition_recall_15s": 0.6851851851851852,
+          "transition_precision_15s": 0.2096317280453258
+        },
+        "reference_forest": {
+          "accuracy": 0.9931071049840933,
+          "macro_f1": 0.9924580597142726,
+          "macro_precision": 0.9912787782559646,
+          "macro_recall": 0.993705267411811,
+          "per_class": {
+            "ground": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 239.0
+            },
+            "takeoff": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 174.0
+            },
+            "climb": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 1269.0
+            },
+            "cruise": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 1942.0
+            },
+            "descent": {
+              "precision": 0.990874524714829,
+              "recall": 0.9796992481203007,
+              "f1-score": 0.9852551984877127,
+              "support": 1330.0
+            },
+            "approach": {
+              "precision": 0.948076923076923,
+              "recall": 0.9762376237623762,
+              "f1-score": 0.9619512195121951,
+              "support": 505.0
+            },
+            "landing": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 199.0
+            }
+          },
+          "labels": [
+            "ground",
+            "takeoff",
+            "climb",
+            "cruise",
+            "descent",
+            "approach",
+            "landing"
+          ],
+          "confusion_matrix": [
+            [
+              239,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              174,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1269,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1942,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              1303,
+              27,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              12,
+              493,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              199
+            ]
+          ],
+          "transition_recall_15s": 0.9629629629629629,
+          "transition_precision_15s": 0.9122807017543859
+        },
+        "motion_rules": {
+          "accuracy": 0.8805231530576175,
+          "macro_f1": 0.7689410739910235,
+          "macro_precision": 0.8383667942072435,
+          "macro_recall": 0.7465487370855604,
+          "per_class": {
+            "ground": {
+              "precision": 0.8053097345132744,
+              "recall": 0.7615062761506276,
+              "f1-score": 0.7827956989247312,
+              "support": 239.0
+            },
+            "takeoff": {
+              "precision": 0.6629213483146067,
+              "recall": 0.6781609195402298,
+              "f1-score": 0.6704545454545454,
+              "support": 174.0
+            },
+            "climb": {
+              "precision": 0.92,
+              "recall": 0.9968479117415288,
+              "f1-score": 0.9568835098335855,
+              "support": 1269.0
+            },
+            "cruise": {
+              "precision": 0.9774798927613941,
+              "recall": 0.9387229660144182,
+              "f1-score": 0.9577094825321776,
+              "support": 1942.0
+            },
+            "descent": {
+              "precision": 0.7775800711743772,
+              "recall": 0.9857142857142858,
+              "f1-score": 0.8693633952254642,
+              "support": 1330.0
+            },
+            "approach": {
+              "precision": 0.8632075471698113,
+              "recall": 0.36237623762376237,
+              "f1-score": 0.5104602510460251,
+              "support": 505.0
+            },
+            "landing": {
+              "precision": 0.8620689655172413,
+              "recall": 0.5025125628140703,
+              "f1-score": 0.6349206349206349,
+              "support": 199.0
+            }
+          },
+          "labels": [
+            "ground",
+            "takeoff",
+            "climb",
+            "cruise",
+            "descent",
+            "approach",
+            "landing"
+          ],
+          "confusion_matrix": [
+            [
+              182,
+              57,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              118,
+              47,
+              7,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              3,
+              1265,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              63,
+              1823,
+              56,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              6,
+              1311,
+              13,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              303,
+              183,
+              16
+            ],
+            [
+              42,
+              0,
+              0,
+              25,
+              16,
+              16,
+              100
+            ]
+          ],
+          "transition_recall_15s": 0.7037037037037037,
+          "transition_precision_15s": 0.2
+        },
+        "no_throttle_forest": {
+          "accuracy": 0.9865676917638742,
+          "macro_f1": 0.9764731735652715,
+          "macro_precision": 0.9755874603307773,
+          "macro_recall": 0.9774479834408533,
+          "per_class": {
+            "ground": {
+              "precision": 0.9795081967213115,
+              "recall": 1.0,
+              "f1-score": 0.989648033126294,
+              "support": 239.0
+            },
+            "takeoff": {
+              "precision": 0.9767441860465116,
+              "recall": 0.9655172413793104,
+              "f1-score": 0.9710982658959537,
+              "support": 174.0
+            },
+            "climb": {
+              "precision": 0.9937156323644933,
+              "recall": 0.9968479117415288,
+              "f1-score": 0.995279307631786,
+              "support": 1269.0
+            },
+            "cruise": {
+              "precision": 0.9969088098918083,
+              "recall": 0.9963954685890835,
+              "f1-score": 0.9966520731393252,
+              "support": 1942.0
+            },
+            "descent": {
+              "precision": 0.9857035364936042,
+              "recall": 0.9849624060150376,
+              "f1-score": 0.9853328318916886,
+              "support": 1330.0
+            },
+            "approach": {
+              "precision": 0.9556451612903226,
+              "recall": 0.9386138613861386,
+              "f1-score": 0.9470529470529471,
+              "support": 505.0
+            },
+            "landing": {
+              "precision": 0.9408866995073891,
+              "recall": 0.9597989949748744,
+              "f1-score": 0.9502487562189055,
+              "support": 199.0
+            }
+          },
+          "labels": [
+            "ground",
+            "takeoff",
+            "climb",
+            "cruise",
+            "descent",
+            "approach",
+            "landing"
+          ],
+          "confusion_matrix": [
+            [
+              239,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              168,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              4,
+              1265,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              7,
+              1935,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              6,
+              1310,
+              14,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              19,
+              474,
+              12
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              191
+            ]
+          ],
+          "transition_recall_15s": 0.9814814814814815,
+          "transition_precision_15s": 0.8688524590163934
+        },
+        "motion_forest": {
+          "accuracy": 0.9840933191940615,
+          "macro_f1": 0.9738066948577232,
+          "macro_precision": 0.9707764647874227,
+          "macro_recall": 0.9769359165755256,
+          "per_class": {
+            "ground": {
+              "precision": 0.9795081967213115,
+              "recall": 1.0,
+              "f1-score": 0.989648033126294,
+              "support": 239.0
+            },
+            "takeoff": {
+              "precision": 0.9712643678160919,
+              "recall": 0.9712643678160919,
+              "f1-score": 0.9712643678160919,
+              "support": 174.0
+            },
+            "climb": {
+              "precision": 0.9968454258675079,
+              "recall": 0.996059889676911,
+              "f1-score": 0.9964525029562475,
+              "support": 1269.0
+            },
+            "cruise": {
+              "precision": 0.9963991769547325,
+              "recall": 0.9974253347064882,
+              "f1-score": 0.9969119917653114,
+              "support": 1942.0
+            },
+            "descent": {
+              "precision": 0.9862595419847329,
+              "recall": 0.9714285714285714,
+              "f1-score": 0.9787878787878788,
+              "support": 1330.0
+            },
+            "approach": {
+              "precision": 0.9242718446601942,
+              "recall": 0.9425742574257425,
+              "f1-score": 0.9333333333333333,
+              "support": 505.0
+            },
+            "landing": {
+              "precision": 0.9408866995073891,
+              "recall": 0.9597989949748744,
+              "f1-score": 0.9502487562189055,
+              "support": 199.0
+            }
+          },
+          "labels": [
+            "ground",
+            "takeoff",
+            "climb",
+            "cruise",
+            "descent",
+            "approach",
+            "landing"
+          ],
+          "confusion_matrix": [
+            [
+              239,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              169,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              5,
+              1264,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              4,
+              1937,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              7,
+              1292,
+              31,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              17,
+              476,
+              12
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              191
+            ]
+          ],
+          "transition_recall_15s": 0.9722222222222222,
+          "transition_precision_15s": 0.8333333333333334
+        }
+      },
+      "no_throttle": {
+        "reference_rules": {
+          "accuracy": 0.8370448921880523,
+          "macro_f1": 0.5587166096850227,
+          "macro_precision": 0.5885290672410755,
+          "macro_recall": 0.5566078475144735,
+          "per_class": {
+            "ground": {
+              "precision": 0.8323353293413174,
+              "recall": 0.5815899581589958,
+              "f1-score": 0.6847290640394089,
+              "support": 239.0
+            },
+            "takeoff": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 174.0
+            },
+            "climb": {
+              "precision": 0.894774011299435,
+              "recall": 0.9984239558707644,
+              "f1-score": 0.9437616387337058,
+              "support": 1269.0
+            },
+            "cruise": {
+              "precision": 0.855868544600939,
+              "recall": 0.9387229660144182,
+              "f1-score": 0.8953831041257367,
+              "support": 1942.0
+            },
+            "descent": {
+              "precision": 0.7771836007130125,
+              "recall": 0.9834586466165414,
+              "f1-score": 0.8682376369067375,
+              "support": 1330.0
+            },
+            "approach": {
+              "precision": 0.7595419847328244,
+              "recall": 0.3940594059405941,
+              "f1-score": 0.5189048239895697,
+              "support": 505.0
+            },
+            "landing": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 199.0
+            }
+          },
+          "labels": [
+            "ground",
+            "takeoff",
+            "climb",
+            "cruise",
+            "descent",
+            "approach",
+            "landing"
+          ],
+          "confusion_matrix": [
+            [
+              139,
+              0,
+              0,
+              100,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              86,
+              87,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1267,
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              63,
+              1823,
+              56,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              6,
+              1308,
+              16,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              303,
+              199,
+              0
+            ],
+            [
+              27,
+              0,
+              0,
+              109,
+              16,
+              47,
+              0
+            ]
+          ],
+          "transition_recall_15s": 0.4722222222222222,
+          "transition_precision_15s": 0.14782608695652175
+        },
+        "reference_forest": {
+          "accuracy": 0.6626016260162602,
+          "macro_f1": 0.3830000991029892,
+          "macro_precision": 0.5029518376119063,
+          "macro_recall": 0.43404942841235916,
+          "per_class": {
+            "ground": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 239.0
+            },
+            "takeoff": {
+              "precision": 0.0326530612244898,
+              "recall": 0.04597701149425287,
+              "f1-score": 0.03818615751789976,
+              "support": 174.0
+            },
+            "climb": {
+              "precision": 0.2304147465437788,
+              "recall": 0.039401103230890466,
+              "f1-score": 0.06729475100942127,
+              "support": 1269.0
+            },
+            "cruise": {
+              "precision": 0.6116535433070867,
+              "recall": 1.0,
+              "f1-score": 0.7590384991205784,
+              "support": 1942.0
+            },
+            "descent": {
+              "precision": 0.9920445505171042,
+              "recall": 0.937593984962406,
+              "f1-score": 0.9640510243525319,
+              "support": 1330.0
+            },
+            "approach": {
+              "precision": 0.6538969616908851,
+              "recall": 0.9801980198019802,
+              "f1-score": 0.7844690966719493,
+              "support": 505.0
+            },
+            "landing": {
+              "precision": 1.0,
+              "recall": 0.035175879396984924,
+              "f1-score": 0.06796116504854369,
+              "support": 199.0
+            }
+          },
+          "labels": [
+            "ground",
+            "takeoff",
+            "climb",
+            "cruise",
+            "descent",
+            "approach",
+            "landing"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              237,
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              8,
+              165,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              50,
+              1219,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1942,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              13,
+              1247,
+              70,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              10,
+              495,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              192,
+              7
+            ]
+          ],
+          "transition_recall_15s": 0.28703703703703703,
+          "transition_precision_15s": 0.30392156862745096
+        },
+        "motion_rules": {
+          "accuracy": 0.8805231530576175,
+          "macro_f1": 0.7689410739910235,
+          "macro_precision": 0.8383667942072435,
+          "macro_recall": 0.7465487370855604,
+          "per_class": {
+            "ground": {
+              "precision": 0.8053097345132744,
+              "recall": 0.7615062761506276,
+              "f1-score": 0.7827956989247312,
+              "support": 239.0
+            },
+            "takeoff": {
+              "precision": 0.6629213483146067,
+              "recall": 0.6781609195402298,
+              "f1-score": 0.6704545454545454,
+              "support": 174.0
+            },
+            "climb": {
+              "precision": 0.92,
+              "recall": 0.9968479117415288,
+              "f1-score": 0.9568835098335855,
+              "support": 1269.0
+            },
+            "cruise": {
+              "precision": 0.9774798927613941,
+              "recall": 0.9387229660144182,
+              "f1-score": 0.9577094825321776,
+              "support": 1942.0
+            },
+            "descent": {
+              "precision": 0.7775800711743772,
+              "recall": 0.9857142857142858,
+              "f1-score": 0.8693633952254642,
+              "support": 1330.0
+            },
+            "approach": {
+              "precision": 0.8632075471698113,
+              "recall": 0.36237623762376237,
+              "f1-score": 0.5104602510460251,
+              "support": 505.0
+            },
+            "landing": {
+              "precision": 0.8620689655172413,
+              "recall": 0.5025125628140703,
+              "f1-score": 0.6349206349206349,
+              "support": 199.0
+            }
+          },
+          "labels": [
+            "ground",
+            "takeoff",
+            "climb",
+            "cruise",
+            "descent",
+            "approach",
+            "landing"
+          ],
+          "confusion_matrix": [
+            [
+              182,
+              57,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              118,
+              47,
+              7,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              3,
+              1265,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              63,
+              1823,
+              56,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              6,
+              1311,
+              13,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              303,
+              183,
+              16
+            ],
+            [
+              42,
+              0,
+              0,
+              25,
+              16,
+              16,
+              100
+            ]
+          ],
+          "transition_recall_15s": 0.7037037037037037,
+          "transition_precision_15s": 0.2
+        },
+        "no_throttle_forest": {
+          "accuracy": 0.9865676917638742,
+          "macro_f1": 0.9764731735652715,
+          "macro_precision": 0.9755874603307773,
+          "macro_recall": 0.9774479834408533,
+          "per_class": {
+            "ground": {
+              "precision": 0.9795081967213115,
+              "recall": 1.0,
+              "f1-score": 0.989648033126294,
+              "support": 239.0
+            },
+            "takeoff": {
+              "precision": 0.9767441860465116,
+              "recall": 0.9655172413793104,
+              "f1-score": 0.9710982658959537,
+              "support": 174.0
+            },
+            "climb": {
+              "precision": 0.9937156323644933,
+              "recall": 0.9968479117415288,
+              "f1-score": 0.995279307631786,
+              "support": 1269.0
+            },
+            "cruise": {
+              "precision": 0.9969088098918083,
+              "recall": 0.9963954685890835,
+              "f1-score": 0.9966520731393252,
+              "support": 1942.0
+            },
+            "descent": {
+              "precision": 0.9857035364936042,
+              "recall": 0.9849624060150376,
+              "f1-score": 0.9853328318916886,
+              "support": 1330.0
+            },
+            "approach": {
+              "precision": 0.9556451612903226,
+              "recall": 0.9386138613861386,
+              "f1-score": 0.9470529470529471,
+              "support": 505.0
+            },
+            "landing": {
+              "precision": 0.9408866995073891,
+              "recall": 0.9597989949748744,
+              "f1-score": 0.9502487562189055,
+              "support": 199.0
+            }
+          },
+          "labels": [
+            "ground",
+            "takeoff",
+            "climb",
+            "cruise",
+            "descent",
+            "approach",
+            "landing"
+          ],
+          "confusion_matrix": [
+            [
+              239,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              168,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              4,
+              1265,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              7,
+              1935,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              6,
+              1310,
+              14,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              19,
+              474,
+              12
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              191
+            ]
+          ],
+          "transition_recall_15s": 0.9814814814814815,
+          "transition_precision_15s": 0.8688524590163934
+        },
+        "motion_forest": {
+          "accuracy": 0.9840933191940615,
+          "macro_f1": 0.9738066948577232,
+          "macro_precision": 0.9707764647874227,
+          "macro_recall": 0.9769359165755256,
+          "per_class": {
+            "ground": {
+              "precision": 0.9795081967213115,
+              "recall": 1.0,
+              "f1-score": 0.989648033126294,
+              "support": 239.0
+            },
+            "takeoff": {
+              "precision": 0.9712643678160919,
+              "recall": 0.9712643678160919,
+              "f1-score": 0.9712643678160919,
+              "support": 174.0
+            },
+            "climb": {
+              "precision": 0.9968454258675079,
+              "recall": 0.996059889676911,
+              "f1-score": 0.9964525029562475,
+              "support": 1269.0
+            },
+            "cruise": {
+              "precision": 0.9963991769547325,
+              "recall": 0.9974253347064882,
+              "f1-score": 0.9969119917653114,
+              "support": 1942.0
+            },
+            "descent": {
+              "precision": 0.9862595419847329,
+              "recall": 0.9714285714285714,
+              "f1-score": 0.9787878787878788,
+              "support": 1330.0
+            },
+            "approach": {
+              "precision": 0.9242718446601942,
+              "recall": 0.9425742574257425,
+              "f1-score": 0.9333333333333333,
+              "support": 505.0
+            },
+            "landing": {
+              "precision": 0.9408866995073891,
+              "recall": 0.9597989949748744,
+              "f1-score": 0.9502487562189055,
+              "support": 199.0
+            }
+          },
+          "labels": [
+            "ground",
+            "takeoff",
+            "climb",
+            "cruise",
+            "descent",
+            "approach",
+            "landing"
+          ],
+          "confusion_matrix": [
+            [
+              239,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              169,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              5,
+              1264,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              4,
+              1937,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              7,
+              1292,
+              31,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              17,
+              476,
+              12
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              191
+            ]
+          ],
+          "transition_recall_15s": 0.9722222222222222,
+          "transition_precision_15s": 0.8333333333333334
+        }
+      },
+      "no_throttle_or_airspeed": {
+        "reference_rules": {
+          "accuracy": 0.804701307882644,
+          "macro_f1": 0.47606048931706596,
+          "macro_precision": 0.4662425256551664,
+          "macro_recall": 0.5020322288355271,
+          "per_class": {
+            "ground": {
+              "precision": 0.8323353293413174,
+              "recall": 0.5815899581589958,
+              "f1-score": 0.6847290640394089,
+              "support": 239.0
+            },
+            "takeoff": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 174.0
+            },
+            "climb": {
+              "precision": 0.894774011299435,
+              "recall": 0.9984239558707644,
+              "f1-score": 0.9437616387337058,
+              "support": 1269.0
+            },
+            "cruise": {
+              "precision": 0.855868544600939,
+              "recall": 0.9387229660144182,
+              "f1-score": 0.8953831041257367,
+              "support": 1942.0
+            },
+            "descent": {
+              "precision": 0.680719794344473,
+              "recall": 0.9954887218045113,
+              "f1-score": 0.8085496183206107,
+              "support": 1330.0
+            },
+            "approach": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 505.0
+            },
+            "landing": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 199.0
+            }
+          },
+          "labels": [
+            "ground",
+            "takeoff",
+            "climb",
+            "cruise",
+            "descent",
+            "approach",
+            "landing"
+          ],
+          "confusion_matrix": [
+            [
+              139,
+              0,
+              0,
+              100,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              86,
+              87,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1267,
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              63,
+              1823,
+              56,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              6,
+              1324,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              502,
+              0,
+              0
+            ],
+            [
+              27,
+              0,
+              0,
+              109,
+              63,
+              0,
+              0
+            ]
+          ],
+          "transition_recall_15s": 0.4351851851851852,
+          "transition_precision_15s": 0.14114114114114115
+        },
+        "reference_forest": {
+          "accuracy": 0.6426299045599152,
+          "macro_f1": 0.3445706532901643,
+          "macro_precision": 0.3814794372015897,
+          "macro_recall": 0.39963771700343287,
+          "per_class": {
+            "ground": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 239.0
+            },
+            "takeoff": {
+              "precision": 0.07692307692307693,
+              "recall": 0.005747126436781609,
+              "f1-score": 0.0106951871657754,
+              "support": 174.0
+            },
+            "climb": {
+              "precision": 0.5111111111111111,
+              "recall": 0.036249014972419225,
+              "f1-score": 0.06769683590875644,
+              "support": 1269.0
+            },
+            "cruise": {
+              "precision": 0.5484326461451567,
+              "recall": 1.0,
+              "f1-score": 0.7083713295641072,
+              "support": 1942.0
+            },
+            "descent": {
+              "precision": 0.9358778625954198,
+              "recall": 0.9218045112781955,
+              "f1-score": 0.9287878787878788,
+              "support": 1330.0
+            },
+            "approach": {
+              "precision": 0.5980113636363636,
+              "recall": 0.8336633663366336,
+              "f1-score": 0.696443341604632,
+              "support": 505.0
+            },
+            "landing": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 199.0
+            }
+          },
+          "labels": [
+            "ground",
+            "takeoff",
+            "climb",
+            "cruise",
+            "descent",
+            "approach",
+            "landing"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              12,
+              2,
+              225,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              42,
+              131,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              46,
+              1223,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1942,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              12,
+              1226,
+              92,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              84,
+              421,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              8,
+              0,
+              191,
+              0
+            ]
+          ],
+          "transition_recall_15s": 0.37962962962962965,
+          "transition_precision_15s": 0.328
+        },
+        "motion_rules": {
+          "accuracy": 0.8805231530576175,
+          "macro_f1": 0.7689410739910235,
+          "macro_precision": 0.8383667942072435,
+          "macro_recall": 0.7465487370855604,
+          "per_class": {
+            "ground": {
+              "precision": 0.8053097345132744,
+              "recall": 0.7615062761506276,
+              "f1-score": 0.7827956989247312,
+              "support": 239.0
+            },
+            "takeoff": {
+              "precision": 0.6629213483146067,
+              "recall": 0.6781609195402298,
+              "f1-score": 0.6704545454545454,
+              "support": 174.0
+            },
+            "climb": {
+              "precision": 0.92,
+              "recall": 0.9968479117415288,
+              "f1-score": 0.9568835098335855,
+              "support": 1269.0
+            },
+            "cruise": {
+              "precision": 0.9774798927613941,
+              "recall": 0.9387229660144182,
+              "f1-score": 0.9577094825321776,
+              "support": 1942.0
+            },
+            "descent": {
+              "precision": 0.7775800711743772,
+              "recall": 0.9857142857142858,
+              "f1-score": 0.8693633952254642,
+              "support": 1330.0
+            },
+            "approach": {
+              "precision": 0.8632075471698113,
+              "recall": 0.36237623762376237,
+              "f1-score": 0.5104602510460251,
+              "support": 505.0
+            },
+            "landing": {
+              "precision": 0.8620689655172413,
+              "recall": 0.5025125628140703,
+              "f1-score": 0.6349206349206349,
+              "support": 199.0
+            }
+          },
+          "labels": [
+            "ground",
+            "takeoff",
+            "climb",
+            "cruise",
+            "descent",
+            "approach",
+            "landing"
+          ],
+          "confusion_matrix": [
+            [
+              182,
+              57,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              118,
+              47,
+              7,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              3,
+              1265,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              63,
+              1823,
+              56,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              6,
+              1311,
+              13,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              303,
+              183,
+              16
+            ],
+            [
+              42,
+              0,
+              0,
+              25,
+              16,
+              16,
+              100
+            ]
+          ],
+          "transition_recall_15s": 0.7037037037037037,
+          "transition_precision_15s": 0.2
+        },
+        "no_throttle_forest": {
+          "accuracy": 0.9524566984800282,
+          "macro_f1": 0.8968830043950782,
+          "macro_precision": 0.9494874776020709,
+          "macro_recall": 0.867820079173023,
+          "per_class": {
+            "ground": {
+              "precision": 0.948,
+              "recall": 0.9916317991631799,
+              "f1-score": 0.9693251533742331,
+              "support": 239.0
+            },
+            "takeoff": {
+              "precision": 0.989247311827957,
+              "recall": 0.5287356321839081,
+              "f1-score": 0.6891385767790262,
+              "support": 174.0
+            },
+            "climb": {
+              "precision": 0.9701149425287356,
+              "recall": 0.9976359338061466,
+              "f1-score": 0.9836829836829837,
+              "support": 1269.0
+            },
+            "cruise": {
+              "precision": 0.9742943548387096,
+              "recall": 0.9953656024716787,
+              "f1-score": 0.9847172694854814,
+              "support": 1942.0
+            },
+            "descent": {
+              "precision": 0.9221052631578948,
+              "recall": 0.98796992481203,
+              "f1-score": 0.953901996370236,
+              "support": 1330.0
+            },
+            "approach": {
+              "precision": 0.8955916473317865,
+              "recall": 0.7643564356435644,
+              "f1-score": 0.8247863247863247,
+              "support": 505.0
+            },
+            "landing": {
+              "precision": 0.9470588235294117,
+              "recall": 0.8090452261306532,
+              "f1-score": 0.8726287262872628,
+              "support": 199.0
+            }
+          },
+          "labels": [
+            "ground",
+            "takeoff",
+            "climb",
+            "cruise",
+            "descent",
+            "approach",
+            "landing"
+          ],
+          "confusion_matrix": [
+            [
+              237,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              10,
+              92,
+              29,
+              43,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              1266,
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              8,
+              1933,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              6,
+              1314,
+              10,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              110,
+              386,
+              9
+            ],
+            [
+              3,
+              0,
+              0,
+              0,
+              0,
+              35,
+              161
+            ]
+          ],
+          "transition_recall_15s": 0.9351851851851852,
+          "transition_precision_15s": 0.5489130434782609
+        },
+        "motion_forest": {
+          "accuracy": 0.9846235418875928,
+          "macro_f1": 0.9759526750787838,
+          "macro_precision": 0.9760612565935547,
+          "macro_recall": 0.9759383999327461,
+          "per_class": {
+            "ground": {
+              "precision": 0.9795081967213115,
+              "recall": 1.0,
+              "f1-score": 0.989648033126294,
+              "support": 239.0
+            },
+            "takeoff": {
+              "precision": 0.9712643678160919,
+              "recall": 0.9712643678160919,
+              "f1-score": 0.9712643678160919,
+              "support": 174.0
+            },
+            "climb": {
+              "precision": 0.9968454258675079,
+              "recall": 0.996059889676911,
+              "f1-score": 0.9964525029562475,
+              "support": 1269.0
+            },
+            "cruise": {
+              "precision": 0.9963991769547325,
+              "recall": 0.9974253347064882,
+              "f1-score": 0.9969119917653114,
+              "support": 1942.0
+            },
+            "descent": {
+              "precision": 0.9746079163554892,
+              "recall": 0.981203007518797,
+              "f1-score": 0.9778943424503559,
+              "support": 1330.0
+            },
+            "approach": {
+              "precision": 0.9489795918367347,
+              "recall": 0.9207920792079208,
+              "f1-score": 0.9346733668341709,
+              "support": 505.0
+            },
+            "landing": {
+              "precision": 0.964824120603015,
+              "recall": 0.964824120603015,
+              "f1-score": 0.964824120603015,
+              "support": 199.0
+            }
+          },
+          "labels": [
+            "ground",
+            "takeoff",
+            "climb",
+            "cruise",
+            "descent",
+            "approach",
+            "landing"
+          ],
+          "confusion_matrix": [
+            [
+              239,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              169,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              5,
+              1264,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              4,
+              1937,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              7,
+              1305,
+              18,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              33,
+              465,
+              7
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              7,
+              192
+            ]
+          ],
+          "transition_recall_15s": 0.9722222222222222,
+          "transition_precision_15s": 0.860655737704918
+        }
+      }
+    }
+  },
+  "measured": {
+    "flight_id": "NGAFID-53438",
+    "source_url": "https://raw.githubusercontent.com/zimenglyu/Minimally-Supervised-SOM/b8bf3ebb52c9ecc4273fe77804f4c91831702f4a/Datasets/flight_53438_labelled.csv",
+    "source_sha256": "91824a8d910b53f201644b416fcfa65c6ba9ad56e9fb28c36ec12165cf421c17",
+    "reference_support": {
+      "taxi": 1333,
+      "approach": 877,
+      "initial_climb": 780,
+      "en_route": 721,
+      "landing": 54,
+      "takeoff": 16
+    },
+    "crosswalk": {
+      "taxi": "ground",
+      "takeoff": "takeoff",
+      "initial_climb": "climb",
+      "approach": "approach",
+      "landing": "landing"
+    },
+    "height_reference": "AGL",
+    "missing_throttle": true,
+    "negative_airspeed_excluded": 2,
+    "candidates": {
+      "reference_rules": {
+        "comparable_rows": 3060,
+        "accuracy": 0.6444444444444445,
+        "macro_f1": 0.46420461030598814,
+        "per_class": {
+          "ground": {
+            "precision": 1.0,
+            "recall": 0.7201800450112528,
+            "f1-score": 0.8373310074138683,
+            "support": 1333.0
+          },
+          "takeoff": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 16.0
+          },
+          "climb": {
+            "precision": 0.9703703703703703,
+            "recall": 0.6717948717948717,
+            "f1-score": 0.793939393939394,
+            "support": 780.0
+          },
+          "approach": {
+            "precision": 0.9070631970260223,
+            "recall": 0.556442417331813,
+            "f1-score": 0.6897526501766784,
+            "support": 877.0
+          },
+          "landing": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 54.0
+          }
+        },
+        "matrix_truth": [
+          "ground",
+          "takeoff",
+          "climb",
+          "approach",
+          "landing"
+        ],
+        "matrix_prediction": [
+          "ground",
+          "takeoff",
+          "climb",
+          "cruise",
+          "descent",
+          "approach",
+          "landing",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            960,
+            0,
+            0,
+            371,
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            12,
+            0,
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            524,
+            223,
+            30,
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            15,
+            237,
+            137,
+            488,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            12,
+            0,
+            42,
+            0,
+            0
+          ]
+        ],
+        "unmapped_reference_predictions": {
+          "cruise": 505,
+          "descent": 128,
+          "climb": 88
+        },
+        "transitions": {
+          "matched": 9,
+          "actual": 27,
+          "proposed": 207,
+          "tolerance_s": 15,
+          "recall": 0.3333333333333333,
+          "precision": 0.043478260869565216
+        }
+      },
+      "reference_forest": {
+        "comparable_rows": 3060,
+        "accuracy": 0.28169934640522876,
+        "macro_f1": 0.24077764919583933,
+        "per_class": {
+          "ground": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 1333.0
+          },
+          "takeoff": {
+            "precision": 0.001728608470181504,
+            "recall": 0.125,
+            "f1-score": 0.0034100596760443308,
+            "support": 16.0
+          },
+          "climb": {
+            "precision": 0.7380352644836272,
+            "recall": 0.37564102564102564,
+            "f1-score": 0.49787595581988103,
+            "support": 780.0
+          },
+          "approach": {
+            "precision": 0.7693351424694709,
+            "recall": 0.6465222348916762,
+            "f1-score": 0.7026022304832714,
+            "support": 877.0
+          },
+          "landing": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 54.0
+          }
+        },
+        "matrix_truth": [
+          "ground",
+          "takeoff",
+          "climb",
+          "approach",
+          "landing"
+        ],
+        "matrix_prediction": [
+          "ground",
+          "takeoff",
+          "climb",
+          "cruise",
+          "descent",
+          "approach",
+          "landing",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            0,
+            1155,
+            68,
+            3,
+            0,
+            107,
+            0,
+            0
+          ],
+          [
+            0,
+            2,
+            11,
+            0,
+            0,
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            293,
+            481,
+            0,
+            6,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            25,
+            185,
+            100,
+            567,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            54,
+            0,
+            0
+          ]
+        ],
+        "unmapped_reference_predictions": {
+          "cruise": 657,
+          "descent": 56,
+          "approach": 8
+        },
+        "transitions": {
+          "matched": 10,
+          "actual": 27,
+          "proposed": 217,
+          "tolerance_s": 15,
+          "recall": 0.37037037037037035,
+          "precision": 0.04608294930875576
+        }
+      },
+      "motion_rules": {
+        "comparable_rows": 3060,
+        "accuracy": 0.6741830065359478,
+        "macro_f1": 0.5464430103223543,
+        "per_class": {
+          "ground": {
+            "precision": 1.0,
+            "recall": 0.8589647411852963,
+            "f1-score": 0.9241323648103309,
+            "support": 1333.0
+          },
+          "takeoff": {
+            "precision": 0.06341463414634146,
+            "recall": 0.8125,
+            "f1-score": 0.11764705882352941,
+            "support": 16.0
+          },
+          "climb": {
+            "precision": 0.9668874172185431,
+            "recall": 0.5615384615384615,
+            "f1-score": 0.7104622871046229,
+            "support": 780.0
+          },
+          "approach": {
+            "precision": 0.9835680751173709,
+            "recall": 0.47776510832383123,
+            "f1-score": 0.6431312356101304,
+            "support": 877.0
+          },
+          "landing": {
+            "precision": 0.2077922077922078,
+            "recall": 0.8888888888888888,
+            "f1-score": 0.3368421052631579,
+            "support": 54.0
+          }
+        },
+        "matrix_truth": [
+          "ground",
+          "takeoff",
+          "climb",
+          "approach",
+          "landing"
+        ],
+        "matrix_prediction": [
+          "ground",
+          "takeoff",
+          "climb",
+          "cruise",
+          "descent",
+          "approach",
+          "landing",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            1145,
+            106,
+            0,
+            0,
+            0,
+            0,
+            82,
+            0
+          ],
+          [
+            0,
+            13,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0
+          ],
+          [
+            0,
+            86,
+            438,
+            216,
+            31,
+            1,
+            8,
+            0
+          ],
+          [
+            0,
+            0,
+            15,
+            216,
+            137,
+            419,
+            90,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            6,
+            48,
+            0
+          ]
+        ],
+        "unmapped_reference_predictions": {
+          "cruise": 505,
+          "descent": 128,
+          "climb": 88
+        },
+        "transitions": {
+          "matched": 9,
+          "actual": 27,
+          "proposed": 183,
+          "tolerance_s": 15,
+          "recall": 0.3333333333333333,
+          "precision": 0.04918032786885246
+        }
+      },
+      "no_throttle_forest": {
+        "comparable_rows": 3060,
+        "accuracy": 0.7071895424836602,
+        "macro_f1": 0.5482062441385962,
+        "per_class": {
+          "ground": {
+            "precision": 1.0,
+            "recall": 0.8664666166541636,
+            "f1-score": 0.9284565916398714,
+            "support": 1333.0
+          },
+          "takeoff": {
+            "precision": 0.04391891891891892,
+            "recall": 0.8125,
+            "f1-score": 0.08333333333333333,
+            "support": 16.0
+          },
+          "climb": {
+            "precision": 0.9786324786324786,
+            "recall": 0.5871794871794872,
+            "f1-score": 0.7339743589743589,
+            "support": 780.0
+          },
+          "approach": {
+            "precision": 0.9424184261036468,
+            "recall": 0.5598631698973774,
+            "f1-score": 0.7024320457796852,
+            "support": 877.0
+          },
+          "landing": {
+            "precision": 0.1760299625468165,
+            "recall": 0.8703703703703703,
+            "f1-score": 0.29283489096573206,
+            "support": 54.0
+          }
+        },
+        "matrix_truth": [
+          "ground",
+          "takeoff",
+          "climb",
+          "approach",
+          "landing"
+        ],
+        "matrix_prediction": [
+          "ground",
+          "takeoff",
+          "climb",
+          "cruise",
+          "descent",
+          "approach",
+          "landing",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            1155,
+            69,
+            0,
+            0,
+            0,
+            0,
+            109,
+            0
+          ],
+          [
+            0,
+            13,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0
+          ],
+          [
+            0,
+            131,
+            458,
+            160,
+            0,
+            27,
+            4,
+            0
+          ],
+          [
+            0,
+            79,
+            10,
+            55,
+            138,
+            491,
+            104,
+            0
+          ],
+          [
+            0,
+            4,
+            0,
+            0,
+            0,
+            3,
+            47,
+            0
+          ]
+        ],
+        "unmapped_reference_predictions": {
+          "cruise": 476,
+          "descent": 88,
+          "takeoff": 73,
+          "climb": 60,
+          "landing": 16,
+          "approach": 8
+        },
+        "transitions": {
+          "matched": 22,
+          "actual": 27,
+          "proposed": 531,
+          "tolerance_s": 15,
+          "recall": 0.8148148148148148,
+          "precision": 0.04143126177024482
+        }
+      },
+      "motion_forest": {
+        "comparable_rows": 3060,
+        "accuracy": 0.7797385620915033,
+        "macro_f1": 0.5996493608385486,
+        "per_class": {
+          "ground": {
+            "precision": 1.0,
+            "recall": 0.8394598649662416,
+            "f1-score": 0.9127243066884176,
+            "support": 1333.0
+          },
+          "takeoff": {
+            "precision": 0.06220095693779904,
+            "recall": 0.8125,
+            "f1-score": 0.11555555555555555,
+            "support": 16.0
+          },
+          "climb": {
+            "precision": 0.9204545454545454,
+            "recall": 0.7269230769230769,
+            "f1-score": 0.8123209169054442,
+            "support": 780.0
+          },
+          "approach": {
+            "precision": 0.9626307922272048,
+            "recall": 0.734321550741163,
+            "f1-score": 0.833117723156533,
+            "support": 877.0
+          },
+          "landing": {
+            "precision": 0.2037914691943128,
+            "recall": 0.7962962962962963,
+            "f1-score": 0.32452830188679244,
+            "support": 54.0
+          }
+        },
+        "matrix_truth": [
+          "ground",
+          "takeoff",
+          "climb",
+          "approach",
+          "landing"
+        ],
+        "matrix_prediction": [
+          "ground",
+          "takeoff",
+          "climb",
+          "cruise",
+          "descent",
+          "approach",
+          "landing",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            1119,
+            100,
+            0,
+            0,
+            0,
+            0,
+            114,
+            0
+          ],
+          [
+            0,
+            13,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0
+          ],
+          [
+            0,
+            79,
+            567,
+            115,
+            2,
+            14,
+            3,
+            0
+          ],
+          [
+            0,
+            17,
+            49,
+            54,
+            65,
+            644,
+            48,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            11,
+            43,
+            0
+          ]
+        ],
+        "unmapped_reference_predictions": {
+          "cruise": 544,
+          "descent": 94,
+          "climb": 55,
+          "takeoff": 18,
+          "approach": 10
+        },
+        "transitions": {
+          "matched": 21,
+          "actual": 27,
+          "proposed": 214,
+          "tolerance_s": 15,
+          "recall": 0.7777777777777778,
+          "precision": 0.09813084112149532
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "train_flights": 32,
+  "validation_flights": 12,
+  "test_flights": 18,
+  "seed": 9841,
+  "test_seed": 29841,
+  "window_s": 30,
+  "horizon_s": 5,
+  "step_s": 5,
+  "trees": 80,
+  "normal_quantile": 0.99
+}

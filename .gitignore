@@ -20,3 +20,13 @@ dist/
 
 # OS junk
 .DS_Store
+
+# Local data, trained models and generated reports
+/work/
+/.runs/
+/.scratch/
+/htmlcov/
+.coverage
+.mypy_cache/
+.ruff_cache/
+*.joblib

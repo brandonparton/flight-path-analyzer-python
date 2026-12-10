@@ -1,0 +1,35 @@
+{
+  "fixture": "Synthetic numeric throughput fixture with linear speed and fuel channels",
+  "rows": 100000,
+  "repeats": 5,
+  "scope": "Wall time for local reads including SHA-256, validation, units and quality. OS cache was allowed.",
+  "environment": {
+    "system": "Windows",
+    "machine": "AMD64",
+    "python": "3.14.7",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "pyarrow": "26.0.1"
+  },
+  "raw_sha256": "bec0ffea9df905d2aff426b6b810473bf853c7ccba5b7a56028bd747a72762bb",
+  "csv_bytes": 4252647,
+  "parquet_bytes": 2091876,
+  "dataframe_bytes": 2400132,
+  "csv_reads_s": [
+    0.16059119999408722,
+    0.16040159994736314,
+    0.14967089996207505,
+    0.1543465000577271,
+    0.16186290001496673
+  ],
+  "parquet_reads_s": [
+    0.013970699976198375,
+    0.008305000024847686,
+    0.008145299972966313,
+    0.00866739999037236,
+    0.008567300043068826
+  ],
+  "median_csv_read_s": 0.16040159994736314,
+  "median_parquet_read_s": 0.008567300043068826,
+  "parquet_write_s": 0.02798579994123429
+}

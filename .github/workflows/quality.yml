@@ -1,0 +1,50 @@
+name: Quality
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.14"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install development environment
+        run: |
+          python -m pip install -e '.[dev,browser]'
+          python -m playwright install --with-deps chromium
+      - name: Lint and format
+        run: |
+          ruff check src tests scripts
+          ruff format --check src tests scripts
+      - name: Type check
+        run: mypy src/flight_analyzer
+      - name: Test and measure coverage
+        run: |
+          xvfb-run -a python -m pytest -q --cov=flight_analyzer --cov-report=term-missing
+          coverage report --include='*/telemetry.py,*/features.py,*/models.py,*/simulation.py,*/history.py,*/fuel.py,*/trajectory.py,*/fleet_statistics.py,*/partitions.py,*/workbook.py,*/external_validation.py,*/external_sources.py,*/external_calibration.py,*/phase_history.py,*/rolling_detector.py,*/annotations.py,*/review_cohort.py,*/measured_fuel.py,*/interval_fuel.py,*/measured_forecasts.py,*/phase_transfer_study.py,*/alfa_confirmation.py' --fail-under=85
+      - name: Build source distribution and wheel
+        run: python -m build
+      - name: Exercise installed wheel outside checkout
+        run: |
+          python -m pip install --no-deps --force-reinstall dist/*.whl
+          cd "$RUNNER_TEMP"
+          flight-analyzer flight_data.json --html-dir baseline
+          test -s baseline/trajectory.html && test -s baseline/telemetry.html
+          flight-intel validate "$GITHUB_WORKSPACE/data/flight_data.json"
+          python -c "from importlib.resources import files; assert files('flight_analyzer').joinpath('assets', 'report.css').is_file()"
+          flight-intel review start "$GITHUB_WORKSPACE/data/flight_data.json" review.html --reviewer packaging-check --parent example
+          test -s review.html
+          flight-intel estimate-fuel --help
+          flight-intel compare-phases --help

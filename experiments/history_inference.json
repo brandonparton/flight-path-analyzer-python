@@ -1,0 +1,1029 @@
+{
+  "scope": "Synthetic research workload, single process, one native thread. Existing trusted model; training time excluded.",
+  "environment": {
+    "system": "Windows",
+    "architecture": "AMD64",
+    "python": "3.14.7",
+    "scikit-learn": "1.10.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "pyarrow": "26.0.1"
+  },
+  "models_by_aircraft_type": {
+    "trainer": {
+      "phase": "random_forest",
+      "detector": "phase_z",
+      "version": 2,
+      "horizon_s": 5,
+      "seed": 9841,
+      "window_s": 30,
+      "forecast": {
+        "altitude": "decision_tree",
+        "fuel_rate": "decision_tree",
+        "airspeed": "decision_tree",
+        "ground_speed": "decision_tree",
+        "vertical_speed": "decision_tree",
+        "pitch": "decision_tree"
+      },
+      "threshold": 5.18211432342372,
+      "pooled_threshold": 8.337994642726253,
+      "calibration_profile": "trainer",
+      "sklearn_version": "1.10.0",
+      "training_source": "synthetic",
+      "artifact_sha256": "698831f889b47f00c0e3c30ea3e31ada4ec88ab2ef4ba2f018e7de33411d650b"
+    },
+    "commuter": {
+      "phase": "random_forest",
+      "detector": "phase_z",
+      "version": 2,
+      "horizon_s": 5,
+      "seed": 9841,
+      "window_s": 30,
+      "forecast": {
+        "altitude": "decision_tree",
+        "fuel_rate": "decision_tree",
+        "airspeed": "decision_tree",
+        "ground_speed": "decision_tree",
+        "vertical_speed": "decision_tree",
+        "pitch": "decision_tree"
+      },
+      "threshold": 10.603877851093,
+      "pooled_threshold": 8.337994642726253,
+      "calibration_profile": "commuter",
+      "sklearn_version": "1.10.0",
+      "training_source": "synthetic",
+      "artifact_sha256": "698831f889b47f00c0e3c30ea3e31ada4ec88ab2ef4ba2f018e7de33411d650b"
+    }
+  },
+  "seed": 47000,
+  "flights": 1000,
+  "scenarios": {
+    "0": 167,
+    "1": 167,
+    "2": 166,
+    "3": 166,
+    "4": 167,
+    "5": 167
+  },
+  "counts": {
+    "scored_rows": 526830,
+    "phase_classified_rows": 526830,
+    "grouped_events": 16474,
+    "forecasted_altitudes": 84250,
+    "recorded_utc_flights": 500,
+    "flights_with_gaps": 333,
+    "total_rows": 526830
+  },
+  "rows_per_flight_range": [
+    362,
+    718
+  ],
+  "duration_s_range": [
+    1200.0,
+    14639.0
+  ],
+  "timings_s": {
+    "generate_and_normalize_s": 11.941056401235983,
+    "model_inference_s": 68.30737159936689,
+    "summarize_and_archive_s": 43.00296870118473,
+    "fleet_statistics_s": 0.8971580000361428,
+    "cruise_phase_comparison_s": 0.18271950003691018,
+    "cluster_comparison_s": 0.24396979995071888,
+    "leave_one_out_baseline_s": 1.750298299943097
+  },
+  "wall_s": 126.7626745000016,
+  "peak_resident_bytes": 273776640,
+  "parquet_bytes": 71857454,
+  "catalog_bytes": 7028736,
+  "cruise_comparison": {
+    "phase_rows": 1000,
+    "comparable_metric_groups": 42
+  },
+  "baseline_peer_count": 166,
+  "cohorts": [
+    {
+      "context": [
+        "synthetic",
+        "commuter",
+        "coastal",
+        "synthetic MSL"
+      ],
+      "flights": 167,
+      "dated_flights": 0,
+      "cluster_candidates": {
+        "kmeans": {
+          "selected": {
+            "parameters": {
+              "n_clusters": 2
+            },
+            "clusters": 2,
+            "evaluated_flights": 167,
+            "noise_flights": 0,
+            "silhouette": 0.6157062111162948
+          },
+          "trials": [
+            {
+              "parameters": {
+                "n_clusters": 2
+              },
+              "clusters": 2,
+              "evaluated_flights": 167,
+              "noise_flights": 0,
+              "silhouette": 0.6157062111162948
+            },
+            {
+              "parameters": {
+                "n_clusters": 3
+              },
+              "clusters": 3,
+              "evaluated_flights": 167,
+              "noise_flights": 0,
+              "silhouette": 0.5785937523749951
+            },
+            {
+              "parameters": {
+                "n_clusters": 4
+              },
+              "clusters": 4,
+              "evaluated_flights": 167,
+              "noise_flights": 0,
+              "silhouette": 0.5961942435912707
+            },
+            {
+              "parameters": {
+                "n_clusters": 5
+              },
+              "clusters": 5,
+              "evaluated_flights": 167,
+              "noise_flights": 0,
+              "silhouette": 0.5735590360529419
+            }
+          ]
+        },
+        "ward": {
+          "selected": {
+            "parameters": {
+              "n_clusters": 2
+            },
+            "clusters": 2,
+            "evaluated_flights": 167,
+            "noise_flights": 0,
+            "silhouette": 0.6175538204657959
+          },
+          "trials": [
+            {
+              "parameters": {
+                "n_clusters": 2
+              },
+              "clusters": 2,
+              "evaluated_flights": 167,
+              "noise_flights": 0,
+              "silhouette": 0.6175538204657959
+            },
+            {
+              "parameters": {
+                "n_clusters": 3
+              },
+              "clusters": 3,
+              "evaluated_flights": 167,
+              "noise_flights": 0,
+              "silhouette": 0.5791128672569242
+            },
+            {
+              "parameters": {
+                "n_clusters": 4
+              },
+              "clusters": 4,
+              "evaluated_flights": 167,
+              "noise_flights": 0,
+              "silhouette": 0.5998429090012417
+            },
+            {
+              "parameters": {
+                "n_clusters": 5
+              },
+              "clusters": 5,
+              "evaluated_flights": 167,
+              "noise_flights": 0,
+              "silhouette": 0.573119649760325
+            }
+          ]
+        },
+        "dbscan": {
+          "selected": {
+            "parameters": {
+              "eps": 0.1524635467777714,
+              "min_samples": 5
+            },
+            "clusters": 9,
+            "evaluated_flights": 167,
+            "noise_flights": 19,
+            "silhouette": 0.6353288683331005
+          },
+          "trials": [
+            {
+              "parameters": {
+                "eps": 0.09194060802694737,
+                "min_samples": 5
+              },
+              "clusters": 10,
+              "evaluated_flights": 167,
+              "noise_flights": 61,
+              "silhouette": 0.7461754154794443
+            },
+            {
+              "parameters": {
+                "eps": 0.1524635467777714,
+                "min_samples": 5
+              },
+              "clusters": 9,
+              "evaluated_flights": 167,
+              "noise_flights": 19,
+              "silhouette": 0.6353288683331005
+            },
+            {
+              "parameters": {
+                "eps": 0.24212167603284443,
+                "min_samples": 5
+              },
+              "clusters": 7,
+              "evaluated_flights": 167,
+              "noise_flights": 7,
+              "silhouette": 0.5541139930717545
+            }
+          ]
+        }
+      }
+    },
+    {
+      "context": [
+        "synthetic",
+        "commuter",
+        "plateau",
+        "synthetic MSL"
+      ],
+      "flights": 166,
+      "dated_flights": 0,
+      "cluster_candidates": {
+        "kmeans": {
+          "selected": {
+            "parameters": {
+              "n_clusters": 2
+            },
+            "clusters": 2,
+            "evaluated_flights": 166,
+            "noise_flights": 0,
+            "silhouette": 0.6192822112408324
+          },
+          "trials": [
+            {
+              "parameters": {
+                "n_clusters": 2
+              },
+              "clusters": 2,
+              "evaluated_flights": 166,
+              "noise_flights": 0,
+              "silhouette": 0.6192822112408324
+            },
+            {
+              "parameters": {
+                "n_clusters": 3
+              },
+              "clusters": 3,
+              "evaluated_flights": 166,
+              "noise_flights": 0,
+              "silhouette": 0.5848042204618021
+            },
+            {
+              "parameters": {
+                "n_clusters": 4
+              },
+              "clusters": 4,
+              "evaluated_flights": 166,
+              "noise_flights": 0,
+              "silhouette": 0.6142927775455318
+            },
+            {
+              "parameters": {
+                "n_clusters": 5
+              },
+              "clusters": 5,
+              "evaluated_flights": 166,
+              "noise_flights": 0,
+              "silhouette": 0.5952941487892754
+            }
+          ]
+        },
+        "ward": {
+          "selected": {
+            "parameters": {
+              "n_clusters": 2
+            },
+            "clusters": 2,
+            "evaluated_flights": 166,
+            "noise_flights": 0,
+            "silhouette": 0.6192822112408324
+          },
+          "trials": [
+            {
+              "parameters": {
+                "n_clusters": 2
+              },
+              "clusters": 2,
+              "evaluated_flights": 166,
+              "noise_flights": 0,
+              "silhouette": 0.6192822112408324
+            },
+            {
+              "parameters": {
+                "n_clusters": 3
+              },
+              "clusters": 3,
+              "evaluated_flights": 166,
+              "noise_flights": 0,
+              "silhouette": 0.5848042204618021
+            },
+            {
+              "parameters": {
+                "n_clusters": 4
+              },
+              "clusters": 4,
+              "evaluated_flights": 166,
+              "noise_flights": 0,
+              "silhouette": 0.6142927775455318
+            },
+            {
+              "parameters": {
+                "n_clusters": 5
+              },
+              "clusters": 5,
+              "evaluated_flights": 166,
+              "noise_flights": 0,
+              "silhouette": 0.5952941487892754
+            }
+          ]
+        },
+        "dbscan": {
+          "selected": {
+            "parameters": {
+              "eps": 0.19948659598960058,
+              "min_samples": 5
+            },
+            "clusters": 6,
+            "evaluated_flights": 166,
+            "noise_flights": 10,
+            "silhouette": 0.5772995711205898
+          },
+          "trials": [
+            {
+              "parameters": {
+                "eps": 0.0917948990726966,
+                "min_samples": 5
+              },
+              "clusters": 12,
+              "evaluated_flights": 166,
+              "noise_flights": 51,
+              "silhouette": 0.6835291682957175
+            },
+            {
+              "parameters": {
+                "eps": 0.1339230417564833,
+                "min_samples": 5
+              },
+              "clusters": 8,
+              "evaluated_flights": 166,
+              "noise_flights": 23,
+              "silhouette": 0.62426046418419
+            },
+            {
+              "parameters": {
+                "eps": 0.19948659598960058,
+                "min_samples": 5
+              },
+              "clusters": 6,
+              "evaluated_flights": 166,
+              "noise_flights": 10,
+              "silhouette": 0.5772995711205898
+            }
+          ]
+        }
+      }
+    },
+    {
+      "context": [
+        "synthetic",
+        "commuter",
+        "valley",
+        "synthetic MSL"
+      ],
+      "flights": 167,
+      "dated_flights": 0,
+      "cluster_candidates": {
+        "kmeans": {
+          "selected": {
+            "parameters": {
+              "n_clusters": 2
+            },
+            "clusters": 2,
+            "evaluated_flights": 167,
+            "noise_flights": 0,
+            "silhouette": 0.6017404605609724
+          },
+          "trials": [
+            {
+              "parameters": {
+                "n_clusters": 2
+              },
+              "clusters": 2,
+              "evaluated_flights": 167,
+              "noise_flights": 0,
+              "silhouette": 0.6017404605609724
+            },
+            {
+              "parameters": {
+                "n_clusters": 3
+              },
+              "clusters": 3,
+              "evaluated_flights": 167,
+              "noise_flights": 0,
+              "silhouette": 0.5654322566894936
+            },
+            {
+              "parameters": {
+                "n_clusters": 4
+              },
+              "clusters": 4,
+              "evaluated_flights": 167,
+              "noise_flights": 0,
+              "silhouette": 0.5961794292467457
+            },
+            {
+              "parameters": {
+                "n_clusters": 5
+              },
+              "clusters": 5,
+              "evaluated_flights": 167,
+              "noise_flights": 0,
+              "silhouette": 0.5755539929734158
+            }
+          ]
+        },
+        "ward": {
+          "selected": {
+            "parameters": {
+              "n_clusters": 2
+            },
+            "clusters": 2,
+            "evaluated_flights": 167,
+            "noise_flights": 0,
+            "silhouette": 0.6041364376326621
+          },
+          "trials": [
+            {
+              "parameters": {
+                "n_clusters": 2
+              },
+              "clusters": 2,
+              "evaluated_flights": 167,
+              "noise_flights": 0,
+              "silhouette": 0.6041364376326621
+            },
+            {
+              "parameters": {
+                "n_clusters": 3
+              },
+              "clusters": 3,
+              "evaluated_flights": 167,
+              "noise_flights": 0,
+              "silhouette": 0.5664905061315477
+            },
+            {
+              "parameters": {
+                "n_clusters": 4
+              },
+              "clusters": 4,
+              "evaluated_flights": 167,
+              "noise_flights": 0,
+              "silhouette": 0.5983284598260737
+            },
+            {
+              "parameters": {
+                "n_clusters": 5
+              },
+              "clusters": 5,
+              "evaluated_flights": 167,
+              "noise_flights": 0,
+              "silhouette": 0.5760079640164746
+            }
+          ]
+        },
+        "dbscan": {
+          "selected": {
+            "parameters": {
+              "eps": 0.1314480335183169,
+              "min_samples": 5
+            },
+            "clusters": 9,
+            "evaluated_flights": 167,
+            "noise_flights": 25,
+            "silhouette": 0.7006643838321507
+          },
+          "trials": [
+            {
+              "parameters": {
+                "eps": 0.08238380578756299,
+                "min_samples": 5
+              },
+              "clusters": 13,
+              "evaluated_flights": 167,
+              "noise_flights": 58,
+              "silhouette": 0.7687941850028901
+            },
+            {
+              "parameters": {
+                "eps": 0.1314480335183169,
+                "min_samples": 5
+              },
+              "clusters": 9,
+              "evaluated_flights": 167,
+              "noise_flights": 25,
+              "silhouette": 0.7006643838321507
+            },
+            {
+              "parameters": {
+                "eps": 0.28942963155041457,
+                "min_samples": 5
+              },
+              "clusters": 6,
+              "evaluated_flights": 167,
+              "noise_flights": 8,
+              "silhouette": 0.5446799216437644
+            }
+          ]
+        }
+      }
+    },
+    {
+      "context": [
+        "synthetic",
+        "trainer",
+        "coastal",
+        "synthetic MSL"
+      ],
+      "flights": 167,
+      "dated_flights": 167,
+      "cluster_candidates": {
+        "kmeans": {
+          "selected": {
+            "parameters": {
+              "n_clusters": 2
+            },
+            "clusters": 2,
+            "evaluated_flights": 167,
+            "noise_flights": 0,
+            "silhouette": 0.6127888860934707
+          },
+          "trials": [
+            {
+              "parameters": {
+                "n_clusters": 2
+              },
+              "clusters": 2,
+              "evaluated_flights": 167,
+              "noise_flights": 0,
+              "silhouette": 0.6127888860934707
+            },
+            {
+              "parameters": {
+                "n_clusters": 3
+              },
+              "clusters": 3,
+              "evaluated_flights": 167,
+              "noise_flights": 0,
+              "silhouette": 0.5744226867564731
+            },
+            {
+              "parameters": {
+                "n_clusters": 4
+              },
+              "clusters": 4,
+              "evaluated_flights": 167,
+              "noise_flights": 0,
+              "silhouette": 0.5977384998419457
+            },
+            {
+              "parameters": {
+                "n_clusters": 5
+              },
+              "clusters": 5,
+              "evaluated_flights": 167,
+              "noise_flights": 0,
+              "silhouette": 0.5735841088386916
+            }
+          ]
+        },
+        "ward": {
+          "selected": {
+            "parameters": {
+              "n_clusters": 2
+            },
+            "clusters": 2,
+            "evaluated_flights": 167,
+            "noise_flights": 0,
+            "silhouette": 0.6127888860934707
+          },
+          "trials": [
+            {
+              "parameters": {
+                "n_clusters": 2
+              },
+              "clusters": 2,
+              "evaluated_flights": 167,
+              "noise_flights": 0,
+              "silhouette": 0.6127888860934707
+            },
+            {
+              "parameters": {
+                "n_clusters": 3
+              },
+              "clusters": 3,
+              "evaluated_flights": 167,
+              "noise_flights": 0,
+              "silhouette": 0.5751167611548659
+            },
+            {
+              "parameters": {
+                "n_clusters": 4
+              },
+              "clusters": 4,
+              "evaluated_flights": 167,
+              "noise_flights": 0,
+              "silhouette": 0.5977384998419457
+            },
+            {
+              "parameters": {
+                "n_clusters": 5
+              },
+              "clusters": 5,
+              "evaluated_flights": 167,
+              "noise_flights": 0,
+              "silhouette": 0.5735841088386916
+            }
+          ]
+        },
+        "dbscan": {
+          "selected": {
+            "parameters": {
+              "eps": 0.23986361305861642,
+              "min_samples": 5
+            },
+            "clusters": 7,
+            "evaluated_flights": 167,
+            "noise_flights": 3,
+            "silhouette": 0.5454551286869997
+          },
+          "trials": [
+            {
+              "parameters": {
+                "eps": 0.08840635390570206,
+                "min_samples": 5
+              },
+              "clusters": 8,
+              "evaluated_flights": 167,
+              "noise_flights": 69,
+              "silhouette": 0.7972578941657146
+            },
+            {
+              "parameters": {
+                "eps": 0.17547761320440375,
+                "min_samples": 5
+              },
+              "clusters": 6,
+              "evaluated_flights": 167,
+              "noise_flights": 25,
+              "silhouette": 0.5976359626458463
+            },
+            {
+              "parameters": {
+                "eps": 0.23986361305861642,
+                "min_samples": 5
+              },
+              "clusters": 7,
+              "evaluated_flights": 167,
+              "noise_flights": 3,
+              "silhouette": 0.5454551286869997
+            }
+          ]
+        }
+      }
+    },
+    {
+      "context": [
+        "synthetic",
+        "trainer",
+        "plateau",
+        "synthetic MSL"
+      ],
+      "flights": 166,
+      "dated_flights": 166,
+      "cluster_candidates": {
+        "kmeans": {
+          "selected": {
+            "parameters": {
+              "n_clusters": 2
+            },
+            "clusters": 2,
+            "evaluated_flights": 166,
+            "noise_flights": 0,
+            "silhouette": 0.6379832034543931
+          },
+          "trials": [
+            {
+              "parameters": {
+                "n_clusters": 2
+              },
+              "clusters": 2,
+              "evaluated_flights": 166,
+              "noise_flights": 0,
+              "silhouette": 0.6379832034543931
+            },
+            {
+              "parameters": {
+                "n_clusters": 3
+              },
+              "clusters": 3,
+              "evaluated_flights": 166,
+              "noise_flights": 0,
+              "silhouette": 0.6022418293574912
+            },
+            {
+              "parameters": {
+                "n_clusters": 4
+              },
+              "clusters": 4,
+              "evaluated_flights": 166,
+              "noise_flights": 0,
+              "silhouette": 0.6315274388299469
+            },
+            {
+              "parameters": {
+                "n_clusters": 5
+              },
+              "clusters": 5,
+              "evaluated_flights": 166,
+              "noise_flights": 0,
+              "silhouette": 0.6099964023832174
+            }
+          ]
+        },
+        "ward": {
+          "selected": {
+            "parameters": {
+              "n_clusters": 2
+            },
+            "clusters": 2,
+            "evaluated_flights": 166,
+            "noise_flights": 0,
+            "silhouette": 0.6379832034543931
+          },
+          "trials": [
+            {
+              "parameters": {
+                "n_clusters": 2
+              },
+              "clusters": 2,
+              "evaluated_flights": 166,
+              "noise_flights": 0,
+              "silhouette": 0.6379832034543931
+            },
+            {
+              "parameters": {
+                "n_clusters": 3
+              },
+              "clusters": 3,
+              "evaluated_flights": 166,
+              "noise_flights": 0,
+              "silhouette": 0.6022418293574912
+            },
+            {
+              "parameters": {
+                "n_clusters": 4
+              },
+              "clusters": 4,
+              "evaluated_flights": 166,
+              "noise_flights": 0,
+              "silhouette": 0.6315274388299469
+            },
+            {
+              "parameters": {
+                "n_clusters": 5
+              },
+              "clusters": 5,
+              "evaluated_flights": 166,
+              "noise_flights": 0,
+              "silhouette": 0.6099964023832174
+            }
+          ]
+        },
+        "dbscan": {
+          "selected": {
+            "parameters": {
+              "eps": 0.3051988926089515,
+              "min_samples": 5
+            },
+            "clusters": 6,
+            "evaluated_flights": 166,
+            "noise_flights": 6,
+            "silhouette": 0.5728849380406693
+          },
+          "trials": [
+            {
+              "parameters": {
+                "eps": 0.07947720848059762,
+                "min_samples": 5
+              },
+              "clusters": 9,
+              "evaluated_flights": 166,
+              "noise_flights": 59,
+              "silhouette": 0.7169992855440525
+            },
+            {
+              "parameters": {
+                "eps": 0.13630721648298255,
+                "min_samples": 5
+              },
+              "clusters": 7,
+              "evaluated_flights": 166,
+              "noise_flights": 28,
+              "silhouette": 0.6865598520072045
+            },
+            {
+              "parameters": {
+                "eps": 0.3051988926089515,
+                "min_samples": 5
+              },
+              "clusters": 6,
+              "evaluated_flights": 166,
+              "noise_flights": 6,
+              "silhouette": 0.5728849380406693
+            }
+          ]
+        }
+      }
+    },
+    {
+      "context": [
+        "synthetic",
+        "trainer",
+        "valley",
+        "synthetic MSL"
+      ],
+      "flights": 167,
+      "dated_flights": 167,
+      "cluster_candidates": {
+        "kmeans": {
+          "selected": {
+            "parameters": {
+              "n_clusters": 2
+            },
+            "clusters": 2,
+            "evaluated_flights": 167,
+            "noise_flights": 0,
+            "silhouette": 0.6155948048789124
+          },
+          "trials": [
+            {
+              "parameters": {
+                "n_clusters": 2
+              },
+              "clusters": 2,
+              "evaluated_flights": 167,
+              "noise_flights": 0,
+              "silhouette": 0.6155948048789124
+            },
+            {
+              "parameters": {
+                "n_clusters": 3
+              },
+              "clusters": 3,
+              "evaluated_flights": 167,
+              "noise_flights": 0,
+              "silhouette": 0.5851861465038593
+            },
+            {
+              "parameters": {
+                "n_clusters": 4
+              },
+              "clusters": 4,
+              "evaluated_flights": 167,
+              "noise_flights": 0,
+              "silhouette": 0.6038774260681461
+            },
+            {
+              "parameters": {
+                "n_clusters": 5
+              },
+              "clusters": 5,
+              "evaluated_flights": 167,
+              "noise_flights": 0,
+              "silhouette": 0.5767448077714236
+            }
+          ]
+        },
+        "ward": {
+          "selected": {
+            "parameters": {
+              "n_clusters": 2
+            },
+            "clusters": 2,
+            "evaluated_flights": 167,
+            "noise_flights": 0,
+            "silhouette": 0.620078621230934
+          },
+          "trials": [
+            {
+              "parameters": {
+                "n_clusters": 2
+              },
+              "clusters": 2,
+              "evaluated_flights": 167,
+              "noise_flights": 0,
+              "silhouette": 0.620078621230934
+            },
+            {
+              "parameters": {
+                "n_clusters": 3
+              },
+              "clusters": 3,
+              "evaluated_flights": 167,
+              "noise_flights": 0,
+              "silhouette": 0.5851861465038593
+            },
+            {
+              "parameters": {
+                "n_clusters": 4
+              },
+              "clusters": 4,
+              "evaluated_flights": 167,
+              "noise_flights": 0,
+              "silhouette": 0.6098843737967348
+            },
+            {
+              "parameters": {
+                "n_clusters": 5
+              },
+              "clusters": 5,
+              "evaluated_flights": 167,
+              "noise_flights": 0,
+              "silhouette": 0.5787113177082774
+            }
+          ]
+        },
+        "dbscan": {
+          "selected": {
+            "parameters": {
+              "eps": 0.15482774237382885,
+              "min_samples": 5
+            },
+            "clusters": 8,
+            "evaluated_flights": 167,
+            "noise_flights": 21,
+            "silhouette": 0.6314537753989126
+          },
+          "trials": [
+            {
+              "parameters": {
+                "eps": 0.10260060685161422,
+                "min_samples": 5
+              },
+              "clusters": 9,
+              "evaluated_flights": 167,
+              "noise_flights": 59,
+              "silhouette": 0.8048271369761887
+            },
+            {
+              "parameters": {
+                "eps": 0.15482774237382885,
+                "min_samples": 5
+              },
+              "clusters": 8,
+              "evaluated_flights": 167,
+              "noise_flights": 21,
+              "silhouette": 0.6314537753989126
+            },
+            {
+              "parameters": {
+                "eps": 0.21584589303718016,
+                "min_samples": 5
+              },
+              "clusters": 6,
+              "evaluated_flights": 167,
+              "noise_flights": 8,
+              "silhouette": 0.5441176168987816
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

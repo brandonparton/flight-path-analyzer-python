@@ -1,0 +1,950 @@
+{
+  "protocol": "alfa-leave-field-day-out-v1",
+  "study_type": "retrospective recalibration",
+  "source": "https://doi.org/10.1184/R1/12707963.v1",
+  "data_sha256": "02562756b9428aa24fbd27105f91687b38541ced8d5432766c14176573d0b4c9",
+  "model_sha256": "698831f889b47f00c0e3c30ea3e31ada4ec88ab2ef4ba2f018e7de33411d650b",
+  "quantile": 0.99,
+  "group": "Provider collection date with observed UTC dates kept disjoint across folds",
+  "timestamp_discrepancies": {
+    "carbonZ_2018-07-30-16-29-45_engine_failure_with_emr_traj": [
+      "2018-07-21"
+    ],
+    "carbonZ_2018-07-30-16-39-00_1_engine_failure": [
+      "2018-07-21"
+    ],
+    "carbonZ_2018-07-30-16-39-00_2_engine_failure": [
+      "2018-07-21"
+    ],
+    "carbonZ_2018-07-30-16-39-00_3_no_failure": [
+      "2018-07-21"
+    ]
+  },
+  "field_days": [
+    "2018-07-18",
+    "2018-07-30",
+    "2018-09-11",
+    "2018-10-05",
+    "2018-10-18"
+  ],
+  "excluded_unlabeled": [
+    "carbonZ_2018-07-18-12-10-11_no_ground_truth"
+  ],
+  "detectors": {
+    "phase_z": {
+      "folds": {
+        "2018-07-18": {
+          "threshold": 165.545972539236,
+          "calibration_days": [
+            "2018-07-30",
+            "2018-09-11",
+            "2018-10-05",
+            "2018-10-18"
+          ],
+          "calibration_controls": [
+            "carbonZ_2018-07-30-16-39-00_3_no_failure",
+            "carbonZ_2018-09-11-14-16-55_no_failure",
+            "carbonZ_2018-09-11-14-41-38_no_failure",
+            "carbonZ_2018-09-11-15-05-11_2_no_failure",
+            "carbonZ_2018-10-05-14-34-20_1_no_failure",
+            "carbonZ_2018-10-05-14-37-22_1_no_failure",
+            "carbonZ_2018-10-05-15-52-12_1_no_failure",
+            "carbonZ_2018-10-05-15-52-12_2_no_failure",
+            "carbonZ_2018-10-18-11-08-24_no_failure"
+          ],
+          "scored_calibration_rows": 1346,
+          "held_out_sequences": [
+            "carbonZ_2018-07-18-15-53-31_1_engine_failure",
+            "carbonZ_2018-07-18-15-53-31_2_engine_failure",
+            "carbonZ_2018-07-18-16-22-01_engine_failure_with_emr_traj",
+            "carbonZ_2018-07-18-16-37-39_1_no_failure",
+            "carbonZ_2018-07-18-16-37-39_2_engine_failure_with_emr_traj"
+          ],
+          "frozen": {
+            "control_scored_rows": 76,
+            "control_flagged_rows": 75,
+            "control_fpr": 0.9868421052631579,
+            "control_exposure_hours": 0.008337398511111111,
+            "control_alarm_starts": 1,
+            "control_alarm_starts_per_hour": 119.94148998243479,
+            "fault_sequences": 4,
+            "new_post_onset_alarms": 1,
+            "event_recall": 0.25,
+            "median_delay_s": 12.645454654999995
+          },
+          "recalibrated": {
+            "control_scored_rows": 76,
+            "control_flagged_rows": 1,
+            "control_fpr": 0.013157894736842105,
+            "control_exposure_hours": 0.008337398511111111,
+            "control_alarm_starts": 1,
+            "control_alarm_starts_per_hour": 119.94148998243479,
+            "fault_sequences": 4,
+            "new_post_onset_alarms": 3,
+            "event_recall": 0.75,
+            "median_delay_s": 0.7016601100000059
+          }
+        },
+        "2018-07-30": {
+          "threshold": 155.90427052785944,
+          "calibration_days": [
+            "2018-07-18",
+            "2018-09-11",
+            "2018-10-05",
+            "2018-10-18"
+          ],
+          "calibration_controls": [
+            "carbonZ_2018-07-18-16-37-39_1_no_failure",
+            "carbonZ_2018-09-11-14-16-55_no_failure",
+            "carbonZ_2018-09-11-14-41-38_no_failure",
+            "carbonZ_2018-09-11-15-05-11_2_no_failure",
+            "carbonZ_2018-10-05-14-34-20_1_no_failure",
+            "carbonZ_2018-10-05-14-37-22_1_no_failure",
+            "carbonZ_2018-10-05-15-52-12_1_no_failure",
+            "carbonZ_2018-10-05-15-52-12_2_no_failure",
+            "carbonZ_2018-10-18-11-08-24_no_failure"
+          ],
+          "scored_calibration_rows": 1222,
+          "held_out_sequences": [
+            "carbonZ_2018-07-30-16-29-45_engine_failure_with_emr_traj",
+            "carbonZ_2018-07-30-16-39-00_1_engine_failure",
+            "carbonZ_2018-07-30-16-39-00_2_engine_failure",
+            "carbonZ_2018-07-30-16-39-00_3_no_failure",
+            "carbonZ_2018-07-30-17-10-45_engine_failure_with_emr_traj",
+            "carbonZ_2018-07-30-17-20-01_engine_failure_with_emr_traj",
+            "carbonZ_2018-07-30-17-36-35_engine_failure_with_emr_traj",
+            "carbonZ_2018-07-30-17-46-31_engine_failure_with_emr_traj"
+          ],
+          "frozen": {
+            "control_scored_rows": 200,
+            "control_flagged_rows": 187,
+            "control_fpr": 0.935,
+            "control_exposure_hours": 0.021816172817777778,
+            "control_alarm_starts": 13,
+            "control_alarm_starts_per_hour": 595.8882022334565,
+            "fault_sequences": 7,
+            "new_post_onset_alarms": 6,
+            "event_recall": 0.8571428571428571,
+            "median_delay_s": 8.974784583000009
+          },
+          "recalibrated": {
+            "control_scored_rows": 200,
+            "control_flagged_rows": 6,
+            "control_fpr": 0.03,
+            "control_exposure_hours": 0.021816172817777778,
+            "control_alarm_starts": 3,
+            "control_alarm_starts_per_hour": 137.51266205387458,
+            "fault_sequences": 7,
+            "new_post_onset_alarms": 2,
+            "event_recall": 0.2857142857142857,
+            "median_delay_s": 7.581249392000004
+          }
+        },
+        "2018-09-11": {
+          "threshold": 165.49250618781048,
+          "calibration_days": [
+            "2018-07-18",
+            "2018-07-30",
+            "2018-10-05",
+            "2018-10-18"
+          ],
+          "calibration_controls": [
+            "carbonZ_2018-07-18-16-37-39_1_no_failure",
+            "carbonZ_2018-07-30-16-39-00_3_no_failure",
+            "carbonZ_2018-10-05-14-34-20_1_no_failure",
+            "carbonZ_2018-10-05-14-37-22_1_no_failure",
+            "carbonZ_2018-10-05-15-52-12_1_no_failure",
+            "carbonZ_2018-10-05-15-52-12_2_no_failure",
+            "carbonZ_2018-10-18-11-08-24_no_failure"
+          ],
+          "scored_calibration_rows": 1051,
+          "held_out_sequences": [
+            "carbonZ_2018-09-11-11-56-30_engine_failure",
+            "carbonZ_2018-09-11-14-16-55_no_failure",
+            "carbonZ_2018-09-11-14-22-07_1_engine_failure",
+            "carbonZ_2018-09-11-14-22-07_2_engine_failure",
+            "carbonZ_2018-09-11-14-41-38_no_failure",
+            "carbonZ_2018-09-11-14-41-51_elevator_failure",
+            "carbonZ_2018-09-11-14-52-54_left_aileron__right_aileron__failure",
+            "carbonZ_2018-09-11-15-05-11_1_elevator_failure",
+            "carbonZ_2018-09-11-15-05-11_2_no_failure",
+            "carbonZ_2018-09-11-15-06-34_1_rudder_right_failure",
+            "carbonZ_2018-09-11-15-06-34_2_rudder_right_failure",
+            "carbonZ_2018-09-11-15-06-34_3_rudder_left_failure",
+            "carbonZ_2018-09-11-17-27-13_1_rudder_zero__left_aileron_failure",
+            "carbonZ_2018-09-11-17-27-13_2_both_ailerons_failure",
+            "carbonZ_2018-09-11-17-55-30_1_right_aileron_failure",
+            "carbonZ_2018-09-11-17-55-30_2_left_aileron_failure"
+          ],
+          "frozen": {
+            "control_scored_rows": 371,
+            "control_flagged_rows": 352,
+            "control_fpr": 0.9487870619946092,
+            "control_exposure_hours": 0.039651992498888886,
+            "control_alarm_starts": 18,
+            "control_alarm_starts_per_hour": 453.9494453022604,
+            "fault_sequences": 13,
+            "new_post_onset_alarms": 6,
+            "event_recall": 0.46153846153846156,
+            "median_delay_s": 3.4836512415000023
+          },
+          "recalibrated": {
+            "control_scored_rows": 371,
+            "control_flagged_rows": 4,
+            "control_fpr": 0.01078167115902965,
+            "control_exposure_hours": 0.039651992498888886,
+            "control_alarm_starts": 3,
+            "control_alarm_starts_per_hour": 75.65824088371006,
+            "fault_sequences": 13,
+            "new_post_onset_alarms": 6,
+            "event_recall": 0.46153846153846156,
+            "median_delay_s": 10.115848591999995
+          }
+        },
+        "2018-10-05": {
+          "threshold": 172.42500140678513,
+          "calibration_days": [
+            "2018-07-18",
+            "2018-07-30",
+            "2018-09-11",
+            "2018-10-18"
+          ],
+          "calibration_controls": [
+            "carbonZ_2018-07-18-16-37-39_1_no_failure",
+            "carbonZ_2018-07-30-16-39-00_3_no_failure",
+            "carbonZ_2018-09-11-14-16-55_no_failure",
+            "carbonZ_2018-09-11-14-41-38_no_failure",
+            "carbonZ_2018-09-11-15-05-11_2_no_failure",
+            "carbonZ_2018-10-18-11-08-24_no_failure"
+          ],
+          "scored_calibration_rows": 713,
+          "held_out_sequences": [
+            "carbonZ_2018-10-05-14-34-20_1_no_failure",
+            "carbonZ_2018-10-05-14-34-20_2_right_aileron_failure_with_emr_traj",
+            "carbonZ_2018-10-05-14-37-22_1_no_failure",
+            "carbonZ_2018-10-05-14-37-22_2_right_aileron_failure",
+            "carbonZ_2018-10-05-14-37-22_3_left_aileron_failure",
+            "carbonZ_2018-10-05-15-52-12_1_no_failure",
+            "carbonZ_2018-10-05-15-52-12_2_no_failure",
+            "carbonZ_2018-10-05-15-52-12_3_engine_failure_with_emr_traj",
+            "carbonZ_2018-10-05-15-55-10_engine_failure_with_emr_traj",
+            "carbonZ_2018-10-05-16-04-46_engine_failure_with_emr_traj"
+          ],
+          "frozen": {
+            "control_scored_rows": 709,
+            "control_flagged_rows": 684,
+            "control_fpr": 0.9647390691114246,
+            "control_exposure_hours": 0.07647700661333334,
+            "control_alarm_starts": 24,
+            "control_alarm_starts_per_hour": 313.81981412195773,
+            "fault_sequences": 6,
+            "new_post_onset_alarms": 3,
+            "event_recall": 0.5,
+            "median_delay_s": 6.778823552000006
+          },
+          "recalibrated": {
+            "control_scored_rows": 709,
+            "control_flagged_rows": 4,
+            "control_fpr": 0.005641748942172073,
+            "control_exposure_hours": 0.07647700661333334,
+            "control_alarm_starts": 4,
+            "control_alarm_starts_per_hour": 52.30330235365962,
+            "fault_sequences": 6,
+            "new_post_onset_alarms": 3,
+            "event_recall": 0.5,
+            "median_delay_s": 0.7798027519999948
+          }
+        },
+        "2018-10-18": {
+          "threshold": 167.71590299772726,
+          "calibration_days": [
+            "2018-07-18",
+            "2018-07-30",
+            "2018-09-11",
+            "2018-10-05"
+          ],
+          "calibration_controls": [
+            "carbonZ_2018-07-18-16-37-39_1_no_failure",
+            "carbonZ_2018-07-30-16-39-00_3_no_failure",
+            "carbonZ_2018-09-11-14-16-55_no_failure",
+            "carbonZ_2018-09-11-14-41-38_no_failure",
+            "carbonZ_2018-09-11-15-05-11_2_no_failure",
+            "carbonZ_2018-10-05-14-34-20_1_no_failure",
+            "carbonZ_2018-10-05-14-37-22_1_no_failure",
+            "carbonZ_2018-10-05-15-52-12_1_no_failure",
+            "carbonZ_2018-10-05-15-52-12_2_no_failure"
+          ],
+          "scored_calibration_rows": 1356,
+          "held_out_sequences": [
+            "carbonZ_2018-10-18-11-03-57_engine_failure_with_emr_traj",
+            "carbonZ_2018-10-18-11-04-00_engine_failure_with_emr_traj",
+            "carbonZ_2018-10-18-11-04-08_1_engine_failure_with_emr_traj",
+            "carbonZ_2018-10-18-11-04-08_2_engine_failure_with_emr_traj",
+            "carbonZ_2018-10-18-11-04-35_engine_failure_with_emr_traj",
+            "carbonZ_2018-10-18-11-06-06_engine_failure_with_emr_traj",
+            "carbonZ_2018-10-18-11-08-24_no_failure"
+          ],
+          "frozen": {
+            "control_scored_rows": 66,
+            "control_flagged_rows": 58,
+            "control_fpr": 0.8787878787878788,
+            "control_exposure_hours": 0.007171977928888889,
+            "control_alarm_starts": 9,
+            "control_alarm_starts_per_hour": 1254.8839510154928,
+            "fault_sequences": 6,
+            "new_post_onset_alarms": 3,
+            "event_recall": 0.5,
+            "median_delay_s": 13.27740630400001
+          },
+          "recalibrated": {
+            "control_scored_rows": 66,
+            "control_flagged_rows": 0,
+            "control_fpr": 0.0,
+            "control_exposure_hours": 0.007171977928888889,
+            "control_alarm_starts": 0,
+            "control_alarm_starts_per_hour": 0.0,
+            "fault_sequences": 6,
+            "new_post_onset_alarms": 6,
+            "event_recall": 1.0,
+            "median_delay_s": 0.7049554240000049
+          }
+        }
+      },
+      "frozen_threshold": 8.337994642726253,
+      "frozen": {
+        "control_scored_rows": 1422,
+        "control_flagged_rows": 1356,
+        "control_fpr": 0.9535864978902954,
+        "control_exposure_hours": 0.15345454837,
+        "control_alarm_starts": 65,
+        "control_alarm_starts_per_hour": 423.57819100464894,
+        "fault_sequences": 36,
+        "new_post_onset_alarms": 19,
+        "event_recall": 0.5277777777777778,
+        "median_delay_s": 8.333069120000005
+      },
+      "recalibrated": {
+        "control_scored_rows": 1422,
+        "control_flagged_rows": 15,
+        "control_fpr": 0.010548523206751054,
+        "control_exposure_hours": 0.15345454837,
+        "control_alarm_starts": 11,
+        "control_alarm_starts_per_hour": 71.68246309309444,
+        "fault_sequences": 36,
+        "new_post_onset_alarms": 20,
+        "event_recall": 0.5555555555555556,
+        "median_delay_s": 0.8785667039999936
+      }
+    },
+    "isolation_forest": {
+      "folds": {
+        "2018-07-18": {
+          "threshold": 0.5932485758723182,
+          "calibration_days": [
+            "2018-07-30",
+            "2018-09-11",
+            "2018-10-05",
+            "2018-10-18"
+          ],
+          "calibration_controls": [
+            "carbonZ_2018-07-30-16-39-00_3_no_failure",
+            "carbonZ_2018-09-11-14-16-55_no_failure",
+            "carbonZ_2018-09-11-14-41-38_no_failure",
+            "carbonZ_2018-09-11-15-05-11_2_no_failure",
+            "carbonZ_2018-10-05-14-34-20_1_no_failure",
+            "carbonZ_2018-10-05-14-37-22_1_no_failure",
+            "carbonZ_2018-10-05-15-52-12_1_no_failure",
+            "carbonZ_2018-10-05-15-52-12_2_no_failure",
+            "carbonZ_2018-10-18-11-08-24_no_failure"
+          ],
+          "scored_calibration_rows": 1344,
+          "held_out_sequences": [
+            "carbonZ_2018-07-18-15-53-31_1_engine_failure",
+            "carbonZ_2018-07-18-15-53-31_2_engine_failure",
+            "carbonZ_2018-07-18-16-22-01_engine_failure_with_emr_traj",
+            "carbonZ_2018-07-18-16-37-39_1_no_failure",
+            "carbonZ_2018-07-18-16-37-39_2_engine_failure_with_emr_traj"
+          ],
+          "frozen": {
+            "control_scored_rows": 75,
+            "control_flagged_rows": 8,
+            "control_fpr": 0.10666666666666667,
+            "control_exposure_hours": 0.008337398511111111,
+            "control_alarm_starts": 7,
+            "control_alarm_starts_per_hour": 839.5904298770434,
+            "fault_sequences": 4,
+            "new_post_onset_alarms": 4,
+            "event_recall": 1.0,
+            "median_delay_s": 0.7326791234999988
+          },
+          "recalibrated": {
+            "control_scored_rows": 75,
+            "control_flagged_rows": 5,
+            "control_fpr": 0.06666666666666667,
+            "control_exposure_hours": 0.008337398511111111,
+            "control_alarm_starts": 5,
+            "control_alarm_starts_per_hour": 599.707449912174,
+            "fault_sequences": 4,
+            "new_post_onset_alarms": 4,
+            "event_recall": 1.0,
+            "median_delay_s": 1.6218658704999953
+          }
+        },
+        "2018-07-30": {
+          "threshold": 0.5844831533279262,
+          "calibration_days": [
+            "2018-07-18",
+            "2018-09-11",
+            "2018-10-05",
+            "2018-10-18"
+          ],
+          "calibration_controls": [
+            "carbonZ_2018-07-18-16-37-39_1_no_failure",
+            "carbonZ_2018-09-11-14-16-55_no_failure",
+            "carbonZ_2018-09-11-14-41-38_no_failure",
+            "carbonZ_2018-09-11-15-05-11_2_no_failure",
+            "carbonZ_2018-10-05-14-34-20_1_no_failure",
+            "carbonZ_2018-10-05-14-37-22_1_no_failure",
+            "carbonZ_2018-10-05-15-52-12_1_no_failure",
+            "carbonZ_2018-10-05-15-52-12_2_no_failure",
+            "carbonZ_2018-10-18-11-08-24_no_failure"
+          ],
+          "scored_calibration_rows": 1220,
+          "held_out_sequences": [
+            "carbonZ_2018-07-30-16-29-45_engine_failure_with_emr_traj",
+            "carbonZ_2018-07-30-16-39-00_1_engine_failure",
+            "carbonZ_2018-07-30-16-39-00_2_engine_failure",
+            "carbonZ_2018-07-30-16-39-00_3_no_failure",
+            "carbonZ_2018-07-30-17-10-45_engine_failure_with_emr_traj",
+            "carbonZ_2018-07-30-17-20-01_engine_failure_with_emr_traj",
+            "carbonZ_2018-07-30-17-36-35_engine_failure_with_emr_traj",
+            "carbonZ_2018-07-30-17-46-31_engine_failure_with_emr_traj"
+          ],
+          "frozen": {
+            "control_scored_rows": 199,
+            "control_flagged_rows": 21,
+            "control_fpr": 0.10552763819095477,
+            "control_exposure_hours": 0.021816172817777778,
+            "control_alarm_starts": 13,
+            "control_alarm_starts_per_hour": 595.8882022334565,
+            "fault_sequences": 7,
+            "new_post_onset_alarms": 7,
+            "event_recall": 1.0,
+            "median_delay_s": 1.9774613440000053
+          },
+          "recalibrated": {
+            "control_scored_rows": 199,
+            "control_flagged_rows": 24,
+            "control_fpr": 0.12060301507537688,
+            "control_exposure_hours": 0.021816172817777778,
+            "control_alarm_starts": 15,
+            "control_alarm_starts_per_hour": 687.5633102693728,
+            "fault_sequences": 7,
+            "new_post_onset_alarms": 7,
+            "event_recall": 1.0,
+            "median_delay_s": 1.9774613440000053
+          }
+        },
+        "2018-09-11": {
+          "threshold": 0.6011372468365043,
+          "calibration_days": [
+            "2018-07-18",
+            "2018-07-30",
+            "2018-10-05",
+            "2018-10-18"
+          ],
+          "calibration_controls": [
+            "carbonZ_2018-07-18-16-37-39_1_no_failure",
+            "carbonZ_2018-07-30-16-39-00_3_no_failure",
+            "carbonZ_2018-10-05-14-34-20_1_no_failure",
+            "carbonZ_2018-10-05-14-37-22_1_no_failure",
+            "carbonZ_2018-10-05-15-52-12_1_no_failure",
+            "carbonZ_2018-10-05-15-52-12_2_no_failure",
+            "carbonZ_2018-10-18-11-08-24_no_failure"
+          ],
+          "scored_calibration_rows": 1049,
+          "held_out_sequences": [
+            "carbonZ_2018-09-11-11-56-30_engine_failure",
+            "carbonZ_2018-09-11-14-16-55_no_failure",
+            "carbonZ_2018-09-11-14-22-07_1_engine_failure",
+            "carbonZ_2018-09-11-14-22-07_2_engine_failure",
+            "carbonZ_2018-09-11-14-41-38_no_failure",
+            "carbonZ_2018-09-11-14-41-51_elevator_failure",
+            "carbonZ_2018-09-11-14-52-54_left_aileron__right_aileron__failure",
+            "carbonZ_2018-09-11-15-05-11_1_elevator_failure",
+            "carbonZ_2018-09-11-15-05-11_2_no_failure",
+            "carbonZ_2018-09-11-15-06-34_1_rudder_right_failure",
+            "carbonZ_2018-09-11-15-06-34_2_rudder_right_failure",
+            "carbonZ_2018-09-11-15-06-34_3_rudder_left_failure",
+            "carbonZ_2018-09-11-17-27-13_1_rudder_zero__left_aileron_failure",
+            "carbonZ_2018-09-11-17-27-13_2_both_ailerons_failure",
+            "carbonZ_2018-09-11-17-55-30_1_right_aileron_failure",
+            "carbonZ_2018-09-11-17-55-30_2_left_aileron_failure"
+          ],
+          "frozen": {
+            "control_scored_rows": 370,
+            "control_flagged_rows": 0,
+            "control_fpr": 0.0,
+            "control_exposure_hours": 0.039651992498888886,
+            "control_alarm_starts": 0,
+            "control_alarm_starts_per_hour": 0.0,
+            "fault_sequences": 13,
+            "new_post_onset_alarms": 1,
+            "event_recall": 0.07692307692307693,
+            "median_delay_s": 2.953347871999995
+          },
+          "recalibrated": {
+            "control_scored_rows": 370,
+            "control_flagged_rows": 0,
+            "control_fpr": 0.0,
+            "control_exposure_hours": 0.039651992498888886,
+            "control_alarm_starts": 0,
+            "control_alarm_starts_per_hour": 0.0,
+            "fault_sequences": 13,
+            "new_post_onset_alarms": 0,
+            "event_recall": 0.0,
+            "median_delay_s": null
+          }
+        },
+        "2018-10-05": {
+          "threshold": 0.610622839229805,
+          "calibration_days": [
+            "2018-07-18",
+            "2018-07-30",
+            "2018-09-11",
+            "2018-10-18"
+          ],
+          "calibration_controls": [
+            "carbonZ_2018-07-18-16-37-39_1_no_failure",
+            "carbonZ_2018-07-30-16-39-00_3_no_failure",
+            "carbonZ_2018-09-11-14-16-55_no_failure",
+            "carbonZ_2018-09-11-14-41-38_no_failure",
+            "carbonZ_2018-09-11-15-05-11_2_no_failure",
+            "carbonZ_2018-10-18-11-08-24_no_failure"
+          ],
+          "scored_calibration_rows": 710,
+          "held_out_sequences": [
+            "carbonZ_2018-10-05-14-34-20_1_no_failure",
+            "carbonZ_2018-10-05-14-34-20_2_right_aileron_failure_with_emr_traj",
+            "carbonZ_2018-10-05-14-37-22_1_no_failure",
+            "carbonZ_2018-10-05-14-37-22_2_right_aileron_failure",
+            "carbonZ_2018-10-05-14-37-22_3_left_aileron_failure",
+            "carbonZ_2018-10-05-15-52-12_1_no_failure",
+            "carbonZ_2018-10-05-15-52-12_2_no_failure",
+            "carbonZ_2018-10-05-15-52-12_3_engine_failure_with_emr_traj",
+            "carbonZ_2018-10-05-15-55-10_engine_failure_with_emr_traj",
+            "carbonZ_2018-10-05-16-04-46_engine_failure_with_emr_traj"
+          ],
+          "frozen": {
+            "control_scored_rows": 709,
+            "control_flagged_rows": 4,
+            "control_fpr": 0.005641748942172073,
+            "control_exposure_hours": 0.07647700661333334,
+            "control_alarm_starts": 4,
+            "control_alarm_starts_per_hour": 52.30330235365962,
+            "fault_sequences": 6,
+            "new_post_onset_alarms": 0,
+            "event_recall": 0.0,
+            "median_delay_s": null
+          },
+          "recalibrated": {
+            "control_scored_rows": 709,
+            "control_flagged_rows": 0,
+            "control_fpr": 0.0,
+            "control_exposure_hours": 0.07647700661333334,
+            "control_alarm_starts": 0,
+            "control_alarm_starts_per_hour": 0.0,
+            "fault_sequences": 6,
+            "new_post_onset_alarms": 0,
+            "event_recall": 0.0,
+            "median_delay_s": null
+          }
+        },
+        "2018-10-18": {
+          "threshold": 0.5980883198230452,
+          "calibration_days": [
+            "2018-07-18",
+            "2018-07-30",
+            "2018-09-11",
+            "2018-10-05"
+          ],
+          "calibration_controls": [
+            "carbonZ_2018-07-18-16-37-39_1_no_failure",
+            "carbonZ_2018-07-30-16-39-00_3_no_failure",
+            "carbonZ_2018-09-11-14-16-55_no_failure",
+            "carbonZ_2018-09-11-14-41-38_no_failure",
+            "carbonZ_2018-09-11-15-05-11_2_no_failure",
+            "carbonZ_2018-10-05-14-34-20_1_no_failure",
+            "carbonZ_2018-10-05-14-37-22_1_no_failure",
+            "carbonZ_2018-10-05-15-52-12_1_no_failure",
+            "carbonZ_2018-10-05-15-52-12_2_no_failure"
+          ],
+          "scored_calibration_rows": 1353,
+          "held_out_sequences": [
+            "carbonZ_2018-10-18-11-03-57_engine_failure_with_emr_traj",
+            "carbonZ_2018-10-18-11-04-00_engine_failure_with_emr_traj",
+            "carbonZ_2018-10-18-11-04-08_1_engine_failure_with_emr_traj",
+            "carbonZ_2018-10-18-11-04-08_2_engine_failure_with_emr_traj",
+            "carbonZ_2018-10-18-11-04-35_engine_failure_with_emr_traj",
+            "carbonZ_2018-10-18-11-06-06_engine_failure_with_emr_traj",
+            "carbonZ_2018-10-18-11-08-24_no_failure"
+          ],
+          "frozen": {
+            "control_scored_rows": 66,
+            "control_flagged_rows": 0,
+            "control_fpr": 0.0,
+            "control_exposure_hours": 0.007171977928888889,
+            "control_alarm_starts": 0,
+            "control_alarm_starts_per_hour": 0.0,
+            "fault_sequences": 6,
+            "new_post_onset_alarms": 0,
+            "event_recall": 0.0,
+            "median_delay_s": null
+          },
+          "recalibrated": {
+            "control_scored_rows": 66,
+            "control_flagged_rows": 0,
+            "control_fpr": 0.0,
+            "control_exposure_hours": 0.007171977928888889,
+            "control_alarm_starts": 0,
+            "control_alarm_starts_per_hour": 0.0,
+            "fault_sequences": 6,
+            "new_post_onset_alarms": 0,
+            "event_recall": 0.0,
+            "median_delay_s": null
+          }
+        }
+      },
+      "frozen_threshold": 0.5856565765771198,
+      "frozen": {
+        "control_scored_rows": 1419,
+        "control_flagged_rows": 33,
+        "control_fpr": 0.023255813953488372,
+        "control_exposure_hours": 0.15345454837,
+        "control_alarm_starts": 24,
+        "control_alarm_starts_per_hour": 156.39810129402423,
+        "fault_sequences": 36,
+        "new_post_onset_alarms": 12,
+        "event_recall": 0.3333333333333333,
+        "median_delay_s": 1.4227951654999984
+      },
+      "recalibrated": {
+        "control_scored_rows": 1419,
+        "control_flagged_rows": 29,
+        "control_fpr": 0.0204369274136716,
+        "control_exposure_hours": 0.15345454837,
+        "control_alarm_starts": 20,
+        "control_alarm_starts_per_hour": 130.33175107835353,
+        "fault_sequences": 36,
+        "new_post_onset_alarms": 11,
+        "event_recall": 0.3055555555555556,
+        "median_delay_s": 1.9774613440000053
+      }
+    },
+    "phase_mad": {
+      "folds": {
+        "2018-07-18": {
+          "threshold": 240.12086857396895,
+          "calibration_days": [
+            "2018-07-30",
+            "2018-09-11",
+            "2018-10-05",
+            "2018-10-18"
+          ],
+          "calibration_controls": [
+            "carbonZ_2018-07-30-16-39-00_3_no_failure",
+            "carbonZ_2018-09-11-14-16-55_no_failure",
+            "carbonZ_2018-09-11-14-41-38_no_failure",
+            "carbonZ_2018-09-11-15-05-11_2_no_failure",
+            "carbonZ_2018-10-05-14-34-20_1_no_failure",
+            "carbonZ_2018-10-05-14-37-22_1_no_failure",
+            "carbonZ_2018-10-05-15-52-12_1_no_failure",
+            "carbonZ_2018-10-05-15-52-12_2_no_failure",
+            "carbonZ_2018-10-18-11-08-24_no_failure"
+          ],
+          "scored_calibration_rows": 1346,
+          "held_out_sequences": [
+            "carbonZ_2018-07-18-15-53-31_1_engine_failure",
+            "carbonZ_2018-07-18-15-53-31_2_engine_failure",
+            "carbonZ_2018-07-18-16-22-01_engine_failure_with_emr_traj",
+            "carbonZ_2018-07-18-16-37-39_1_no_failure",
+            "carbonZ_2018-07-18-16-37-39_2_engine_failure_with_emr_traj"
+          ],
+          "frozen": {
+            "control_scored_rows": 76,
+            "control_flagged_rows": 51,
+            "control_fpr": 0.6710526315789473,
+            "control_exposure_hours": 0.008337398511111111,
+            "control_alarm_starts": 12,
+            "control_alarm_starts_per_hour": 1439.2978797892174,
+            "fault_sequences": 4,
+            "new_post_onset_alarms": 4,
+            "event_recall": 1.0,
+            "median_delay_s": 2.4128589379999994
+          },
+          "recalibrated": {
+            "control_scored_rows": 76,
+            "control_flagged_rows": 0,
+            "control_fpr": 0.0,
+            "control_exposure_hours": 0.008337398511111111,
+            "control_alarm_starts": 0,
+            "control_alarm_starts_per_hour": 0.0,
+            "fault_sequences": 4,
+            "new_post_onset_alarms": 1,
+            "event_recall": 0.25,
+            "median_delay_s": 0.597229260000006
+          }
+        },
+        "2018-07-30": {
+          "threshold": 240.51886795964,
+          "calibration_days": [
+            "2018-07-18",
+            "2018-09-11",
+            "2018-10-05",
+            "2018-10-18"
+          ],
+          "calibration_controls": [
+            "carbonZ_2018-07-18-16-37-39_1_no_failure",
+            "carbonZ_2018-09-11-14-16-55_no_failure",
+            "carbonZ_2018-09-11-14-41-38_no_failure",
+            "carbonZ_2018-09-11-15-05-11_2_no_failure",
+            "carbonZ_2018-10-05-14-34-20_1_no_failure",
+            "carbonZ_2018-10-05-14-37-22_1_no_failure",
+            "carbonZ_2018-10-05-15-52-12_1_no_failure",
+            "carbonZ_2018-10-05-15-52-12_2_no_failure",
+            "carbonZ_2018-10-18-11-08-24_no_failure"
+          ],
+          "scored_calibration_rows": 1222,
+          "held_out_sequences": [
+            "carbonZ_2018-07-30-16-29-45_engine_failure_with_emr_traj",
+            "carbonZ_2018-07-30-16-39-00_1_engine_failure",
+            "carbonZ_2018-07-30-16-39-00_2_engine_failure",
+            "carbonZ_2018-07-30-16-39-00_3_no_failure",
+            "carbonZ_2018-07-30-17-10-45_engine_failure_with_emr_traj",
+            "carbonZ_2018-07-30-17-20-01_engine_failure_with_emr_traj",
+            "carbonZ_2018-07-30-17-36-35_engine_failure_with_emr_traj",
+            "carbonZ_2018-07-30-17-46-31_engine_failure_with_emr_traj"
+          ],
+          "frozen": {
+            "control_scored_rows": 200,
+            "control_flagged_rows": 84,
+            "control_fpr": 0.42,
+            "control_exposure_hours": 0.021816172817777778,
+            "control_alarm_starts": 33,
+            "control_alarm_starts_per_hour": 1512.6392825926202,
+            "fault_sequences": 7,
+            "new_post_onset_alarms": 7,
+            "event_recall": 1.0,
+            "median_delay_s": 0.2980025279999978
+          },
+          "recalibrated": {
+            "control_scored_rows": 200,
+            "control_flagged_rows": 1,
+            "control_fpr": 0.005,
+            "control_exposure_hours": 0.021816172817777778,
+            "control_alarm_starts": 1,
+            "control_alarm_starts_per_hour": 45.83755401795819,
+            "fault_sequences": 7,
+            "new_post_onset_alarms": 1,
+            "event_recall": 0.14285714285714285,
+            "median_delay_s": 14.453363840000009
+          }
+        },
+        "2018-09-11": {
+          "threshold": 214.52021769136576,
+          "calibration_days": [
+            "2018-07-18",
+            "2018-07-30",
+            "2018-10-05",
+            "2018-10-18"
+          ],
+          "calibration_controls": [
+            "carbonZ_2018-07-18-16-37-39_1_no_failure",
+            "carbonZ_2018-07-30-16-39-00_3_no_failure",
+            "carbonZ_2018-10-05-14-34-20_1_no_failure",
+            "carbonZ_2018-10-05-14-37-22_1_no_failure",
+            "carbonZ_2018-10-05-15-52-12_1_no_failure",
+            "carbonZ_2018-10-05-15-52-12_2_no_failure",
+            "carbonZ_2018-10-18-11-08-24_no_failure"
+          ],
+          "scored_calibration_rows": 1051,
+          "held_out_sequences": [
+            "carbonZ_2018-09-11-11-56-30_engine_failure",
+            "carbonZ_2018-09-11-14-16-55_no_failure",
+            "carbonZ_2018-09-11-14-22-07_1_engine_failure",
+            "carbonZ_2018-09-11-14-22-07_2_engine_failure",
+            "carbonZ_2018-09-11-14-41-38_no_failure",
+            "carbonZ_2018-09-11-14-41-51_elevator_failure",
+            "carbonZ_2018-09-11-14-52-54_left_aileron__right_aileron__failure",
+            "carbonZ_2018-09-11-15-05-11_1_elevator_failure",
+            "carbonZ_2018-09-11-15-05-11_2_no_failure",
+            "carbonZ_2018-09-11-15-06-34_1_rudder_right_failure",
+            "carbonZ_2018-09-11-15-06-34_2_rudder_right_failure",
+            "carbonZ_2018-09-11-15-06-34_3_rudder_left_failure",
+            "carbonZ_2018-09-11-17-27-13_1_rudder_zero__left_aileron_failure",
+            "carbonZ_2018-09-11-17-27-13_2_both_ailerons_failure",
+            "carbonZ_2018-09-11-17-55-30_1_right_aileron_failure",
+            "carbonZ_2018-09-11-17-55-30_2_left_aileron_failure"
+          ],
+          "frozen": {
+            "control_scored_rows": 371,
+            "control_flagged_rows": 211,
+            "control_fpr": 0.568733153638814,
+            "control_exposure_hours": 0.039651992498888886,
+            "control_alarm_starts": 44,
+            "control_alarm_starts_per_hour": 1109.6541996277476,
+            "fault_sequences": 13,
+            "new_post_onset_alarms": 13,
+            "event_recall": 1.0,
+            "median_delay_s": 0.6987550080000062
+          },
+          "recalibrated": {
+            "control_scored_rows": 371,
+            "control_flagged_rows": 13,
+            "control_fpr": 0.03504043126684636,
+            "control_exposure_hours": 0.039651992498888886,
+            "control_alarm_starts": 10,
+            "control_alarm_starts_per_hour": 252.19413627903356,
+            "fault_sequences": 13,
+            "new_post_onset_alarms": 6,
+            "event_recall": 0.46153846153846156,
+            "median_delay_s": 10.115848591999995
+          }
+        },
+        "2018-10-05": {
+          "threshold": 242.93455969078343,
+          "calibration_days": [
+            "2018-07-18",
+            "2018-07-30",
+            "2018-09-11",
+            "2018-10-18"
+          ],
+          "calibration_controls": [
+            "carbonZ_2018-07-18-16-37-39_1_no_failure",
+            "carbonZ_2018-07-30-16-39-00_3_no_failure",
+            "carbonZ_2018-09-11-14-16-55_no_failure",
+            "carbonZ_2018-09-11-14-41-38_no_failure",
+            "carbonZ_2018-09-11-15-05-11_2_no_failure",
+            "carbonZ_2018-10-18-11-08-24_no_failure"
+          ],
+          "scored_calibration_rows": 713,
+          "held_out_sequences": [
+            "carbonZ_2018-10-05-14-34-20_1_no_failure",
+            "carbonZ_2018-10-05-14-34-20_2_right_aileron_failure_with_emr_traj",
+            "carbonZ_2018-10-05-14-37-22_1_no_failure",
+            "carbonZ_2018-10-05-14-37-22_2_right_aileron_failure",
+            "carbonZ_2018-10-05-14-37-22_3_left_aileron_failure",
+            "carbonZ_2018-10-05-15-52-12_1_no_failure",
+            "carbonZ_2018-10-05-15-52-12_2_no_failure",
+            "carbonZ_2018-10-05-15-52-12_3_engine_failure_with_emr_traj",
+            "carbonZ_2018-10-05-15-55-10_engine_failure_with_emr_traj",
+            "carbonZ_2018-10-05-16-04-46_engine_failure_with_emr_traj"
+          ],
+          "frozen": {
+            "control_scored_rows": 709,
+            "control_flagged_rows": 451,
+            "control_fpr": 0.6361071932299013,
+            "control_exposure_hours": 0.07647700661333334,
+            "control_alarm_starts": 113,
+            "control_alarm_starts_per_hour": 1477.5682914908841,
+            "fault_sequences": 6,
+            "new_post_onset_alarms": 5,
+            "event_recall": 0.8333333333333334,
+            "median_delay_s": 0.46748144000000025
+          },
+          "recalibrated": {
+            "control_scored_rows": 709,
+            "control_flagged_rows": 4,
+            "control_fpr": 0.005641748942172073,
+            "control_exposure_hours": 0.07647700661333334,
+            "control_alarm_starts": 4,
+            "control_alarm_starts_per_hour": 52.30330235365962,
+            "fault_sequences": 6,
+            "new_post_onset_alarms": 3,
+            "event_recall": 0.5,
+            "median_delay_s": 0.7798027519999948
+          }
+        },
+        "2018-10-18": {
+          "threshold": 239.95503549660617,
+          "calibration_days": [
+            "2018-07-18",
+            "2018-07-30",
+            "2018-09-11",
+            "2018-10-05"
+          ],
+          "calibration_controls": [
+            "carbonZ_2018-07-18-16-37-39_1_no_failure",
+            "carbonZ_2018-07-30-16-39-00_3_no_failure",
+            "carbonZ_2018-09-11-14-16-55_no_failure",
+            "carbonZ_2018-09-11-14-41-38_no_failure",
+            "carbonZ_2018-09-11-15-05-11_2_no_failure",
+            "carbonZ_2018-10-05-14-34-20_1_no_failure",
+            "carbonZ_2018-10-05-14-37-22_1_no_failure",
+            "carbonZ_2018-10-05-15-52-12_1_no_failure",
+            "carbonZ_2018-10-05-15-52-12_2_no_failure"
+          ],
+          "scored_calibration_rows": 1356,
+          "held_out_sequences": [
+            "carbonZ_2018-10-18-11-03-57_engine_failure_with_emr_traj",
+            "carbonZ_2018-10-18-11-04-00_engine_failure_with_emr_traj",
+            "carbonZ_2018-10-18-11-04-08_1_engine_failure_with_emr_traj",
+            "carbonZ_2018-10-18-11-04-08_2_engine_failure_with_emr_traj",
+            "carbonZ_2018-10-18-11-04-35_engine_failure_with_emr_traj",
+            "carbonZ_2018-10-18-11-06-06_engine_failure_with_emr_traj",
+            "carbonZ_2018-10-18-11-08-24_no_failure"
+          ],
+          "frozen": {
+            "control_scored_rows": 66,
+            "control_flagged_rows": 31,
+            "control_fpr": 0.4696969696969697,
+            "control_exposure_hours": 0.007171977928888889,
+            "control_alarm_starts": 11,
+            "control_alarm_starts_per_hour": 1533.7470512411578,
+            "fault_sequences": 6,
+            "new_post_onset_alarms": 6,
+            "event_recall": 1.0,
+            "median_delay_s": 2.2330709120000023
+          },
+          "recalibrated": {
+            "control_scored_rows": 66,
+            "control_flagged_rows": 0,
+            "control_fpr": 0.0,
+            "control_exposure_hours": 0.007171977928888889,
+            "control_alarm_starts": 0,
+            "control_alarm_starts_per_hour": 0.0,
+            "fault_sequences": 6,
+            "new_post_onset_alarms": 3,
+            "event_recall": 0.5,
+            "median_delay_s": 0.7117364480000106
+          }
+        }
+      },
+      "frozen_threshold": 53.04542330208925,
+      "frozen": {
+        "control_scored_rows": 1422,
+        "control_flagged_rows": 828,
+        "control_fpr": 0.5822784810126582,
+        "control_exposure_hours": 0.15345454837,
+        "control_alarm_starts": 213,
+        "control_alarm_starts_per_hour": 1388.033148984465,
+        "fault_sequences": 36,
+        "new_post_onset_alarms": 35,
+        "event_recall": 0.9722222222222222,
+        "median_delay_s": 0.6987550080000062
+      },
+      "recalibrated": {
+        "control_scored_rows": 1422,
+        "control_flagged_rows": 18,
+        "control_fpr": 0.012658227848101266,
+        "control_exposure_hours": 0.15345454837,
+        "control_alarm_starts": 15,
+        "control_alarm_starts_per_hour": 97.74881330876514,
+        "fault_sequences": 36,
+        "new_post_onset_alarms": 14,
+        "event_recall": 0.3888888888888889,
+        "median_delay_s": 1.604560976000002
+      }
+    }
+  }
+}
