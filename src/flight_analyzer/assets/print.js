@@ -41,6 +41,15 @@ async () => {
   }
   async function chart(s, plot) {
     if (!plot?.data?.length) { el(s,"p",plot?.textContent || "Chart unavailable."); return; }
+    const active = plot.data.filter(t=>t.visible !== false && t.visible !== "legendonly");
+    if (active.length && active.every(t=>t.type==="table")) {
+      for(const t of active) {
+        const cells=t.cells.values;
+        const rows=Array.from({length:Math.max(0,...cells.map(c=>c.length))},(_,i)=>cells.map(c=>c[i]));
+        table(s,t.header.values,rows);
+      }
+      return;
+    }
     const image = el(s,"img");
     image.src = await Plotly.toImage(plot, {format:"png",scale:1.35});
     image.alt = plot.layout?.title?.text || "Recorded flight analysis chart";
@@ -101,6 +110,7 @@ async () => {
     for (const [index,plot] of plots.entries()) {
       const choices = (plot.layout.updatemenus || []).flatMap(menu => menu.buttons || [])
         .filter(button=>["restyle","update","relayout"].includes(button.method));
+      if (choices.length) await Plotly.relayout(plot,{updatemenus:[]});
       for (const choice of choices.length ? choices : [null]) {
         const s=section(document.title);
         if(index===0) el(s,"p",document.querySelector("main > p")?.textContent);

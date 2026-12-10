@@ -118,7 +118,17 @@ def collection_figure(statistics, partitions):
             b = indexes[(r["y"], tuple(r["inputs"][1]))]
             matrix[a, b] = matrix[b, a] = r["r"]
             count[a, b] = count[b, a] = r["n"]
-        labels = [METRICS[m][0] + " · " + ", ".join(s) for m, s in keys]
+        # Long provenance signatures (including fitted model hashes) belong in hover
+        # detail. Short unique axis labels leave room for the actual correlation matrix.
+        names = [METRICS[m][0] for m, _ in keys]
+        labels = [
+            f"{name} [{i + 1}]" if names.count(name) > 1 else name for i, name in enumerate(names)
+        ]
+        signatures = [", ".join(signature) for _, signature in keys]
+        descriptions = [
+            [f"{signatures[column]} / {signatures[row]}" for column in range(size)]
+            for row in range(size)
+        ]
         register(
             "Flight correlations · " + " / ".join(c["context"]),
             [
@@ -127,12 +137,13 @@ def collection_figure(statistics, partitions):
                     x=labels,
                     y=labels,
                     customdata=count,
+                    text=descriptions,
                     zmin=-1,
                     zmax=1,
                     colorscale="RdBu",
                     colorbar={"title": "Pearson r"},
                     hoverongaps=False,
-                    hovertemplate="%{x}<br>%{y}<br>r = %{z:.3f} · %{customdata} flights<extra></extra>",
+                    hovertemplate="%{x} / %{y}<br>%{text}<br>r = %{z:.3f} · %{customdata} flights<extra></extra>",
                 )
             ],
         )

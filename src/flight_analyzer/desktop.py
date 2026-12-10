@@ -115,6 +115,7 @@ def launch(directory: Path, model: Path | None = None) -> None:
     busy = False
 
     def refresh(*_):
+        selected = tree.selection()
         rows = workspace.library.search()
         tree.delete(*tree.get_children())
         for row in rows:
@@ -128,9 +129,11 @@ def launch(directory: Path, model: Path | None = None) -> None:
             tree.insert(
                 "", "end", iid=row["flight_id"], values=["—" if v is None else v for v in values]
             )
-        status.set(f"{len(tree.get_children())} flights in view")
+        tree.selection_set([fid for fid in selected if tree.exists(fid)])
+        if not busy:
+            status.set(f"{len(tree.get_children())} flights in view")
 
-    def task(label, action, open_path=None):
+    def task(label, action, open_path=None, saved_path=None):
         nonlocal busy
         if busy:
             return
@@ -149,11 +152,13 @@ def launch(directory: Path, model: Path | None = None) -> None:
             for button in buttons:
                 button.state(["!disabled"])
             try:
-                pending.result()
                 refresh()
+                pending.result()
                 if open_path:
                     webbrowser.open(open_path.resolve().as_uri())
                     status.set(str(open_path.resolve()))
+                elif saved_path:
+                    status.set(f"Exported {saved_path.resolve()}")
             except Exception as exc:
                 status.set(str(exc))
                 messagebox.showerror("Flight analysis", str(exc), parent=root)
@@ -166,6 +171,7 @@ def launch(directory: Path, model: Path | None = None) -> None:
             filetypes=[("Telemetry", "*.json *.csv *.parquet *.xlsx")],
         )
         items = []
+        failures: list[str] = []
         for name in paths:
             sheet = None
             if name.lower().endswith(".xlsx"):
@@ -176,8 +182,8 @@ def launch(directory: Path, model: Path | None = None) -> None:
                     names = book.sheetnames
                     book.close()
                 except Exception as exc:
-                    messagebox.showerror("Workbook", str(exc), parent=root)
-                    return
+                    failures.append(f"{Path(name).name}: {exc}")
+                    continue
                 if len(names) > 1:
                     sheet = simpledialog.askstring(
                         "Worksheet", "Worksheet name (" + ", ".join(names) + ")", parent=root
@@ -185,11 +191,21 @@ def launch(directory: Path, model: Path | None = None) -> None:
                     if sheet is None:
                         return
             items.append((Path(name), sheet))
-        if items:
-            task(
-                "Importing recordings…",
-                lambda: [workspace.add(path, sheet) for path, sheet in items],
-            )
+
+        def import_items():
+            for path, worksheet in items:
+                try:
+                    workspace.add(path, worksheet)
+                except (OSError, ValueError) as exc:
+                    failures.append(f"{path.name}: {exc}")
+            if failures:
+                count = len(paths) - len(failures)
+                raise ValueError(
+                    f"Imported {count} of {len(paths)} recordings.\n" + "\n".join(failures)
+                )
+
+        if paths:
+            task("Importing recordings…", import_items)
 
     def select_model():
         name = filedialog.askopenfilename(
@@ -221,7 +237,10 @@ def launch(directory: Path, model: Path | None = None) -> None:
         else:
             output = workspace.new_output()
         task(
-            "Analyzing flight…", lambda: workspace.report(ids[0], output), None if save else output
+            "Analyzing flight…",
+            lambda: workspace.report(ids[0], output),
+            None if save else output,
+            output if save else None,
         )
 
     def compare():
