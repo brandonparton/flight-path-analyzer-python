@@ -21,7 +21,7 @@ python -m venv .venv
 python -m pip install -e ".[dev]"
 ```
 
-For the desktop flight library, run `flight-intel desktop work/library`. Import recordings, choose a trusted model and open an individual or historical report. Install `python -m pip install -e ".[browser]"` and run `python -m playwright install chromium` for offline PDF rendering.
+For the desktop flight library, run `flight-intel desktop work/library`. Import recordings, choose a trusted model and open an individual or historical report. Select one flight and **Compare phase models** to inspect candidate disagreements alongside measured signals. **Annotate recording** starts an independent review from a source file. Install `python -m pip install -e ".[browser]"` and run `python -m playwright install chromium` for offline PDF rendering.
 
 For the original interactive viewer, run `flight-analyzer flight_data.json`. To build the research gallery, run the following command and open `work/gallery/flight-report.html`, `collection.html` or `evaluation.html` directly in your browser. The script prepares the data, trains the reference models and writes all three offline reports.
 
@@ -46,7 +46,7 @@ python scripts/prepare_demo.py work/gallery
 | Train and benchmark on disjoint synthetic flights | `flight-intel train work/study --config configs/experiment.json` |
 | Re-score the saved model | `flight-intel evaluate work/study` |
 | Analyze an individual flight | `flight-intel analyze work/flight.parquet --model work/study/model.joblib` |
-| Compare phase candidates on your recording | `flight-intel compare-phases work/flight.parquet work/phase-comparison.csv --model work/study/model.joblib` |
+| Compare phase candidates on your recording | `flight-intel compare-phases work/flight.parquet work/phase-comparison.html --model work/study/model.joblib` |
 | Inspect grouped events | `flight-intel detect work/flight.json --model work/study/model.joblib` |
 | Evaluate a phase-aware rolling detector | `python scripts/benchmark_rolling.py work/study --output work/rolling.json` |
 | Inspect locally standardized events | `flight-intel detect work/flight.json --model work/study/model.joblib --rolling-calibration work/rolling.json` |
@@ -124,7 +124,7 @@ Requiring half a second of continuous excess on the ALFA UAV clips reduced the p
 
 On one Cirrus SR22T flight, integrated engine flow was **14.46 recorder gallons** and the signed decrease across both tank gauges was **12.43 gallons** over 4,219 shared seconds. Gauge resolution, instrument calibration and gallon convention limit the interpretation. In a separate transport-aircraft study, the expected-fuel model achieved **112.61 kg MAE** on 20,034 held-out intervals from 2,703 flights. The aircraft-specific historical baseline had **127.31 kg MAE**. These targets are provider-derived ACARS fuel-mass differences. [Measured fuel study](docs/research/measured-fuel.md)
 
-On one previously examined Cessna flight, an experimental motion-feature forest recognized **77.97%** of the 3,060 comparable phase labels. The existing forest recognized **28.17%** and the rules **64.44%**. Only **21 of its 214 proposed transitions** matched a labeled transition. [Missing-channel study](docs/research/measured-phases.md)
+On one previously examined Cessna flight, an experimental motion-feature forest recognized **77.97%** of the 3,060 comparable phase labels. The existing forest recognized **28.17%** and the rules **64.44%**. Only **21 of the motion forest’s 214 proposed transitions** matched a labeled transition. Compare five candidate timelines with the recorded signals in the offline HTML view, or use a `.csv` destination for sample-level analysis. [Missing-channel study](docs/research/measured-phases.md) · [Working comparison on the measured Cirrus flight](docs/screenshots/phase-model-comparison.png)
 
 At a five-second horizon, altitude MAE on the Cirrus was **11.98 ft**, compared with **21.68 ft** using persistence. The nominal 90% interval covered **67.2%** of observations. On ALFA UAV dates, calibrating interval width using controls from the other dates raised observed coverage from **63.6% to 88.3%** and widened the interval from **20.07 to 49.09 ft**. [Measured forecast study](docs/research/measured-forecasts.md)
 
@@ -165,5 +165,7 @@ ruff format --check src tests scripts
 mypy src/flight_analyzer
 python -m build
 ```
+
+At the verified implementation checkpoint, Ubuntu Python 3.11 and 3.14 each passed 401 tests and the expanded core measured 98% statement coverage. [Verified matrix run](https://github.com/brandonparton/flight-path-analyzer-python/actions/runs/48567418879)
 
 The next research priorities are recording-day validation on additional airframes, independent human annotations, attitude and drift sensitivity, and interval calibration on measured flights. [Roadmap](ROADMAP.md) · [Review decisions](REVIEW.md) · [Overnight handoff](OVERNIGHT_REPORT.md) · [Development log](DEVELOPMENT_LOG.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)

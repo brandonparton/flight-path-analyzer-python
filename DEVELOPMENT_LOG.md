@@ -16,6 +16,13 @@ Resumed on `feature/flight-intelligence` from `bf71f74`. The baseline suite pass
 
 - Published gap-aware navigation of uncovered review observations at `b8133a0`. Repeated the measured alert-confirmation benchmark at `d467005`. All twelve policies use disjoint field-date control calibration. Suppressing isolated z-score exceedances removed every new post-onset alert in these 36 fault clips.
 
+- Published the offline five-model comparison at `5b2eb5b` and native access at `9583eba`. The chart and eight-button desktop captures show working software. Tested synchronized hover and zoom with network access disabled; the native action uses the selected archived flight and matching model benchmark.
+- Final local checks passed 399 tests with two Windows permission skips. Statement coverage was 96% package-wide and 98% across core analytics. Ruff, mypy, isolated builds, installed-wheel use outside the checkout and measured PDF output all passed.
+
+- Fresh training from the checked-in configuration reproduced model SHA-256 `698831f889b47f00c0e3c30ea3e31ada4ec88ab2ef4ba2f018e7de33411d650b`, the complete synthetic split manifest and all registered held-out model metrics. Re-evaluating the newly saved model reproduced them a second time.
+
+- GitHub Actions on Ubuntu 24.04, Python 3.11 and 3.14, each passed 401 tests with 98% core coverage, lint, formatting, mypy, builds and installed-wheel checks at `9583eba`. [Verified matrix run](https://github.com/brandonparton/flight-path-analyzer-python/actions/runs/48567418879)
+
 ## Full-product implementation
 
 Resumed from `97ca594`. Re-ran the legacy viewer and baseline suite on Windows (263 passed, two platform skips). Work in this pass covers independent labeled flight data, six forecast targets, matched historical cohorts, linked phase analysis, workbook import and offline PDF export.
