@@ -20,3 +20,14 @@
 - The final phase forest scored 0.986 macro-F1 against 0.735 for rules. The selected phase-conditioned Z detector found 28 of 42 labeled events. Five-second altitude regression beat persistence. Persistence had the lowest validation error for fuel rate.
 - Verified the fitted artifact reproduces its held-out metrics. The 17 modeling tests cover causality, independent splits, abstention, serialization, grouping and evaluation.
 - Added local historical summaries, comparable-flight profiles, PCA and clustering. Confirmed search and chart generation on six synthetic flights. [Historical analysis](docs/history.md)
+
+## Integration and independent checks
+
+- Imported a publicly archived historical NOAA bulletin and validated its 20 measured observations. The model abstained from phase classification across the sparse recording. Only the adapter, original test fixtures and derived measurements are published.
+- Added HTML/JSON/CSV reports, phase-filtered playback, event inspection, five-second forecast residuals, fuel mass projections for synthetic flights and an interactive evaluation dashboard.
+- Built the reference demo, captured the actual local pages in Chromium and exercised their controls with outbound HTTP/S blocked. Installed-wheel tests also exercised the original viewer with its bundled sample, training, validation and trained HTML export outside the checkout.
+- Reviewed sparse trajectories and caught incorrect lines across outages and the date line. Corrected phase timeline durations, isolated observations and inferred tracks. A real-browser regression test reproduces the case.
+- Hardened experiment identity against accidentally shared parent missions, overlapping UTC intervals and changing generated measurements. Re-evaluation of the version 2 experiment record reproduced all held-out scientific metrics. The elapsed timings were remeasured.
+- Preserved coherent model attribution when refreshing archive summaries. Added phase filtering, atomic synthetic-file publication, collision-safe CSV headers and a regression for Windows CSV round trips.
+- Benchmarked 1,000 flights, 140,580 observations and a 167-flight cohort. Verified both historical figures rendered in a disconnected browser. [Executed scale run](experiments/collection.json)
+- Opened [draft PR #12](https://github.com/brandonparton/flight-path-analyzer-python/pull/12). Code and documentation commits use the OpenAI Codex author identity. The project's existing author and license information are retained.
