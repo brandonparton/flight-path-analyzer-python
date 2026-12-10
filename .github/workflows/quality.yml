@@ -33,7 +33,7 @@ jobs:
       - name: Test and measure coverage
         run: |
           xvfb-run -a python -m pytest -q --cov=flight_analyzer --cov-report=term-missing
-          coverage report --include='*/telemetry.py,*/features.py,*/models.py,*/simulation.py,*/history.py,*/fuel.py,*/trajectory.py,*/fleet_statistics.py,*/partitions.py,*/workbook.py,*/external_validation.py,*/external_sources.py,*/external_calibration.py,*/phase_history.py,*/rolling_detector.py,*/annotations.py,*/review_cohort.py,*/measured_fuel.py,*/interval_fuel.py,*/measured_forecasts.py,*/phase_transfer_study.py' --fail-under=85
+          coverage report --include='*/telemetry.py,*/features.py,*/models.py,*/simulation.py,*/history.py,*/fuel.py,*/trajectory.py,*/fleet_statistics.py,*/partitions.py,*/workbook.py,*/external_validation.py,*/external_sources.py,*/external_calibration.py,*/phase_history.py,*/rolling_detector.py,*/annotations.py,*/review_cohort.py,*/measured_fuel.py,*/interval_fuel.py,*/measured_forecasts.py,*/phase_transfer_study.py,*/alfa_confirmation.py' --fail-under=85
       - name: Build source distribution and wheel
         run: python -m build
       - name: Exercise installed wheel outside checkout
