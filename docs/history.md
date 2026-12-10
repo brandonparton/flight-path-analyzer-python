@@ -51,10 +51,26 @@ groups = library.similarity(flights)
 overlay = library.comparison_figure(flights)
 ```
 
-Each summary references its recording under `archives/`. The filename is the SHA-256 of the Parquet bytes. An atomic file link publishes each finished archive before its catalog entry commits. Retrying the same flight ID with the same telemetry reuses the archive. An ID collision with different telemetry raises an error and keeps the stored flight intact. Supplying new phase or event results refreshes those summaries. To move a collection, copy both `flights.sqlite3` and `archives/` together after writers finish.
+Each summary references its recording under `archives/`. The filename is the SHA-256 of the Parquet bytes. An atomic file link publishes each finished archive before its catalog entry commits. Retrying the same flight ID with the same telemetry reuses the archive. An ID collision with different telemetry raises an error and keeps the stored flight intact. Supplying analysis results replaces the whole phase and event summary, including detector exposure and model identity. A bare Python retry with the same flight preserves its previous analysis. A CLI archive run without a model stores rule phases and clears prior detections. To move a collection, copy both `flights.sqlite3` and `archives/` together after writers finish.
 
 ## Verification
 
 The comparison was exercised with six clean synthetic trainer flights on the valley route, using seeds 1–6, a five-second interval and durations of 1,130–1,780 seconds in 130-second steps. The six-flight cohort's silhouette was 0.4525. In a headless Edge run, the offline HTML rendered both figures. Selecting flight progress changed the altitude axis to 0–100%, and toggling one flight hid its three available traces. No detector was used for those six flights, so the rate panel reported missing exposure.
 
 The history tests also cover irregular clocks, missing measurements, latitude bounds and the antimeridian, partial detector coverage, simultaneous imports and ID collisions. A fixture with a declared measured altitude channel in metres and a clock in milliseconds verifies conversion to feet and seconds through archive readback and chart rendering. These checks exercise the software's handling of measured units and synthetic fixtures.
+
+## Thousand-flight collection benchmark
+
+The scale run generated 1,000 clean synthetic flights across two aircraft profiles and three routes. The recordings contain 140,580 observations at five-second intervals. The archive occupies 35.24 MB in decimal bytes, including its SQLite catalog. Generation took 2.27 s, normalization 5.45 s, and calculation of summaries plus durable archival 41.18 s on the recorded Windows environment. The generator supplied reference phases. This run measures the storage and collection workflow independently of telemetry model inference. [Full results and environment](../experiments/collection.json)
+
+Reading all 1,000 summaries took 39.2 ms. A search using the SQLite context index returned the 167 synthetic trainer flights on the valley route in 6.56 ms. Adding duration bounds of 600–850 s returned 75 flights in 3.41 ms. Fetching three named summaries in the requested order took 0.46 ms. These are medians of five successive reads with normal OS caching.
+
+All 167 flights contributed to each of 51 mean altitude samples. The profile took 1.03 s. Standardized five-feature PCA, nearest-flight matching and silhouette-based K-means selection took 0.139 s. The selected groups contained 86 and 81 flights and their silhouette was 0.465. Recomputing the cohort charts and writing the standalone HTML took 1.92 s. Both figures, including the 3D overlay, rendered in headless Edge in 1.91 s with HTTP(S) blocked.
+
+To reproduce, choose a new or empty local collection directory. The script keeps the catalog, Parquet files and comparison HTML there.
+
+```bash
+python scripts/benchmark_collection.py work/collection-scale --output work/collection-scale-results.json
+```
+
+For optional browser timing, install Playwright and run the same command against a new directory with `--browser msedge` or `--browser chrome` for an installed Chromium channel. The benchmark writes aggregate JSON suitable for comparison across machines.

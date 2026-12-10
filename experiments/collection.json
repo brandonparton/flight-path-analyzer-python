@@ -1,0 +1,103 @@
+{
+  "scope": "Synthetic generation, normalization, supplied phase summaries and archival. No telemetry model training or inference.",
+  "environment": {
+    "python": "3.14.7",
+    "system": "Windows",
+    "machine": "AMD64",
+    "sqlite": "3.50.4",
+    "pandas": "3.1.2",
+    "pyarrow": "26.0.1",
+    "scikit-learn": "1.10.0",
+    "plotly": "7.2.0",
+    "flight-path-analyzer": "3.0.0.dev0"
+  },
+  "config": {
+    "seed_start": 90000,
+    "flights": 1000,
+    "step_s": 5,
+    "injected_events": 0
+  },
+  "collection": {
+    "total_rows": 140580,
+    "min_rows_per_flight": 81,
+    "max_rows_per_flight": 200,
+    "groups": {
+      "commuter/coastal": 167,
+      "commuter/plateau": 166,
+      "commuter/valley": 167,
+      "trainer/coastal": 167,
+      "trainer/plateau": 166,
+      "trainer/valley": 167
+    },
+    "parquet_files": 1000,
+    "parquet_bytes": 31052406,
+    "catalog_bytes": 4190208,
+    "collection_bytes": 35242614
+  },
+  "timings": {
+    "generate_s": 2.268651500926353,
+    "normalize_s": 5.448987198760733,
+    "summarize_and_archive_s": 41.178662699996494,
+    "cohort_altitude_profile_s": 1.0310189999872819,
+    "cohort_similarity_s": 0.13861679995898157,
+    "dashboard_recompute_and_html_write_s": 1.9228651000885293
+  },
+  "queries": {
+    "all": {
+      "repeats": 5,
+      "median_s": 0.039172499906271696,
+      "flights": 1000
+    },
+    "cohort": {
+      "repeats": 5,
+      "median_s": 0.0065617000218480825,
+      "flights": 167
+    },
+    "cohort_duration_600_to_850_s": {
+      "repeats": 5,
+      "median_s": 0.0034088999964296818,
+      "flights": 75
+    },
+    "three_ids": {
+      "repeats": 5,
+      "median_s": 0.00046300003305077553,
+      "flights": 3
+    },
+    "cohort_query_plan": [
+      "SEARCH flights USING INDEX flights_context (source=? AND aircraft_type=? AND route=?)",
+      "USE TEMP B-TREE FOR ORDER BY"
+    ]
+  },
+  "cohort_analysis": {
+    "cohort": [
+      "synthetic",
+      "trainer",
+      "valley",
+      "synthetic MSL"
+    ],
+    "profile_points": 51,
+    "contributors_min": 167,
+    "contributors_max": 167,
+    "features": [
+      "duration_s",
+      "mean_ground_speed_kt",
+      "max_altitude_ft",
+      "distance_nm",
+      "fuel_used_kg"
+    ],
+    "pca_points": 167,
+    "cluster_sizes": {
+      "0": 86,
+      "1": 81
+    },
+    "silhouette": 0.4649710090572301
+  },
+  "html_bytes": 5035142,
+  "browser": {
+    "channel": "msedge",
+    "version": "158.0.4370.61",
+    "figures": 2,
+    "page_load_and_plot_s": 1.9120368999429047,
+    "network": "HTTP(S) blocked"
+  }
+}
