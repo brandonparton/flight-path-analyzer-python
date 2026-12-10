@@ -37,7 +37,9 @@ def configure(parser: argparse.ArgumentParser) -> None:
     from .cli import _input
 
     _input(parser)
-    parser.add_argument("output", type=Path, help="New sample-aligned comparison CSV")
+    parser.add_argument(
+        "output", type=Path, help="New sample-aligned .csv or interactive offline .html"
+    )
     parser.add_argument(
         "--model", required=True, type=Path, help="Trusted, locally trained synthetic model.joblib"
     )
@@ -185,8 +187,11 @@ def run(args: argparse.Namespace) -> dict:
 
     reference_path = args.reference or args.model.with_name("benchmark.json")
     cache = args.candidate_cache
-    if args.output.suffix.lower() != ".csv" or (cache and cache.suffix.lower() != ".joblib"):
-        raise ValueError("Use .csv for the comparison and .joblib for an optional candidate cache")
+    suffix = args.output.suffix.lower()
+    if suffix not in {".csv", ".html"} or (cache and cache.suffix.lower() != ".joblib"):
+        raise ValueError(
+            "Use .csv or .html for the comparison and .joblib for an optional candidate cache"
+        )
     _distinct(args.output, args.input, args.model, reference_path, cache)
     if args.output.exists():
         raise FileExistsError(f"Destination already exists: {args.output}")
@@ -231,7 +236,13 @@ def run(args: argparse.Namespace) -> dict:
         rows["worksheet"] = flight.metadata["worksheet"]
     for name in ("altitude_reference", "airspeed_reference"):
         rows[name] = flight.metadata.get(name, "unknown")
-    write_text(args.output, rows.to_csv(index=False, lineterminator="\n"), exclusive=True)
+    if suffix == ".html":
+        from .phase_comparison_plot import comparison_html
+
+        contents = comparison_html(flight, rows)
+    else:
+        contents = rows.to_csv(index=False, lineterminator="\n")
+    write_text(args.output, contents, exclusive=True)
     return {
         "output": str(args.output),
         "flight_id": flight.flight_id,

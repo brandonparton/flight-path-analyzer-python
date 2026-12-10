@@ -192,3 +192,42 @@ def test_spreadsheet_identity_and_source_sheet_are_exported(tmp_path, synthetic_
     assert (
         row.flight_id == "selected" and row.worksheet == "second" and row.data_source == "measured"
     )
+
+
+def test_html_destination_matches_csv_counts_without_ancillary_text(
+    tmp_path, synthetic_reference, capsys
+):
+    src, csv, page, cache = [
+        tmp_path / name
+        for name in ("source.csv", "comparison.csv", "comparison.html", "candidates.joblib")
+    ]
+    src.write_text(
+        "time,altitude,ground_speed,pitch,reference_phase\n0,5,1,2,PRIVATE-LABEL\n2,15,20,3,PRIVATE-LABEL\n"
+    )
+    common = ("--source", "PRIVATE-OUTCOME", "--candidate-cache", cache)
+    assert call(src, csv, synthetic_reference, *common) == 0
+    c = json.loads(capsys.readouterr().out)
+    assert call(src, page, synthetic_reference, *common) == 0
+    h = json.loads(capsys.readouterr().out)
+    for key in (
+        "samples",
+        "comparable_samples",
+        "motion_forest_vs_reference_forest_disagreements",
+        "identity",
+    ):
+        assert h[key] == c[key]
+    exported = page.read_text(encoding="utf-8")
+    assert 'id="phase-comparison"' in exported and "PRIVATE-" not in exported
+    assert all(
+        v in exported
+        for v in (
+            "Reference rules",
+            "Reference forest",
+            "Motion rules",
+            "No-throttle forest",
+            "Motion forest",
+        )
+    )
+    assert "plotly.js v" in exported and '<script src="https:' not in exported
+    assert call(src, page, synthetic_reference, *common) == 1
+    assert "already exists" in capsys.readouterr().err
