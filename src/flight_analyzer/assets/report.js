@@ -69,33 +69,57 @@ message(
     .join("  /  "),
 );
 message("source", r.source + " data");
-const metrics = [
-  ["Duration", num(summaries.duration_s / 60) + " min"],
+if (r.transfer_note) { byId("transfer").hidden = false; message("transfer",r.transfer_note); }
+const quality = summaries.quality;
+message("quality-overview", [
+  num(n,0) + " observations",
+  num(Object.values(quality.missing).reduce((a,b)=>a+b,0),0) + " missing field values",
+  num(Object.values(quality.range_violations).reduce((a,b)=>a+b.count,0),0) + " range flags",
+  num(quality.unobserved_s) + " s in recording gaps"
+].join("  ·  "));
+function scoredInPhase(selected) {
+  return a.anomaly_score.some((v,i)=>Number.isFinite(v) && (selected==="all" || a.phase[i]===selected));
+}
+function overviewStats(selected) {
+  byId("metrics").replaceChildren();
+  byId("stats").replaceChildren();
+  const scoped = selected === "all" ? summaries : (summaries.phase_summary[selected] || {});
+  const stats = selected === "all" ? r.telemetry_statistics : r.phase_statistics[selected] || {};
+  const count = scoredInPhase(selected) ? visibleEvents().length : null;
+  const measure = (v, unit) => Number.isFinite(v) ? num(v) + " " + unit : "Unavailable";
+  const metrics = [
+  ["Duration", num((scoped.duration_s ?? 0) / 60) + " min"],
   [
     "Observed distance",
-    summaries.distance_nm == null
+    scoped.distance_nm == null
       ? "Unavailable"
-      : num(summaries.distance_nm) + " NM",
+      : num(scoped.distance_nm) + " NM",
   ],
   [
     "Peak altitude",
-    summaries.max_altitude_ft == null
+    stats.altitude?.maximum == null
       ? "Unavailable"
-      : num(summaries.max_altitude_ft, 0) + " ft",
+      : num(stats.altitude?.maximum, 0) + " ft",
   ],
   [
     "Fuel used",
-    summaries.fuel_used_kg != null
-      ? num(summaries.fuel_used_kg, 2) + " kg"
-      : summaries.fuel_used_pct_points != null
-        ? num(summaries.fuel_used_pct_points) + " pp"
+    scoped.fuel_used_kg != null
+      ? num(scoped.fuel_used_kg, 2) + " kg"
+      : scoped.fuel_used_pct_points != null
+        ? num(scoped.fuel_used_pct_points) + " pp"
         : "Unavailable",
   ],
+  ["Mean altitude", measure(stats.altitude?.mean, "ft")],
+  ["Mean ground speed", measure(stats.ground_speed?.mean, "kt")],
+  ["Peak ground speed", measure(stats.ground_speed?.maximum, "kt")],
+  ["Mean airspeed", measure(stats.airspeed?.mean, "kt")],
+  ["Peak airspeed", measure(stats.airspeed?.maximum, "kt")],
+  ["Mean fuel flow", measure(scoped.mean_fuel_rate_kg_h, "kg/h")],
   [
     "Anomaly events",
-    summaries.anomaly_events == null
+    count == null
       ? "Unscored"
-      : num(summaries.anomaly_events, 0),
+      : num(count, 0),
   ],
 ];
 metrics.forEach(([key, value]) => {
@@ -108,7 +132,7 @@ metrics.forEach(([key, value]) => {
 table(
   byId("stats"),
   ["Measurement", "Unit", "Count", "Minimum", "Mean", "Maximum"],
-  Object.entries(r.telemetry_statistics)
+  Object.entries(stats)
     .sort()
     .map(([k, v]) => [
       pretty(k),
@@ -119,6 +143,12 @@ table(
       num(v.maximum),
     ]),
 );
+message("scope", selected === "all" ? n + " observations" : a.phase.filter(p => p === selected).length + " observations");
+}
+function visibleEvents() {
+  const selected = byId("phase").value;
+  return r.events.filter(e => selected === "all" || e.phase === selected);
+}
 opt(byId("phase"), "all", "All phases");
 phases.forEach((p) => opt(byId("phase"), p, pretty(p)));
 const channels = Object.keys(d).filter(
@@ -130,11 +160,47 @@ channels.forEach((k) =>
 opt(byId("companion"), "", "None");
 channels.forEach((k) => opt(byId("companion"), k, pretty(k)));
 if (channels.includes("airspeed")) byId("companion").value = "airspeed";
-opt(byId("signal-phase"), "all", "All phases");
-phases.forEach((p) => opt(byId("signal-phase"), p, pretty(p)));
+overviewStats("all");
 let timer = null,
   currentView = "overview";
+let chartWindow;
+function setWindow(bounds) {
+  chartWindow = bounds;
+  byId("range-start").value = bounds?.[0] ?? time[0];
+  byId("range-end").value = bounds?.[1] ?? time[n-1];
+  message("range-message","");
+}
+setWindow(null);
+function applyWindow(bounds) {
+  setWindow(bounds);
+  if(currentView==="telemetry") signals();
+  if(currentView==="events") scores();
+}
+byId("range-apply").onclick=()=>{
+  const start=byId("range-start").valueAsNumber, end=byId("range-end").valueAsNumber;
+  if(!(start>=time[0] && end<=time[n-1] && start<end)) {
+    message("range-message","Enter an increasing interval within the recording.");
+    return;
+  }
+  applyWindow([start,end]);
+};
+byId("range-reset").onclick=()=>applyWindow(null);
+function linkPlot(id) {
+  const plot=byId(id);
+  if(plot.dataset.linked || !plot.on) return;
+  plot.dataset.linked="true";
+  plot.on("plotly_relayout",event=>{
+    const axis=Object.keys(event).find(k=>/^xaxis[0-9]*\.(range\[0\]|autorange)$/.test(k))?.split(".")[0];
+    if(axis) setWindow(event[axis+".autorange"] ? null : [event[axis+".range[0]"],event[axis+".range[1]"]]);
+  });
+  plot.on("plotly_click",event=>{
+    const index=time.indexOf(event.points[0]?.x);
+    if(index>=0) seek(index);
+  });
+}
+byId("locate-time").onclick=()=>view("overview");
 function view(name) {
+  byId("view-range").hidden=!(name==="telemetry" || name==="events");
   currentView = name;
   document
     .querySelectorAll("main>section")
@@ -176,19 +242,19 @@ const coords = (i) => {
   const valid = validPosition[i] && Number.isFinite(d.altitude?.[i]);
   return {x: [valid ? d.longitude[i] : null], y: [valid ? d.latitude[i] : null], z: [valid ? d.altitude[i] : null]};
 };
-function trajectory(altitude, phase) {
+function trajectory(altitude, phase, longitude = d.longitude, latitude = d.latitude) {
   const indices = [];
   const matches = (i) => phase === "all" || a.phase[i] === phase;
   for (let i = 0; i < n; i++) {
-    if (!validPosition[i] || !Number.isFinite(altitude[i])) continue;
+    if (!Number.isFinite(longitude[i]) || Math.abs(longitude[i]) > 180 || !Number.isFinite(latitude[i]) || Math.abs(latitude[i]) > 90 || !Number.isFinite(altitude[i])) continue;
     const previous = indices[indices.length - 1];
     const connected = i > 0 && previous === i - 1 && matches(i - 1) &&
-      !gapBefore[i] && Math.abs(d.longitude[i] - d.longitude[i - 1]) <= 180;
+      !gapBefore[i] && Math.abs(longitude[i] - longitude[i - 1]) <= 180;
     if (!connected && !matches(i)) continue;
     if (!connected && indices.length) indices.push(null);
     indices.push(i);
   }
-  return {x: seriesAt(d.longitude, indices), y: seriesAt(d.latitude, indices),
+  return {x: seriesAt(longitude, indices), y: seriesAt(latitude, indices),
           z: seriesAt(altitude, indices), customdata: seriesAt(time, indices), connectgaps: false};
 }
 let pointTrace = -1,
@@ -231,13 +297,15 @@ function path() {
       customdata: eventRows.map((i) => time[i]),
     });
   if (a.expected_altitude?.some(Number.isFinite)) {
+    const forecastPosition = a.expected_longitude?.some((v,i) => Number.isFinite(v) && Number.isFinite(a.expected_latitude?.[i]) && Number.isFinite(a.expected_altitude[i]));
     byId("expected-path-control").hidden = false;
+    byId("expected-path-label").textContent = forecastPosition ? " Expected trajectory" : " Expected altitude at observed position";
     if (byId("expected-path").checked)
       traces.push({
         type: "scatter3d",
-        name: "Expected altitude at observed position",
+        name: forecastPosition ? "Expected trajectory" : "Expected altitude at observed position",
         mode: "lines+markers",
-        ...trajectory(a.expected_altitude, selected),
+        ...trajectory(a.expected_altitude, selected, forecastPosition ? a.expected_longitude : d.longitude, forecastPosition ? a.expected_latitude : d.latitude),
         marker: { size: 2, color: "#7b61ac" },
         line: { color: "#7b61ac", dash: "dot", width: 5 },
       });
@@ -305,17 +373,29 @@ byId("play").onclick = () => {
     message("play", "Play");
     return;
   }
-  if (active === n - 1) seek(0);
+  const selected = byId("phase").value;
+  const playable = time.map((_,i)=>i).filter(i=>selected==="all" || a.phase[i]===selected);
+  if(!playable.length) return;
+  if (!playable.includes(active) || active === playable[playable.length-1]) seek(playable[0]);
   message("play", "Pause");
   timer = setInterval(() => {
-    seek(Math.min(n - 1, active + 1));
-    if (active === n - 1) byId("play").click();
+    const next = playable.find(i => i>active);
+    if(next !== undefined) seek(next);
+    if (next === undefined || active === playable[playable.length-1]) byId("play").click();
   }, 120);
 };
+function refreshPhase() {
+  overviewStats(byId("phase").value);
+  showEvents();
+  byId("event-detail").hidden = true;
+  if (currentView === "telemetry") signals();
+  if (currentView === "events") scores();
+  path();
+}
 byId("phase").onchange = () => {
   const idx = a.phase.indexOf(byId("phase").value);
   if (idx >= 0) seek(idx);
-  path();
+  refreshPhase();
 };
 byId("expected-path").onchange = path;
 path();
@@ -363,10 +443,10 @@ byId("timeline").on("plotly_click", (e) => {
   const i = e.points[0].customdata;
   byId("phase").value = e.points[0].data.name === "Unobserved" ? "all" : a.phase[i];
   seek(i);
-  path();
+  refreshPhase();
 });
 const markerShapes = (xaxis = "x") =>
-  r.events.map((e) => ({
+  visibleEvents().map((e) => ({
     type: e.start_s === e.end_s ? "line" : "rect",
     xref: xaxis,
     yref: "paper",
@@ -417,7 +497,7 @@ function signals() {
     return;
   }
   const second = byId("companion").value,
-    selected = byId("signal-phase").value;
+    selected = byId("phase").value;
   const mask = (values) =>
     values.map((v, i) =>
       selected === "all" || a.phase[i] === selected ? v : null,
@@ -448,15 +528,24 @@ function signals() {
   }
   if (forecast) {
     if (a[k + "_lower"]?.some(Number.isFinite)) {
-      line("Lower bound", a[k + "_lower"], "transparent", primary, {
-        showlegend: false,
-        hoverinfo: "skip",
-      });
-      line("90% validation interval", a[k + "_upper"], "transparent", primary, {
-        fill: "tonexty",
-        fillcolor: "rgba(76,113,178,.19)",
-        hoverinfo: "skip",
-      });
+      const low=mask(a[k + "_lower"]), high=mask(a[k + "_upper"]);
+      let run=[], legend=true;
+      function band() {
+        if(run.length>=2) {
+          const back=run.slice().reverse();
+          traces.push({...primary,type:"scatter",mode:"lines",name:"90% validation interval",
+            x:[...run,...back].map(i=>time[i]), y:[...run.map(i=>high[i]),...back.map(i=>low[i])],
+            line:{width:0}, fill:"toself",fillcolor:"rgba(76,113,178,.19)",hoverinfo:"skip",
+            legendgroup:"interval",showlegend:legend});
+          legend=false;
+        }
+        run=[];
+      }
+      for(const i of signalIndices) {
+        if(i===null || !Number.isFinite(low[i]) || !Number.isFinite(high[i])) band();
+        else run.push(i);
+      }
+      band();
     }
     line("Expected", expected, "#6876bb", primary, {
       line: { dash: "dot", color: "#5a65af" },
@@ -511,6 +600,7 @@ function signals() {
       bottom = i === panels.length - 1;
     layout["xaxis" + num] = {
       anchor: "y" + num,
+      range: chartWindow || undefined,
       showticklabels: bottom,
       matches: i ? "x" : undefined,
       title: { text: bottom ? "Recording time (s)" : "" },
@@ -524,9 +614,23 @@ function signals() {
     };
     top -= weights[i] + gap;
   });
-  Plotly.react("signals", traces, layout, chartConfig);
+  if (byId("phase-bands").checked) {
+    intervals.filter(g => selected === "all" || g.p === selected).forEach(g => layout.shapes.unshift({
+      type: "rect", xref: "x", yref: "paper", x0: time[g.start], x1: time[g.end], y0: 0, y1: 1,
+      line: {width: 0}, fillcolor: colors(g.p), opacity: 0.10, layer: "below"
+    }));
+  }
+  if (byId("reference").checked) {
+    const ordered = mask(d[k]).filter(Number.isFinite).sort((a,b) => a-b);
+    if (ordered.length && !["heading","roll","yaw","wind_direction","longitude"].includes(k)) {
+      const value = p => ordered[Math.floor(p*(ordered.length-1))];
+      layout.shapes.unshift({type:"rect",xref:"paper",yref:"y",x0:0,x1:1,y0:value(0.1),y1:value(0.9),
+        fillcolor:"#aebd75",opacity:0.17,line:{width:0},layer:"below"});
+    }
+  }
+  Plotly.react("signals", traces, layout, chartConfig).then(()=>linkPlot("signals"));
 }
-for (const id of ["channel", "companion", "signal-phase", "smooth"])
+for (const id of ["channel", "companion", "smooth","phase-bands","reference"])
   byId(id).onchange = signals;
 function correlations() {
   const c = r.correlations;
@@ -565,10 +669,11 @@ function correlations() {
   );
 }
 function scores() {
-  if (!r.scored_rows) {
+  if (!scoredInPhase(byId("phase").value)) {
+    if(byId("scores").data) { Plotly.purge("scores"); delete byId("scores").dataset.linked; }
     message(
       "scores",
-      "No anomaly scores are available for this flight and model configuration.",
+      "No anomaly scores are available for the selected phase and model configuration.",
     );
     return;
   }
@@ -578,7 +683,7 @@ function scores() {
       {
         name: "Anomaly score",
         x: signalTimes,
-        y: seriesAt(a.anomaly_score, signalIndices),
+        y: seriesAt(a.anomaly_score.map((v,i) => byId("phase").value === "all" || a.phase[i] === byId("phase").value ? v : null), signalIndices),
         type: "scatter",
         mode: "lines+markers",
         marker: { size: 2.5 },
@@ -589,20 +694,20 @@ function scores() {
         name: "Validation threshold",
         type: "scatter",
         mode: "lines",
-        x: [time[0], time[n - 1]],
-        y: [r.model.threshold, r.model.threshold],
+        x: signalTimes,
+        y: seriesAt(time.map((_,i) => byId("phase").value === "all" || a.phase[i] === byId("phase").value ? (a.anomaly_threshold?.[i] ?? r.model.threshold) : null), signalIndices),
         line: { color: "#bc6946", dash: "dash" },
       },
     ],
     {
       ...base,
       height: 275,
-      xaxis: { title: { text: "Recording time (s)" } },
+      xaxis: { range:chartWindow || undefined, title: { text: "Recording time (s)" } },
       yaxis: { title: { text: "Detector score" } },
       shapes: markerShapes(),
     },
     chartConfig,
-  );
+  ).then(()=>linkPlot("scores"));
 }
 function inspectEvent(e) {
   const detail = byId("event-detail");
@@ -644,16 +749,18 @@ function inspectEvent(e) {
   b.onclick = () => {
     view("overview");
     byId("phase").value = "all";
-    path();
+    refreshPhase();
     seek(Math.max(0, time.indexOf(e.peak_s ?? e.start_s)));
   };
   detail.scrollIntoView({ block: "nearest" });
 }
-if (r.events.length)
+function showEvents() {
+byId("events-list").replaceChildren();
+if (visibleEvents().length)
   table(
     byId("events-list"),
     ["Start (s)", "End (s)", "Phase", "Channels", "Peak score", ""],
-    r.events.map((e) => {
+    visibleEvents().map((e) => {
       const b = document.createElement("button");
       b.textContent = "Inspect";
       b.onclick = () => inspectEvent(e);
@@ -670,10 +777,12 @@ if (r.events.length)
 else
   message(
     "events-list",
-    r.scored_rows
+    scoredInPhase(byId("phase").value)
       ? "No detected events at the selected threshold."
       : "Event detection unavailable.",
   );
+}
+showEvents();
 for (const [name, value] of Object.entries({
   Dataset: r.flight_id,
   Source: r.source,

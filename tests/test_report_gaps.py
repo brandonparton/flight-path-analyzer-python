@@ -29,6 +29,9 @@ def test_gaps_in_offline_report_match_catalog_and_preserve_isolated_observations
     report, inference = analyze_flight(flight)
     # Exercise the display with an independently supplied expected altitude.
     inference["expected_altitude"] = 810.0
+    inference["altitude_lower"] = 795.0
+    inference["altitude_upper"] = 820.0
+    inference["altitude_residual"] = -10.0
     html = report_html(flight, report, inference)
     with playwright.sync_playwright() as runner:
         edge = (
@@ -69,6 +72,11 @@ def test_gaps_in_offline_report_match_catalog_and_preserve_isolated_observations
             assert timeline == [["Ground", 2], ["Unobserved", 98], ["Ground", 5]]
             assert dict(report["summary"]["phase_durations_s"]) == {"ground": 7, "unobserved": 98}
             page.locator('[data-view="telemetry"]').click()
+            bands = page.eval_on_selector(
+                "#signals", "el=>el.data.filter(t=>t.fill==='toself').map(t=>t.x)"
+            )
+            assert len(bands) == 2
+            assert max(bands[0]) == 2 and min(bands[1]) == 100
             page.locator("#channel").select_option("temperature")
             trace = page.eval_on_selector(
                 "#signals",

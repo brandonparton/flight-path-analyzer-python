@@ -222,3 +222,11 @@ li {
 .controls select {
   max-width: 260px;
 }
+
+.filters {margin: 12px 0; align-items: center; gap: 16px;}
+#scope {color: #405e68;}
+
+.transfer {border-left: 3px solid #ac7728; padding: 10px 14px; background: #fff5db;}
+
+#view-range input {width: 6em; padding: 5px;}
+.filters {flex-wrap:wrap;}

@@ -53,7 +53,12 @@ def prepare(directory: Path, experiment: Path | None) -> None:
     (directory / "collection.html").write_text(
         figure_html(
             "Historical flight comparison",
-            [library.figure(selection), library.comparison_figure(selection)],
+            [
+                library.figure(selection),
+                library.comparison_figure(selection),
+                library.fleet_figure(selection),
+                library.baseline_figure(selection[0]["flight_id"], selection),
+            ],
             f"{len(selection)} synthetic trainer flights on the valley route.",
         ),
         encoding="utf-8",

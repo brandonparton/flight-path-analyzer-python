@@ -51,7 +51,7 @@ def test_sparse_reports_distinguish_unscored_from_no_events(tmp_path):
     assert json.loads(content)["data"]["altitude"] == [120, 200, None]
     assert main(["detect", str(src)]) == 1
     assert main(["report", str(src), str(src)]) == 1
-    assert main(["report", str(src), str(tmp_path / "bad.pdf")]) == 1
+    assert main(["report", str(src), str(tmp_path / "bad.xyz")]) == 1
     assert main(["archive", str(src), str(tmp_path / "library")]) == 0
 
 
@@ -108,7 +108,8 @@ def test_report_model_inference_and_utc_events(tmp_path, monkeypatch):
     flight = load_flight(path)
     rows = pd.DataFrame({"phase": ["cruise"] * 2, "anomaly_score": [0.0, 1.0]})
     monkeypatch.setattr(
-        "flight_analyzer.reporting.analyze", lambda *args: (rows, [{"start_s": 0, "end_s": 5}])
+        "flight_analyzer.reporting.analyze",
+        lambda *args, **kwargs: (rows, [{"start_s": 0, "end_s": 5}]),
     )
     report, _ = analyze_flight(flight)
     assert report["events"][0]["end_utc"].endswith("00:00:05+00:00")
@@ -195,3 +196,21 @@ def test_launch_only_opens_completed_local_html(tmp_path, monkeypatch):
     assert out.is_file()
     assert main(["report", str(raw), str(tmp_path / "table.csv"), "--open"]) == 1
     assert len(launches) == 1
+
+
+def test_rules_only_reimport_preserves_existing_detector_analysis(tmp_path):
+    from flight_analyzer.history import FlightLibrary
+
+    src = tmp_path / "f.csv"
+    src.write_text("time,altitude\n0,10\n2,20\n")
+    directory = tmp_path / "library"
+    library = FlightLibrary(directory)
+    before = library.add(
+        load_flight(src),
+        phases=["climb", "climb"],
+        events=[{"start_s": 0}],
+        scored=[True, True],
+        analysis_model={"phase": "supervised", "detector": "test", "artifact_sha256": "a" * 64},
+    )
+    assert main(["archive", str(src), str(directory)]) == 0
+    assert library.compare(["f"])[0] == before

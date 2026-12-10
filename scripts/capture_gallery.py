@@ -39,7 +39,7 @@ def capture(reports: Path, destination: Path, channel: str | None) -> None:
         assert page.locator("#signals").evaluate("e=>e.data.some(t=>t.name==='Residual')")
         screenshot("telemetry")
         page.select_option("#channel", "fuel_kg")
-        page.select_option("#signal-phase", "climb")
+        page.select_option("#phase", "all")
         page.get_by_role("button", name="Anomaly events").click()
         screenshot("anomalies")
         page.get_by_role("button", name="Inspect", exact=True).first.click()

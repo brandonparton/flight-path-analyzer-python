@@ -42,8 +42,14 @@ def parser() -> argparse.ArgumentParser:
     gen.add_argument("--route", choices=list(ROUTES), default="valley")
     gen.add_argument("--duration", type=int, default=1800, metavar="SECONDS")
     gen.add_argument("--step", type=int, default=5, metavar="SECONDS")
-    gen.add_argument("--clean", action="store_true", help="Generate an undisturbed flight")
-    gen.add_argument("--events", type=int, default=3)
+    disturbances = gen.add_mutually_exclusive_group()
+    disturbances.add_argument("--clean", action="store_true", help="Generate an undisturbed flight")
+    disturbances.add_argument("--events", type=int, help="Number of random disturbances, default 3")
+    disturbances.add_argument(
+        "--injections", type=Path, help="File containing explicit synthetic event specifications"
+    )
+    gen.add_argument("--climb-factor", type=float, default=1.0)
+    gen.add_argument("--descent-factor", type=float, default=1.0)
     gen.add_argument("--cruise-height-ft", type=float)
     gen.add_argument("--wind-kt", type=float)
     gen.add_argument("--fuel-multiplier", type=float, default=1.0)
@@ -72,7 +78,7 @@ def parser() -> argparse.ArgumentParser:
     for name, help_text in [
         ("analyze", "Print the flight summary as JSON"),
         ("detect", "Print grouped anomaly events"),
-        ("report", "Export an interactive HTML, CSV or JSON report"),
+        ("report", "Export an HTML, PDF, CSV or JSON report"),
         ("archive", "Add a flight to a searchable local collection"),
     ]:
         sub = commands.add_parser(name, help=help_text)
@@ -103,10 +109,25 @@ def parser() -> argparse.ArgumentParser:
                 action="append",
                 help="Select an ID, repeat to compare multiple flights",
             )
-            sub.add_argument("--output", type=Path, help="Standalone HTML dashboard")
+            sub.add_argument(
+                "--baseline",
+                metavar="FLIGHT_ID",
+                help="Compare a selected flight to matched peers, excluding itself",
+            )
+            sub.add_argument("--output", type=Path, help="Standalone HTML or PDF dashboard")
             sub.add_argument(
                 "--open", action="store_true", help="Open the saved HTML in the local browser"
             )
+    perf_input = commands.add_parser(
+        "benchmark", help="Measure import and inference on a local recording"
+    )
+    _input(perf_input)
+    _model_option(perf_input)
+    perf_input.add_argument("--repeat", type=int, default=3)
+    perf_input.add_argument("--output", type=Path, help="Optional JSON timing record")
+    desktop = commands.add_parser("desktop", help="Launch the native offline collection browser")
+    desktop.add_argument("directory", type=Path, help="Local flight library directory")
+    _model_option(desktop)
     return root
 
 
@@ -121,6 +142,16 @@ def _distinct(output: Path, *inputs: Path | None) -> None:
             or (output.exists() and path.exists() and output.samefile(path))
         ):
             raise ValueError("Output must be separate from input data and model files")
+
+
+def _dashboard(output: Path, title: str, figures: list, detail: str) -> None:
+    markup = figure_html(title, figures, detail)
+    if output.suffix.lower() == ".pdf":
+        from .pdf_export import export_pdf
+
+        export_pdf(markup, output)
+    else:
+        write_text(output, markup)
 
 
 def _collection(args: argparse.Namespace) -> object:
@@ -141,22 +172,58 @@ def _collection(args: argparse.Namespace) -> object:
         selected = library.compare(args.flight_id)
         visible = {row["flight_id"] for row in rows}
         rows = [row for row in selected if row["flight_id"] in visible]
+    from .fleet_plots import baseline_figure, collection_figure
+
+    fleet = library.fleet(rows)
+    similarity = library.similarity(rows)
+    baseline = library.baseline(args.baseline, rows) if args.baseline else None
     if args.output:
-        if args.output.suffix.lower() != ".html":
-            raise ValueError("Comparison dashboard requires an .html output path")
-        write_text(
+        if args.output.suffix.lower() not in {".html", ".pdf"}:
+            raise ValueError("Comparison dashboard requires an .html or .pdf output path")
+        _dashboard(
             args.output,
-            figure_html(
-                "Historical flight comparison",
-                [library.figure(rows), library.comparison_figure(rows)],
-                f"{len(rows)} selected flights. Pooled profiles and clusters use comparable cohorts.",
-            ),
+            "Historical flight comparison",
+            [
+                library.figure(rows),
+                library.comparison_figure(rows),
+                collection_figure(fleet, similarity),
+            ]
+            + ([baseline_figure(baseline)] if baseline is not None else []),
+            f"{len(rows)} selected flights. Pooled profiles and clusters use comparable cohorts.",
         )
-    return {"flights": rows, "similarity": library.similarity(rows)}
+    return {
+        "flights": rows,
+        "similarity": similarity,
+        "fleet": fleet,
+        **({"baseline": baseline} if baseline is not None else {}),
+    }
 
 
 def run(args: argparse.Namespace) -> object:
     command = args.command
+    if command == "benchmark":
+        from .benchmark import benchmark as measure_flight
+
+        if args.output:
+            _distinct(args.output, args.input, args.model)
+            if args.output.suffix.lower() != ".json":
+                raise ValueError("Benchmark output requires a .json filename")
+        result = measure_flight(
+            args.input,
+            model_path=args.model,
+            repeat=args.repeat,
+            flight_id=args.flight_id,
+            source=args.source,
+            sheet=args.sheet,
+        )
+        if args.output:
+            write_text(args.output, _json(result))
+        return result
+    if command == "desktop":
+        from .desktop import launch
+
+        launch(args.directory, args.model)
+        return {"directory": str(args.directory)}
     if command == "generate":
         if args.output.suffix.lower() != ".json":
             raise ValueError("Synthetic flight output requires a .json filename")
@@ -169,7 +236,12 @@ def run(args: argparse.Namespace) -> object:
             duration_s=args.duration,
             step_s=args.step,
             anomalies=not args.clean,
-            event_count=args.events,
+            event_count=args.events if args.events is not None else 3,
+            climb_factor=args.climb_factor,
+            descent_factor=args.descent_factor,
+            injections=json.loads(args.injections.read_text(encoding="utf-8"))
+            if args.injections
+            else None,
             cruise_height_ft=args.cruise_height_ft,
             wind_kt=args.wind_kt,
             fuel_multiplier=args.fuel_multiplier,
@@ -196,16 +268,14 @@ def run(args: argparse.Namespace) -> object:
     if command == "performance":
         from .performance import benchmark_figures
 
-        if args.output.suffix.lower() != ".html":
-            raise ValueError("Model dashboard requires an .html output path")
+        if args.output.suffix.lower() not in {".html", ".pdf"}:
+            raise ValueError("Model dashboard requires an .html or .pdf output path")
         benchmark = json.loads(args.benchmark.read_text(encoding="utf-8"))
-        write_text(
+        _dashboard(
             args.output,
-            figure_html(
-                "Model evaluation",
-                benchmark_figures(benchmark),
-                f"Held-out {benchmark['dataset']} flights. Run settings and split membership are in the benchmark JSON.",
-            ),
+            "Model evaluation",
+            benchmark_figures(benchmark),
+            f"Held-out {benchmark['dataset']} flights. Run settings and split membership are in the benchmark JSON.",
         )
         return {"output": str(args.output)}
     if command in ("search", "compare"):
@@ -232,13 +302,20 @@ def run(args: argparse.Namespace) -> object:
     if command == "detect" and model is None:
         raise ValueError("detect requires --model from a completed training run")
     if command == "archive":
-        aligned, events = analyze(batch.frame, batch.flight_id, model)
-        return FlightLibrary(args.directory).add(
+        library = FlightLibrary(args.directory)
+        if model is None:
+            return library.add(batch)
+        aligned, events = analyze(
+            batch.frame, batch.flight_id, model, aircraft_type=batch.metadata.get("aircraft_type")
+        )
+        return library.add(
             batch,
             phases=aligned.phase,
             events=events if aligned.anomaly_score.notna().any() else None,
             scored=aligned.anomaly_score.notna(),
-            analysis_model=model_metadata(model, digest),
+            analysis_model=model_metadata(
+                model, digest, aircraft_type=batch.metadata.get("aircraft_type")
+            ),
         )
     report, aligned = analyze_flight(batch, model, artifact_sha256=digest)
     if command == "analyze":

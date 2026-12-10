@@ -3,13 +3,16 @@
 <title>Flight analysis | Flight Path Analyzer</title><style><!--STYLE--></style><script><!--PLOTLY--></script></head>
 <body><header><span class="brand">Flight Path Analyzer</span><span class="release">3.0 &nbsp; / &nbsp; Research workspace</span></header>
 <main><div class="top"><div><h1>Flight analysis</h1><div id="identity" class="sub"></div></div><div id="source" class="source"></div></div>
+<p id="transfer" class="transfer" hidden></p>
 <nav aria-label="Report sections"><button data-view="overview" class="active">Overview</button><button data-view="telemetry">Telemetry</button><button data-view="events">Anomaly events</button><button data-view="quality">Data &amp; methods</button></nav>
+<div class="controls filters"><label>Flight phase <select id="phase"></select></label> <span id="scope"></span><span id="view-range" hidden>Plot window <label>From (s) <input id="range-start" type="number" step="any"></label> <label>To (s) <input id="range-end" type="number" step="any"></label> <button id="range-apply">Apply</button> <button id="range-reset">Reset</button> <output id="range-message"></output></span></div>
 <section id="overview"><div id="metrics" class="metrics"></div>
-<div class="panel"><div class="panelhead"><h2>Flight trajectory</h2><div><label id="expected-path-control" hidden><input id="expected-path" type="checkbox"> Expected altitude</label> <label>Phase <select id="phase"></select></label></div></div><div id="path" class="path"></div>
+<div class="panel"><div class="panelhead"><h2>Flight trajectory</h2><div><label id="expected-path-control" hidden><input id="expected-path" type="checkbox"><span id="expected-path-label"> Expected trajectory</span></label></div></div><div id="path" class="path"></div>
 <div class="transport"><button id="play">Play</button><label for="clock">Recording time</label><input id="clock" type="range" min="0" step="1" value="0"><output id="clocktime"></output></div></div>
 <div class="panel"><h2>Flight phase timeline</h2><div id="timeline"></div></div>
+<div class="panel"><h2>Recording quality</h2><div id="quality-overview"></div></div>
 <div class="panel"><h2>Flight statistics</h2><div id="stats"></div></div></section>
-<section id="telemetry" hidden><div class="panel"><h2>Telemetry comparison</h2><div class="controls"><label>Measurement <select id="channel"></select></label><label>Compare with <select id="companion"></select></label><label>Phase <select id="signal-phase"></select></label><label><input id="smooth" type="checkbox"> 30 s trailing mean</label></div><div id="signals"></div></div></section>
+<section id="telemetry" hidden><div class="panel"><h2>Telemetry comparison</h2><div class="controls"><label>Measurement <select id="channel"></select></label><label>Compare with <select id="companion"></select></label><label><input id="smooth" type="checkbox"> 30 s trailing mean</label><label><input id="phase-bands" type="checkbox"> Phase bands</label><label><input id="reference" type="checkbox"> Observed 10th–90th percentiles</label></div><div id="signals"></div><button id="locate-time">Locate selected time on trajectory</button></div></section>
 <section id="events" hidden><div class="panel"><h2>Anomaly scores</h2><div id="scores"></div></div><div class="panel"><h2>Detected events</h2><div id="events-list"></div></div><div id="event-detail" class="panel" hidden></div></section>
 <section id="quality" hidden><div class="panel"><h2>Parameter correlations</h2><div id="correlations"></div></div><div class="panel"><h2>Dataset and processing</h2><div id="method"></div></div><div class="panel"><h2>Analysis limits</h2><ul id="limits"></ul></div></section>
 </main><script type="application/json" id="payload"><!--PAYLOAD--></script><script><!--SCRIPT--></script></body></html>

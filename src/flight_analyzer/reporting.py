@@ -14,10 +14,12 @@ import pandas as pd
 import plotly.graph_objects as go
 from plotly.offline import get_plotlyjs
 
+from .fuel import forecast_remaining as _forecast_remaining
 from .history import summarize_flight
-from .models import ModelBundle, analyze, future_rows
+from .models import ModelBundle, analyze, threshold_for
 from .output import write_text
 from .telemetry import CIRCULAR, UNITS, Flight
+from .trajectory import project_track
 
 
 def parameter_correlations(frame: pd.DataFrame) -> dict:
@@ -33,22 +35,12 @@ def parameter_correlations(frame: pd.DataFrame) -> dict:
     }
 
 
-def _forecast_remaining(flight: Flight, result: pd.DataFrame, horizon_s: float) -> None:
-    if flight.source != "synthetic" or not {"fuel_kg", "fuel_rate"} <= set(flight.frame):
-        return
-    origin, target = future_rows(flight.frame.time.to_numpy(), horizon_s)
-    mass = flight.frame.fuel_kg.to_numpy()
-    flow = flight.frame.fuel_rate.to_numpy()[origin]
-    predicted_flow = result.expected_fuel_rate.to_numpy()[target]
-    predicted_mass = mass[origin] - (flow + predicted_flow) * horizon_s / 7200
-    predicted_mass[(flow < 0) | (predicted_flow < 0) | (predicted_mass < 0)] = np.nan
-    expected = np.full(len(result), np.nan)
-    expected[target] = predicted_mass
-    result["expected_fuel_kg"] = expected
-    result["fuel_kg_residual"] = mass - expected
-
-
-def model_metadata(model: ModelBundle | None, artifact_sha256: str | None = None) -> dict:
+def model_metadata(
+    model: ModelBundle | None,
+    artifact_sha256: str | None = None,
+    *,
+    aircraft_type: str | None = None,
+) -> dict:
     info: dict[str, Any] = {
         "phase": "random_forest" if model else "rules",
         "detector": model.detector if model else None,
@@ -60,7 +52,11 @@ def model_metadata(model: ModelBundle | None, artifact_sha256: str | None = None
             seed=model.random_seed,
             window_s=model.window_s,
             forecast=model.forecast_method,
-            threshold=model.thresholds[model.detector],
+            threshold=threshold_for(model, model.detector, aircraft_type),
+            pooled_threshold=model.thresholds[model.detector],
+            calibration_profile=aircraft_type
+            if model.detector in getattr(model, "profile_thresholds", {}).get(aircraft_type, {})
+            else "pooled",
             sklearn_version=model.sklearn_version,
             training_source=getattr(model, "training_source", "synthetic"),
         )
@@ -69,29 +65,10 @@ def model_metadata(model: ModelBundle | None, artifact_sha256: str | None = None
     return info
 
 
-def analyze_flight(
-    flight: Flight, model: ModelBundle | None = None, *, artifact_sha256: str | None = None
-) -> tuple[dict, pd.DataFrame]:
-    info = model_metadata(model, artifact_sha256)
-    inference, events = analyze(flight.frame, flight.flight_id, model)
-    if "timestamp" in flight.frame:
-        timestamps = flight.frame.set_index("time").timestamp
-        for event in events:
-            event["start_utc"] = timestamps.loc[event["start_s"]].isoformat()
-            event["end_utc"] = timestamps.loc[event["end_s"]].isoformat()
-    if model:
-        _forecast_remaining(flight, inference, model.horizon_s)
-    scored = bool(inference.anomaly_score.notna().any())
-    summary = summarize_flight(
-        flight,
-        phases=inference.phase,
-        events=events if scored else None,
-        scored=inference.anomaly_score.notna(),
-        analysis_model=info,
-    )
+def telemetry_statistics(frame: pd.DataFrame) -> dict:
     stats = {}
-    for field in sorted((UNITS.keys() & set(flight.frame)) - {"time"}):
-        values = flight.frame[field].dropna()
+    for field in sorted((UNITS.keys() & set(frame)) - {"time"}):
+        values = frame[field].dropna()
         if not values.empty:
             stats[field] = dict(
                 unit=UNITS[field],
@@ -109,6 +86,37 @@ def analyze_flight(
                     stats[field]["circular_mean"] = (
                         angle % 360 if field in {"heading", "wind_direction"} else angle
                     )
+    return stats
+
+
+def analyze_flight(
+    flight: Flight, model: ModelBundle | None = None, *, artifact_sha256: str | None = None
+) -> tuple[dict, pd.DataFrame]:
+    info = model_metadata(
+        model, artifact_sha256, aircraft_type=flight.metadata.get("aircraft_type")
+    )
+    inference, events = analyze(
+        flight.frame, flight.flight_id, model, aircraft_type=flight.metadata.get("aircraft_type")
+    )
+    if "timestamp" in flight.frame:
+        timestamps = flight.frame.set_index("time").timestamp
+        for event in events:
+            event["start_utc"] = timestamps.loc[event["start_s"]].isoformat()
+            event["end_utc"] = timestamps.loc[event["end_s"]].isoformat()
+    if model:
+        _forecast_remaining(flight, inference, model.horizon_s)
+        inference = inference.join(project_track(flight.frame, model.horizon_s))
+        info["horizontal_forecast"] = (
+            "Spherical constant ground track and speed from the last two fixes"
+        )
+    scored = bool(inference.anomaly_score.notna().any())
+    summary = summarize_flight(
+        flight,
+        phases=inference.phase,
+        events=events if scored else None,
+        scored=inference.anomaly_score.notna(),
+        analysis_model=info,
+    )
     report = {
         "application_version": version("flight-path-analyzer"),
         "flight_id": flight.flight_id,
@@ -116,7 +124,11 @@ def analyze_flight(
         "metadata": flight.metadata,
         "quality": flight.quality,
         "summary": summary,
-        "telemetry_statistics": stats,
+        "telemetry_statistics": telemetry_statistics(flight.frame),
+        "phase_statistics": {
+            str(phase): telemetry_statistics(flight.frame.loc[indices])
+            for phase, indices in inference.groupby("phase").groups.items()
+        },
         "correlations": parameter_correlations(flight.frame),
         "model": info,
         "events": events,
@@ -128,6 +140,12 @@ def analyze_flight(
             "Training provenance and evaluation coverage determine where a model can be interpreted.",
         ],
     }
+    if model and info["training_source"] != flight.source:
+        report["transfer_note"] = (
+            f"This flight is marked {flight.source}. The model was trained on {info['training_source']} data. "
+            "Phase accuracy, alert thresholds and forecast intervals can change across aircraft and instruments."
+        )
+        report["limitations"].append(report["transfer_note"])
     return report, inference
 
 
@@ -194,6 +212,11 @@ def figure_html(title: str, figures: list[go.Figure], detail: str) -> str:
 
 def export_report(flight: Flight, report: dict, inference: pd.DataFrame, output: Path) -> None:
     suffix = output.suffix.lower()
+    if suffix == ".pdf":
+        from .pdf_export import export_pdf
+
+        export_pdf(report_html(flight, report, inference), output)
+        return
     if suffix == ".html":
         content = report_html(flight, report, inference)
     elif suffix == ".json":
@@ -215,5 +238,5 @@ def export_report(flight: Flight, report: dict, inference: pd.DataFrame, output:
             index=False, lineterminator="\n"
         )
     else:
-        raise ValueError("Report output must end in .html, .csv or .json")
+        raise ValueError("Report output must end in .html, .csv, .json or .pdf")
     write_text(output, content)
