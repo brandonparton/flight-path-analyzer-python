@@ -65,6 +65,8 @@ Validation selected a minimum leaf size of three and zero seconds of confirmatio
 
 The phase z-score produced point precision 0.808, recall 0.360, PR AUC 0.633 and ROC AUC 0.892. Median delay on detected injections was zero sampled seconds. The profile-specific cutoffs flagged 27/42 events at 2.58 false alerts per hour. The pooled cutoff applied to the **same scores** flagged 30/42 at 3.29 false alerts per hour. These thresholds trade event sensitivity for fewer false alarms. The profile-specific detector found 19/21 trainer events and 8/21 commuter events. It detected one of four pitch excursions, zero of four drifts and all six airspeed oscillations. The largest standardized contributing features and their learned reference values are available within each event. Such associations describe evidence within a recording and do not establish the cause of a fault.
 
+The separate rolling-threshold study tested a local phase-aware reference on two further synthetic cohorts. It overlapped 22/42 mixed injections versus 30/42 for the frozen phase z-score. On a distinct sustained-change challenge it raised fresh alerts on 8/16 airspeed drifts and 5/16 pitch excursions, compared with 7/16 and 2/16 for the frozen detector. Its false-alert frequency rose from 2.88 to 3.75 events/hour on that challenge. [Study design, coverage and event delays](rolling-detector.md)
+
 ### Expected telemetry
 
 Validation selected the regression tree for each five-second target. Interval coverage below is the fraction of scored test observations falling inside the corresponding symmetric validation interval.

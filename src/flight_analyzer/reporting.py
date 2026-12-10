@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 from importlib.metadata import version
@@ -18,6 +19,7 @@ from .fuel import forecast_remaining as _forecast_remaining
 from .history import summarize_flight
 from .models import ModelBundle, analyze, threshold_for
 from .output import write_text
+from .rolling_detector import RollingCalibration, analyze_rolling
 from .telemetry import CIRCULAR, UNITS, Flight
 from .trajectory import project_track
 
@@ -60,6 +62,8 @@ def model_metadata(
             sklearn_version=model.sklearn_version,
             training_source=getattr(model, "training_source", "synthetic"),
         )
+    if model is None:
+        info["phase_rules_version"] = 1
     if artifact_sha256 is not None:
         info["artifact_sha256"] = artifact_sha256
     return info
@@ -89,15 +93,49 @@ def telemetry_statistics(frame: pd.DataFrame) -> dict:
     return stats
 
 
-def analyze_flight(
-    flight: Flight, model: ModelBundle | None = None, *, artifact_sha256: str | None = None
-) -> tuple[dict, pd.DataFrame]:
+def infer_recording(
+    flight: Flight,
+    model: ModelBundle | None,
+    artifact_sha256: str | None,
+    rolling: RollingCalibration | None,
+):
     info = model_metadata(
         model, artifact_sha256, aircraft_type=flight.metadata.get("aircraft_type")
     )
     inference, events = analyze(
         flight.frame, flight.flight_id, model, aircraft_type=flight.metadata.get("aircraft_type")
     )
+    if rolling is not None:
+        if rolling.phase_model_sha256 != artifact_sha256 or (
+            model is not None and artifact_sha256 is None
+        ):
+            raise ValueError("Rolling calibration requires matching phase model identity")
+        scored, events = analyze_rolling(flight.frame, flight.flight_id, inference.phase, rolling)
+        inference = inference.drop(columns=inference.columns.intersection(scored.columns)).join(scored)
+        spec = rolling.as_dict()
+        signature = hashlib.sha256(
+            json.dumps(spec, sort_keys=True, allow_nan=False).encode()
+        ).hexdigest()
+        for field in ("calibration_profile", "pooled_threshold"):
+            info.pop(field, None)
+        info.update(
+            detector="rolling_iqr",
+            threshold=rolling.threshold,
+            rolling_calibration=spec,
+            detector_signature=signature,
+            threshold_source=getattr(rolling, "source", "unknown"),
+        )
+    return info, inference, events
+
+
+def analyze_flight(
+    flight: Flight,
+    model: ModelBundle | None = None,
+    *,
+    artifact_sha256: str | None = None,
+    rolling: RollingCalibration | None = None,
+) -> tuple[dict, pd.DataFrame]:
+    info, inference, events = infer_recording(flight, model, artifact_sha256, rolling)
     if "timestamp" in flight.frame:
         timestamps = flight.frame.set_index("time").timestamp
         for event in events:
@@ -146,6 +184,10 @@ def analyze_flight(
             "Phase accuracy, alert thresholds and forecast intervals can change across aircraft and instruments."
         )
         report["limitations"].append(report["transfer_note"])
+    if rolling is not None and info["threshold_source"] != flight.source:
+        note = f"Rolling threshold calibration used {info['threshold_source']} data. Phase continuity and cadence determine score availability."
+        report["limits_for_rolling"] = note
+        report["limitations"].append(note)
     return report, inference
 
 

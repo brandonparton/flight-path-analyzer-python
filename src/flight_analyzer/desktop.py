@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .history import FlightLibrary
+from .simulation import PHASES
 
 
 class Workspace:
@@ -41,7 +42,9 @@ class Workspace:
             "report", str(self.library.directory / row["archive"]), str(output), *self.model_args()
         )
 
-    def compare(self, ids: list[str], output: Path, baseline: str | None = None) -> None:
+    def compare(
+        self, ids: list[str], output: Path, baseline: str | None = None, phase: str | None = None
+    ) -> None:
         args = [item for fid in ids for item in ("--flight-id", fid)]
         if not ids:
             raise ValueError("Select at least one flight")
@@ -52,6 +55,7 @@ class Workspace:
             "--output",
             str(output),
             *(["--baseline", baseline] if baseline else []),
+            *(["--phase", phase] if phase else []),
         )
 
     def new_output(self) -> Path:
@@ -87,10 +91,19 @@ def launch(directory: Path, model: Path | None = None) -> None:
     bar = ttk.Frame(content)
     bar.pack(fill="x", pady=12)
     query = tk.StringVar()
+    phase_filter = tk.StringVar(value="All phases")
     status = tk.StringVar()
     model_name = tk.StringVar(value=f"Model: {model.name}" if model else "Phase rules")
     ttk.Label(bar, text="Filter flights").pack(side="left")
     ttk.Entry(bar, textvariable=query, width=34).pack(side="left", padx=6)
+    ttk.Label(bar, text="Phase").pack(side="left")
+    ttk.Combobox(
+        bar,
+        textvariable=phase_filter,
+        state="readonly",
+        values=("All phases", *PHASES, "unknown", "unobserved"),
+        width=14,
+    ).pack(side="left", padx=6)
     ttk.Label(bar, textvariable=model_name).pack(side="right")
     grid = ttk.Frame(content)
     grid.pack(fill="both", expand=True)
@@ -116,7 +129,9 @@ def launch(directory: Path, model: Path | None = None) -> None:
 
     def refresh(*_):
         selected = tree.selection()
-        rows = workspace.library.search()
+        rows = workspace.library.search(
+            phase=None if phase_filter.get() == "All phases" else phase_filter.get()
+        )
         tree.delete(*tree.get_children())
         for row in rows:
             if (
@@ -252,10 +267,11 @@ def launch(directory: Path, model: Path | None = None) -> None:
         if len(ids) == 1:
             baseline = ids[0]
             ids = list(tree.get_children())
+        phase = phase_filter.get() if phase_filter.get() != "All phases" else None
         output = workspace.new_output()
         task(
             "Comparing historical flights…",
-            lambda: workspace.compare(ids, output, baseline),
+            lambda: workspace.compare(ids, output, baseline, phase),
             output,
         )
 
@@ -285,6 +301,7 @@ def launch(directory: Path, model: Path | None = None) -> None:
     tree.bind("<Double-1>", lambda _: report())
     tree.bind("<Return>", lambda _: report())
     query.trace_add("write", refresh)
+    phase_filter.trace_add("write", refresh)
     refresh()
     try:
         root.mainloop()

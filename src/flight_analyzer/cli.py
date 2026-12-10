@@ -12,9 +12,9 @@ from typing import Any
 
 from .evaluation import evaluate_saved, run_experiment
 from .history import FlightLibrary
-from .models import analyze, load_model
+from .models import load_model
 from .output import write_text
-from .reporting import analyze_flight, export_report, figure_html, model_metadata
+from .reporting import analyze_flight, export_report, figure_html, infer_recording
 from .simulation import PROFILES, ROUTES, generate_flight
 from .telemetry import load_flight, save_parquet
 
@@ -84,6 +84,11 @@ def parser() -> argparse.ArgumentParser:
         sub = commands.add_parser(name, help=help_text)
         _input(sub)
         _model_option(sub)
+        sub.add_argument(
+            "--rolling-calibration",
+            type=Path,
+            help="Use fixed phase-aware rolling thresholds calibrated for this phase model or rules",
+        )
         if name == "report":
             sub.add_argument("output", type=Path)
             sub.add_argument(
@@ -172,10 +177,11 @@ def _collection(args: argparse.Namespace) -> object:
         selected = library.compare(args.flight_id)
         visible = {row["flight_id"] for row in rows}
         rows = [row for row in selected if row["flight_id"] in visible]
-    from .fleet_plots import baseline_figure, collection_figure
+    from .fleet_plots import baseline_figure, collection_figure, phase_comparison_figure
 
     fleet = library.fleet(rows)
     similarity = library.similarity(rows)
+    phase_comparison = library.phase_comparison(rows, args.phase) if args.phase else None
     baseline = library.baseline(args.baseline, rows) if args.baseline else None
     if args.output:
         if args.output.suffix.lower() not in {".html", ".pdf"}:
@@ -188,13 +194,15 @@ def _collection(args: argparse.Namespace) -> object:
                 library.comparison_figure(rows),
                 collection_figure(fleet, similarity),
             ]
-            + ([baseline_figure(baseline)] if baseline is not None else []),
+            + ([baseline_figure(baseline)] if baseline is not None else [])
+            + ([phase_comparison_figure(phase_comparison)] if phase_comparison is not None else []),
             f"{len(rows)} selected flights. Pooled profiles and clusters use comparable cohorts.",
         )
     return {
         "flights": rows,
         "similarity": similarity,
         "fleet": fleet,
+        **({"phase_comparison": phase_comparison} if phase_comparison is not None else {}),
         **({"baseline": baseline} if baseline is not None else {}),
     }
 
@@ -299,30 +307,31 @@ def run(args: argparse.Namespace) -> object:
     if args.model:
         with args.model.open("rb") as stream:
             digest = hashlib.file_digest(stream, "sha256").hexdigest()
-    if command == "detect" and model is None:
-        raise ValueError("detect requires --model from a completed training run")
+    rolling = None
+    if args.rolling_calibration:
+        from .rolling_detector import load_calibration
+
+        rolling = load_calibration(args.rolling_calibration, phase_model_sha256=digest)
+    if command == "detect" and model is None and rolling is None:
+        raise ValueError("detect requires --model or a rules-based --rolling-calibration")
     if command == "archive":
         library = FlightLibrary(args.directory)
-        if model is None:
+        if model is None and rolling is None:
             return library.add(batch)
-        aligned, events = analyze(
-            batch.frame, batch.flight_id, model, aircraft_type=batch.metadata.get("aircraft_type")
-        )
+        info, aligned, events = infer_recording(batch, model, digest, rolling)
         return library.add(
             batch,
             phases=aligned.phase,
             events=events if aligned.anomaly_score.notna().any() else None,
             scored=aligned.anomaly_score.notna(),
-            analysis_model=model_metadata(
-                model, digest, aircraft_type=batch.metadata.get("aircraft_type")
-            ),
+            analysis_model=info,
         )
-    report, aligned = analyze_flight(batch, model, artifact_sha256=digest)
+    report, aligned = analyze_flight(batch, model, artifact_sha256=digest, rolling=rolling)
     if command == "analyze":
         return report
     if command == "detect":
         return {k: report[k] for k in ("flight_id", "source", "model", "scored_rows", "events")}
-    _distinct(args.output, args.input, args.model)
+    _distinct(args.output, args.input, args.model, args.rolling_calibration)
     export_report(batch, report, aligned, args.output)
     return {"flight_id": batch.flight_id, "output": str(args.output)}
 

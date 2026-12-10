@@ -27,6 +27,9 @@ def test_generate_validate_archive_search_and_compare(tmp_path, capsys):
     output = tmp_path / "comparison.html"
     assert main(["compare", library, "--output", str(output)]) == 0
     assert "Historical flight comparison" in output.read_text(encoding="utf-8")
+    capsys.readouterr()
+    assert main(["compare", library, "--phase", "climb"]) == 0
+    assert json.loads(capsys.readouterr().out)["phase_comparison"]["phase"] == "climb"
     assert main(["compare", library, "--flight-id", "nonexistent"]) == 1
 
 
