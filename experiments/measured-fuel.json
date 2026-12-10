@@ -1,0 +1,748 @@
+{
+  "protocol_version": 1,
+  "environment": {
+    "python": "3.14.7",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "pyarrow": "26.0.1",
+    "scikit-learn": "1.10.0"
+  },
+  "cirrus": {
+    "flight_id": "captain-sr22t-smo-smx-20260311",
+    "metadata": {
+      "aircraft_type": "Cirrus SR22T",
+      "route": "KSMO-KSMX",
+      "source_url": "https://raw.githubusercontent.com/captainkw/captain-dataset/fbc8303d6ce15a0006b87be1928a59f6b1e376a7/flight_dataset/SMO-SMX-full-flight-garmin-perspective-raw-3-11-2026.csv",
+      "attribution": "Captain Flight Dataset, Kuangwei Hwang",
+      "source_license": "MIT",
+      "source_license_url": "https://github.com/captainkw/captain-dataset/blob/fbc8303d6ce15a0006b87be1928a59f6b1e376a7/LICENSE",
+      "source_license_notice": "MIT License\n\nCopyright (c) 2026 Kuangwei Hwang\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this dataset and associated documentation files (the \"Dataset\"), to deal\nin the Dataset without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Dataset, and to permit persons to whom the Dataset is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Dataset.\n\nTHE DATASET IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE DATASET OR THE USE OR OTHER DEALINGS IN THE\nDATASET.\n",
+      "altitude_reference": "Garmin AltMSL, ft MSL",
+      "airspeed_reference": "true",
+      "raw_sha256": "2f226eaf006c31a16ae48fe54fe8a580641cfac0fbaa2e72a7364486d0511354",
+      "source_rows": 4065,
+      "duplicate_source_lines": [
+        6
+      ],
+      "partial_source_lines": [
+        4068
+      ],
+      "missing_fuel_channels": [],
+      "fuel_volume_reference": "Recorder gallons (gals, gph), no density or volume conversion",
+      "provenance": {
+        "fuel_left_gal": "measured",
+        "fuel_right_gal": "measured",
+        "fuel_flow_gph": "measured",
+        "latitude": "measured",
+        "longitude": "measured",
+        "altitude": "measured",
+        "ground_speed": "measured",
+        "airspeed": "measured",
+        "vertical_speed": "measured",
+        "heading": "measured",
+        "pitch": "measured",
+        "roll": "measured",
+        "engine_rpm": "measured",
+        "temperature": "measured",
+        "timestamp": "measured",
+        "time": "calculated"
+      },
+      "processing": [
+        "Removed adjacent identical full records; padded absent trailing fields with null"
+      ],
+      "units": {
+        "fuel_left_gal": "gal",
+        "fuel_right_gal": "gal",
+        "fuel_flow_gph": "gal/h",
+        "latitude": "deg",
+        "longitude": "deg",
+        "altitude": "ft",
+        "ground_speed": "kt",
+        "airspeed": "kt",
+        "vertical_speed": "ft/min",
+        "heading": "deg",
+        "pitch": "deg",
+        "roll": "deg",
+        "engine_rpm": "rpm",
+        "temperature": "\u00b0C",
+        "time": "s"
+      }
+    },
+    "normalized_rows": 4064,
+    "phase_source": "rule_phases, estimated from telemetry",
+    "instrumentation": "Recorded flow and tank indications; transducer provenance, calibration, fuel grade, density and gallon convention undocumented",
+    "analysis": {
+      "volume_unit": "gal",
+      "rate_unit": "gal/h",
+      "max_gap_s": 3.0,
+      "window_s": 300.0,
+      "totals": {
+        "duration_s": 4220.0,
+        "interval_count": 4063,
+        "flow_coverage_s": 4219.0,
+        "flow_burn_gal": 14.455345833333332,
+        "mean_flow_gph": 12.334497511258592,
+        "tank_coverage_s": 4219.0,
+        "signed_tank_decrease_gal": 12.43,
+        "paired_coverage_s": 4219.0,
+        "paired_flow_burn_gal": 14.455345833333332,
+        "paired_tank_decrease_gal": 12.43,
+        "flow_minus_tank_gal": 2.025345833333333
+      },
+      "by_phase": {
+        "cruise": {
+          "duration_s": 1471.0,
+          "interval_count": 1425,
+          "flow_coverage_s": 1471.0,
+          "flow_burn_gal": 5.428875,
+          "mean_flow_gph": 13.286165873555403,
+          "tank_coverage_s": 1471.0,
+          "signed_tank_decrease_gal": -0.07000000000000739,
+          "paired_coverage_s": 1471.0,
+          "paired_flow_burn_gal": 5.428875,
+          "paired_tank_decrease_gal": -0.07000000000000739,
+          "flow_minus_tank_gal": 5.498875000000007
+        },
+        "ground": {
+          "duration_s": 870.0,
+          "interval_count": 834,
+          "flow_coverage_s": 869.0,
+          "flow_burn_gal": 0.8281166666666666,
+          "mean_flow_gph": 3.430632911392405,
+          "tank_coverage_s": 869.0,
+          "signed_tank_decrease_gal": 1.000000000000007,
+          "paired_coverage_s": 869.0,
+          "paired_flow_burn_gal": 0.8281166666666666,
+          "paired_tank_decrease_gal": 1.000000000000007,
+          "flow_minus_tank_gal": -0.17188333333333983
+        },
+        "climb": {
+          "duration_s": 1094.0,
+          "interval_count": 1056,
+          "flow_coverage_s": 1094.0,
+          "flow_burn_gal": 5.355219444444444,
+          "mean_flow_gph": 17.622294332723946,
+          "tank_coverage_s": 1094.0,
+          "signed_tank_decrease_gal": 3.2099999999999866,
+          "paired_coverage_s": 1094.0,
+          "paired_flow_burn_gal": 5.355219444444444,
+          "paired_tank_decrease_gal": 3.2099999999999866,
+          "flow_minus_tank_gal": 2.1452194444444577
+        },
+        "descent": {
+          "duration_s": 785.0,
+          "interval_count": 748,
+          "flow_coverage_s": 785.0,
+          "flow_burn_gal": 2.8431347222222225,
+          "mean_flow_gph": 13.038579617834397,
+          "tank_coverage_s": 785.0,
+          "signed_tank_decrease_gal": 8.290000000000013,
+          "paired_coverage_s": 785.0,
+          "paired_flow_burn_gal": 2.8431347222222225,
+          "paired_tank_decrease_gal": 8.290000000000013,
+          "flow_minus_tank_gal": -5.44686527777779
+        }
+      },
+      "windows": [
+        {
+          "start_s": 0.0,
+          "end_s": 300.0,
+          "duration_s": 300.0,
+          "interval_count": 286,
+          "flow_coverage_s": 300.0,
+          "flow_burn_gal": 0.24927222222222223,
+          "mean_flow_gph": 2.9912666666666667,
+          "tank_coverage_s": 300.0,
+          "signed_tank_decrease_gal": 1.0699999999999932,
+          "paired_coverage_s": 300.0,
+          "paired_flow_burn_gal": 0.24927222222222223,
+          "paired_tank_decrease_gal": 1.0699999999999932,
+          "flow_minus_tank_gal": -0.8207277777777712
+        },
+        {
+          "start_s": 300.0,
+          "end_s": 600.0,
+          "duration_s": 300.0,
+          "interval_count": 291,
+          "flow_coverage_s": 300.0,
+          "flow_burn_gal": 0.3139138888888889,
+          "mean_flow_gph": 3.7669666666666664,
+          "tank_coverage_s": 300.0,
+          "signed_tank_decrease_gal": -2.6899999999999977,
+          "paired_coverage_s": 300.0,
+          "paired_flow_burn_gal": 0.3139138888888889,
+          "paired_tank_decrease_gal": -2.6899999999999977,
+          "flow_minus_tank_gal": 3.0039138888888868
+        },
+        {
+          "start_s": 600.0,
+          "end_s": 900.0,
+          "duration_s": 300.0,
+          "interval_count": 285,
+          "flow_coverage_s": 300.0,
+          "flow_burn_gal": 0.8192999999999999,
+          "mean_flow_gph": 9.831599999999998,
+          "tank_coverage_s": 300.0,
+          "signed_tank_decrease_gal": 5.090000000000003,
+          "paired_coverage_s": 300.0,
+          "paired_flow_burn_gal": 0.8192999999999999,
+          "paired_tank_decrease_gal": 5.090000000000003,
+          "flow_minus_tank_gal": -4.270700000000002
+        },
+        {
+          "start_s": 900.0,
+          "end_s": 1200.0,
+          "duration_s": 300.0,
+          "interval_count": 282,
+          "flow_coverage_s": 300.0,
+          "flow_burn_gal": 1.683361111111111,
+          "mean_flow_gph": 20.200333333333333,
+          "tank_coverage_s": 300.0,
+          "signed_tank_decrease_gal": 1.6299999999999955,
+          "paired_coverage_s": 300.0,
+          "paired_flow_burn_gal": 1.683361111111111,
+          "paired_tank_decrease_gal": 1.6299999999999955,
+          "flow_minus_tank_gal": 0.05336111111111558
+        },
+        {
+          "start_s": 1200.0,
+          "end_s": 1500.0,
+          "duration_s": 300.0,
+          "interval_count": 282,
+          "flow_coverage_s": 300.0,
+          "flow_burn_gal": 1.3081416666666668,
+          "mean_flow_gph": 15.697700000000001,
+          "tank_coverage_s": 300.0,
+          "signed_tank_decrease_gal": 7.105427357601002e-15,
+          "paired_coverage_s": 300.0,
+          "paired_flow_burn_gal": 1.3081416666666668,
+          "paired_tank_decrease_gal": 7.105427357601002e-15,
+          "flow_minus_tank_gal": 1.3081416666666597
+        },
+        {
+          "start_s": 1500.0,
+          "end_s": 1800.0,
+          "duration_s": 300.0,
+          "interval_count": 289,
+          "flow_coverage_s": 300.0,
+          "flow_burn_gal": 1.2800986111111112,
+          "mean_flow_gph": 15.361183333333335,
+          "tank_coverage_s": 300.0,
+          "signed_tank_decrease_gal": 0.19999999999999574,
+          "paired_coverage_s": 300.0,
+          "paired_flow_burn_gal": 1.2800986111111112,
+          "paired_tank_decrease_gal": 0.19999999999999574,
+          "flow_minus_tank_gal": 1.0800986111111155
+        },
+        {
+          "start_s": 1800.0,
+          "end_s": 2100.0,
+          "duration_s": 300.0,
+          "interval_count": 293,
+          "flow_coverage_s": 300.0,
+          "flow_burn_gal": 1.2820069444444444,
+          "mean_flow_gph": 15.384083333333331,
+          "tank_coverage_s": 300.0,
+          "signed_tank_decrease_gal": -0.030000000000001137,
+          "paired_coverage_s": 300.0,
+          "paired_flow_burn_gal": 1.2820069444444444,
+          "paired_tank_decrease_gal": -0.030000000000001137,
+          "flow_minus_tank_gal": 1.3120069444444455
+        },
+        {
+          "start_s": 2100.0,
+          "end_s": 2400.0,
+          "duration_s": 300.0,
+          "interval_count": 299,
+          "flow_coverage_s": 300.0,
+          "flow_burn_gal": 1.3209277777777777,
+          "mean_flow_gph": 15.851133333333333,
+          "tank_coverage_s": 300.0,
+          "signed_tank_decrease_gal": -0.030000000000001137,
+          "paired_coverage_s": 300.0,
+          "paired_flow_burn_gal": 1.3209277777777777,
+          "paired_tank_decrease_gal": -0.030000000000001137,
+          "flow_minus_tank_gal": 1.350927777777779
+        },
+        {
+          "start_s": 2400.0,
+          "end_s": 2700.0,
+          "duration_s": 300.0,
+          "interval_count": 298,
+          "flow_coverage_s": 300.0,
+          "flow_burn_gal": 1.3366180555555554,
+          "mean_flow_gph": 16.039416666666664,
+          "tank_coverage_s": 300.0,
+          "signed_tank_decrease_gal": -0.1700000000000017,
+          "paired_coverage_s": 300.0,
+          "paired_flow_burn_gal": 1.3366180555555554,
+          "paired_tank_decrease_gal": -0.1700000000000017,
+          "flow_minus_tank_gal": 1.5066180555555573
+        },
+        {
+          "start_s": 2700.0,
+          "end_s": 3000.0,
+          "duration_s": 300.0,
+          "interval_count": 291,
+          "flow_coverage_s": 300.0,
+          "flow_burn_gal": 1.3412875,
+          "mean_flow_gph": 16.09545,
+          "tank_coverage_s": 300.0,
+          "signed_tank_decrease_gal": 0.04000000000000625,
+          "paired_coverage_s": 300.0,
+          "paired_flow_burn_gal": 1.3412875,
+          "paired_tank_decrease_gal": 0.04000000000000625,
+          "flow_minus_tank_gal": 1.301287499999994
+        },
+        {
+          "start_s": 3000.0,
+          "end_s": 3300.0,
+          "duration_s": 300.0,
+          "interval_count": 285,
+          "flow_coverage_s": 300.0,
+          "flow_burn_gal": 1.242075,
+          "mean_flow_gph": 14.904900000000001,
+          "tank_coverage_s": 300.0,
+          "signed_tank_decrease_gal": 2.030000000000001,
+          "paired_coverage_s": 300.0,
+          "paired_flow_burn_gal": 1.242075,
+          "paired_tank_decrease_gal": 2.030000000000001,
+          "flow_minus_tank_gal": -0.7879250000000011
+        },
+        {
+          "start_s": 3300.0,
+          "end_s": 3600.0,
+          "duration_s": 300.0,
+          "interval_count": 287,
+          "flow_coverage_s": 300.0,
+          "flow_burn_gal": 1.130123611111111,
+          "mean_flow_gph": 13.561483333333332,
+          "tank_coverage_s": 300.0,
+          "signed_tank_decrease_gal": 1.1799999999999926,
+          "paired_coverage_s": 300.0,
+          "paired_flow_burn_gal": 1.130123611111111,
+          "paired_tank_decrease_gal": 1.1799999999999926,
+          "flow_minus_tank_gal": -0.04987638888888141
+        },
+        {
+          "start_s": 3600.0,
+          "end_s": 3900.0,
+          "duration_s": 300.0,
+          "interval_count": 286,
+          "flow_coverage_s": 300.0,
+          "flow_burn_gal": 0.9136291666666667,
+          "mean_flow_gph": 10.96355,
+          "tank_coverage_s": 300.0,
+          "signed_tank_decrease_gal": 4.990000000000009,
+          "paired_coverage_s": 300.0,
+          "paired_flow_burn_gal": 0.9136291666666667,
+          "paired_tank_decrease_gal": 4.990000000000009,
+          "flow_minus_tank_gal": -4.076370833333343
+        },
+        {
+          "start_s": 3900.0,
+          "end_s": 4200.0,
+          "duration_s": 300.0,
+          "interval_count": 290,
+          "flow_coverage_s": 300.0,
+          "flow_burn_gal": 0.22307222222222223,
+          "mean_flow_gph": 2.6768666666666667,
+          "tank_coverage_s": 300.0,
+          "signed_tank_decrease_gal": -0.3200000000000074,
+          "paired_coverage_s": 300.0,
+          "paired_flow_burn_gal": 0.22307222222222223,
+          "paired_tank_decrease_gal": -0.3200000000000074,
+          "flow_minus_tank_gal": 0.5430722222222295
+        },
+        {
+          "start_s": 4200.0,
+          "end_s": 4220.0,
+          "duration_s": 20.0,
+          "interval_count": 19,
+          "flow_coverage_s": 19.0,
+          "flow_burn_gal": 0.011518055555555556,
+          "mean_flow_gph": 2.1823684210526317,
+          "tank_coverage_s": 19.0,
+          "signed_tank_decrease_gal": -0.5599999999999952,
+          "paired_coverage_s": 19.0,
+          "paired_flow_burn_gal": 0.011518055555555556,
+          "paired_tank_decrease_gal": -0.5599999999999952,
+          "flow_minus_tank_gal": 0.5715180555555507
+        }
+      ]
+    }
+  },
+  "public_intervals": {
+    "source_doi": "10.5281/zenodo.19184662",
+    "attribution": "Junzi Sun, Enrico Spinielli and Martin Strohmeier (2026), Aircraft Fuel Burn Estimation Data Challenge",
+    "license": "CC BY 4.0",
+    "source_files_sha256": {
+      "flightlist_final": "4d67d4bd88081a9986c9327636467c2e99c7d6d6eafe070b0516a54cc2c64990",
+      "flightlist_rank": "ce2807ad8adf8212c068eb6a1d73b3480a174ac6a167dab93d0bed4d356ceaaf",
+      "flightlist_train": "70d4fbf0824e54a8657d3a87002a7dda98469dfd02c6c05bb2fdbdc83e5b5387",
+      "fuel_final": "87fda164e39ba7faa7ae7e2ac39f7f7fd01fdb61f13d5af4edfa4f6b08be24f4",
+      "fuel_rank": "25ac3903b7df7f97fd1dd1729a9383741422320bace33967aa7c8d23ec7edca4",
+      "fuel_train": "c7f22a18659db2e3d47948ccde0c6ff2aa350db56aa0c987114d175ce411170d"
+    },
+    "partitions": {
+      "train": {
+        "source_intervals": 131530,
+        "source_flights": 11037,
+        "below_5_min": 48856,
+        "above_60_min": 0,
+        "start_before_takeoff": 2375,
+        "boundary_flights_purged": 8,
+        "boundary_intervals_purged": 96,
+        "eligible_intervals": 81922,
+        "eligible_flights": 10736,
+        "aircraft_types": 25,
+        "first_start_utc": "2025-04-12T21:30:33.782000+00:00",
+        "last_end_utc": "2025-08-13T21:38:38.888000+00:00"
+      },
+      "rank": {
+        "source_intervals": 24289,
+        "source_flights": 1888,
+        "below_5_min": 10549,
+        "above_60_min": 0,
+        "start_before_takeoff": 98,
+        "boundary_flights_purged": 0,
+        "boundary_intervals_purged": 0,
+        "eligible_intervals": 13680,
+        "eligible_flights": 1825,
+        "aircraft_types": 19,
+        "first_start_utc": "2025-09-01T01:46:55.043000+00:00",
+        "last_end_utc": "2025-09-27T01:33:19.279000+00:00"
+      },
+      "final": {
+        "source_intervals": 37456,
+        "source_flights": 2836,
+        "below_5_min": 17318,
+        "above_60_min": 0,
+        "start_before_takeoff": 226,
+        "boundary_flights_purged": 0,
+        "boundary_intervals_purged": 0,
+        "eligible_intervals": 20034,
+        "eligible_flights": 2703,
+        "aircraft_types": 20,
+        "first_start_utc": "2025-10-01T03:46:54.761000+00:00",
+        "last_end_utc": "2025-10-31T23:57:49.145000+00:00"
+      }
+    },
+    "target": "Released interval fuel burn (kg) derived from ACARS fuel-on-board reports",
+    "covariates": [
+      "aircraft_type",
+      "elapsed_min_since_takeoff",
+      "requested_horizon_min"
+    ],
+    "validation": {
+      "global_rate": {
+        "intervals": 13680,
+        "flights": 1825,
+        "mae_kg": 394.7205459720351,
+        "rmse_kg": 648.1185929664537,
+        "mean_error_kg": 68.56156886177291
+      },
+      "aircraft_rate": {
+        "intervals": 13680,
+        "flights": 1825,
+        "mae_kg": 128.09044793375722,
+        "rmse_kg": 314.4981685694451,
+        "mean_error_kg": -9.4769638125457
+      },
+      "aircraft_elapsed_rate": {
+        "intervals": 13680,
+        "flights": 1825,
+        "mae_kg": 116.3918763128865,
+        "rmse_kg": 315.64227533243024,
+        "mean_error_kg": -12.550435960498362
+      },
+      "gradient_boosting": {
+        "intervals": 13680,
+        "flights": 1825,
+        "mae_kg": 115.47142659512811,
+        "rmse_kg": 304.86587962223814,
+        "mean_error_kg": -8.257586915968133
+      }
+    },
+    "selected_by_validation_rmse": "gradient_boosting",
+    "final": {
+      "global_rate": {
+        "intervals": 20034,
+        "flights": 2703,
+        "mae_kg": 399.63097366041274,
+        "rmse_kg": 671.5614644598339,
+        "mean_error_kg": 55.97228340024369
+      },
+      "aircraft_rate": {
+        "intervals": 20034,
+        "flights": 2703,
+        "mae_kg": 127.30605405430657,
+        "rmse_kg": 320.9790146928007,
+        "mean_error_kg": -15.059305404629129
+      },
+      "aircraft_elapsed_rate": {
+        "intervals": 20034,
+        "flights": 2703,
+        "mae_kg": 113.25817839617775,
+        "rmse_kg": 308.154085274153,
+        "mean_error_kg": -20.42277027089293
+      },
+      "gradient_boosting": {
+        "intervals": 20034,
+        "flights": 2703,
+        "mae_kg": 112.61025890198782,
+        "rmse_kg": 297.05058008859567,
+        "mean_error_kg": -12.096422067593634
+      }
+    },
+    "final_by_aircraft_type": {
+      "A20N": {
+        "intervals": 9856,
+        "flights": 1125,
+        "mae_kg": 54.90743992654711,
+        "rmse_kg": 104.81422545387385,
+        "mean_error_kg": -1.6422292599117028,
+        "seen_in_training": true,
+        "aircraft_rate_mae_kg": 61.189395851244484
+      },
+      "A21N": {
+        "intervals": 190,
+        "flights": 69,
+        "mae_kg": 103.03186226487168,
+        "rmse_kg": 148.9092648224565,
+        "mean_error_kg": -33.771460700954904,
+        "seen_in_training": true,
+        "aircraft_rate_mae_kg": 119.60532653503496
+      },
+      "A306": {
+        "intervals": 4,
+        "flights": 1,
+        "mae_kg": 875.7960778946265,
+        "rmse_kg": 1146.9112911176326,
+        "mean_error_kg": 875.7960778946265,
+        "seen_in_training": true,
+        "aircraft_rate_mae_kg": 1017.8875221639055
+      },
+      "A319": {
+        "intervals": 91,
+        "flights": 16,
+        "mae_kg": 82.03821137290451,
+        "rmse_kg": 132.66313020017333,
+        "mean_error_kg": 3.5799138207729504,
+        "seen_in_training": true,
+        "aircraft_rate_mae_kg": 68.8000355764288
+      },
+      "A320": {
+        "intervals": 3810,
+        "flights": 612,
+        "mae_kg": 69.27984504159338,
+        "rmse_kg": 112.45026422962738,
+        "mean_error_kg": -17.090939862445413,
+        "seen_in_training": true,
+        "aircraft_rate_mae_kg": 80.94827043098992
+      },
+      "A321": {
+        "intervals": 52,
+        "flights": 21,
+        "mae_kg": 265.24165147189336,
+        "rmse_kg": 345.15996109881,
+        "mean_error_kg": -59.62897645731562,
+        "seen_in_training": true,
+        "aircraft_rate_mae_kg": 397.49770961652615
+      },
+      "A332": {
+        "intervals": 523,
+        "flights": 101,
+        "mae_kg": 214.02100983175265,
+        "rmse_kg": 369.7344343401751,
+        "mean_error_kg": -9.4462232566672,
+        "seen_in_training": true,
+        "aircraft_rate_mae_kg": 248.73382179699806
+      },
+      "A333": {
+        "intervals": 198,
+        "flights": 34,
+        "mae_kg": 183.14403240987488,
+        "rmse_kg": 251.98733782094558,
+        "mean_error_kg": -12.743598264369798,
+        "seen_in_training": true,
+        "aircraft_rate_mae_kg": 179.71877434360854
+      },
+      "A359": {
+        "intervals": 2891,
+        "flights": 359,
+        "mae_kg": 211.3234452339343,
+        "rmse_kg": 487.77545621576303,
+        "mean_error_kg": -72.99394971023833,
+        "seen_in_training": true,
+        "aircraft_rate_mae_kg": 260.7247572248852
+      },
+      "B38M": {
+        "intervals": 3,
+        "flights": 3,
+        "mae_kg": 459.9626565861443,
+        "rmse_kg": 476.3106772999532,
+        "mean_error_kg": 459.9626565861443,
+        "seen_in_training": true,
+        "aircraft_rate_mae_kg": 136.89459324568452
+      },
+      "B737": {
+        "intervals": 6,
+        "flights": 1,
+        "mae_kg": 108.68448391678862,
+        "rmse_kg": 137.68881941010227,
+        "mean_error_kg": 108.68448391678862,
+        "seen_in_training": true,
+        "aircraft_rate_mae_kg": 188.53510695993532
+      },
+      "B738": {
+        "intervals": 921,
+        "flights": 130,
+        "mae_kg": 73.036555867732,
+        "rmse_kg": 141.50903676812098,
+        "mean_error_kg": 0.7070845912966817,
+        "seen_in_training": true,
+        "aircraft_rate_mae_kg": 107.24774141432525
+      },
+      "B739": {
+        "intervals": 29,
+        "flights": 5,
+        "mae_kg": 131.05584917282366,
+        "rmse_kg": 176.23867615562844,
+        "mean_error_kg": 84.39099069357201,
+        "seen_in_training": true,
+        "aircraft_rate_mae_kg": 191.80454906689226
+      },
+      "B744": {
+        "intervals": 266,
+        "flights": 44,
+        "mae_kg": 472.0324597908211,
+        "rmse_kg": 721.4273192629246,
+        "mean_error_kg": 278.00876307459316,
+        "seen_in_training": true,
+        "aircraft_rate_mae_kg": 502.4792423252718
+      },
+      "B763": {
+        "intervals": 3,
+        "flights": 1,
+        "mae_kg": 328.8930691075479,
+        "rmse_kg": 387.79338075547446,
+        "mean_error_kg": 328.8930691075479,
+        "seen_in_training": true,
+        "aircraft_rate_mae_kg": 108.65362680269202
+      },
+      "B772": {
+        "intervals": 122,
+        "flights": 17,
+        "mae_kg": 272.6597153387636,
+        "rmse_kg": 355.01722783159494,
+        "mean_error_kg": -93.77271575225198,
+        "seen_in_training": true,
+        "aircraft_rate_mae_kg": 331.0191871040674
+      },
+      "B77L": {
+        "intervals": 4,
+        "flights": 1,
+        "mae_kg": 1382.2583717686746,
+        "rmse_kg": 1423.6785051253041,
+        "mean_error_kg": -1382.2583717686746,
+        "seen_in_training": true,
+        "aircraft_rate_mae_kg": 121.59865346075622
+      },
+      "B77W": {
+        "intervals": 377,
+        "flights": 75,
+        "mae_kg": 777.2668134611653,
+        "rmse_kg": 1228.3101379003726,
+        "mean_error_kg": 46.23234498020571,
+        "seen_in_training": true,
+        "aircraft_rate_mae_kg": 695.8663278031935
+      },
+      "B788": {
+        "intervals": 337,
+        "flights": 33,
+        "mae_kg": 155.3443081047794,
+        "rmse_kg": 290.550827488613,
+        "mean_error_kg": 12.466326644815542,
+        "seen_in_training": true,
+        "aircraft_rate_mae_kg": 157.31017163755894
+      },
+      "B789": {
+        "intervals": 351,
+        "flights": 55,
+        "mae_kg": 181.25466126596848,
+        "rmse_kg": 347.4905456543079,
+        "mean_error_kg": -61.507104256701645,
+        "seen_in_training": true,
+        "aircraft_rate_mae_kg": 198.59988933631132
+      }
+    },
+    "final_by_requested_horizon": {
+      "5\u201310 min": {
+        "intervals": 14138,
+        "flights": 2308,
+        "mae_kg": 54.120110878494636,
+        "rmse_kg": 114.66283749112408,
+        "mean_error_kg": -0.5942182006735894,
+        "validation_half_width_kg": 102.09925075577036,
+        "final_band_coverage": 0.8987126892063941
+      },
+      ">10\u201320 min": {
+        "intervals": 3573,
+        "flights": 1290,
+        "mae_kg": 176.28130860574194,
+        "rmse_kg": 308.61167658869454,
+        "mean_error_kg": 1.4531399364586357,
+        "validation_half_width_kg": 375.1757217781867,
+        "final_band_coverage": 0.9059613769941226
+      },
+      ">20\u201340 min": {
+        "intervals": 1372,
+        "flights": 881,
+        "mae_kg": 339.29692325994233,
+        "rmse_kg": 674.5303845484093,
+        "mean_error_kg": -112.5373767930492,
+        "validation_half_width_kg": 597.3381126107666,
+        "final_band_coverage": 0.9125364431486881
+      },
+      ">40\u201360 min": {
+        "intervals": 951,
+        "flights": 724,
+        "mae_kg": 415.8941165944375,
+        "rmse_kg": 805.7078890667368,
+        "mean_error_kg": -89.09511126598407,
+        "validation_half_width_kg": 750.0054921960611,
+        "final_band_coverage": 0.9116719242902208
+      }
+    },
+    "validation_90pct_absolute_error_kg": 257.8283426606281,
+    "validation_by_requested_horizon": {
+      "5\u201310 min": {
+        "validation_flights": 1595,
+        "validation_intervals": 9679,
+        "half_width_kg": 102.09925075577036,
+        "basis": "horizon"
+      },
+      ">10\u201320 min": {
+        "validation_flights": 870,
+        "validation_intervals": 2378,
+        "half_width_kg": 375.1757217781867,
+        "basis": "horizon"
+      },
+      ">20\u201340 min": {
+        "validation_flights": 603,
+        "validation_intervals": 985,
+        "half_width_kg": 597.3381126107666,
+        "basis": "horizon"
+      },
+      ">40\u201360 min": {
+        "validation_flights": 475,
+        "validation_intervals": 638,
+        "half_width_kg": 750.0054921960611,
+        "basis": "horizon"
+      }
+    },
+    "final_empirical_band_coverage": 0.9063092742338026,
+    "final_macro_flight_mae_kg": 133.6342564871225
+  }
+}
