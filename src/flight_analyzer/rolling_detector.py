@@ -130,14 +130,18 @@ def _block_evidence(values: pd.DataFrame, settings: RollingSettings) -> dict:
     column = np.where(finite, combined, -1.0).argmax(axis=1)
     rows = np.arange(len(values))
     winner = wins[rows, column]
+    feature = values.columns.to_numpy(dtype=object)[column]
+    component = np.where(winner, "recent_median", "point").astype(object)
+    feature[available == 0] = None
+    component[available == 0] = None
     observations = np.where(
         winner, recent.to_numpy()[rows, column], values.to_numpy()[rows, column]
     )
     return {
         "anomaly_score": np.where(available, combined[rows, column], np.nan),
         "rolling_available_channels": available,
-        "rolling_feature": np.where(available, values.columns.to_numpy()[column], None),
-        "rolling_component": np.where(available, np.where(winner, "recent_median", "point"), None),
+        "rolling_feature": feature,
+        "rolling_component": component,
         "rolling_observed": np.where(available, observations, np.nan),
         "rolling_expected": np.where(available, reference.to_numpy()[rows, column], np.nan),
         "rolling_scale": np.where(available, scale.to_numpy()[rows, column], np.nan),
