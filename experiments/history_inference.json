@@ -9,25 +9,51 @@
     "pandas": "3.1.2",
     "pyarrow": "26.0.1"
   },
-  "model": {
-    "phase": "random_forest",
-    "detector": "phase_z",
-    "version": 2,
-    "horizon_s": 5,
-    "seed": 9841,
-    "window_s": 30,
-    "forecast": {
-      "altitude": "decision_tree",
-      "fuel_rate": "decision_tree",
-      "airspeed": "decision_tree",
-      "ground_speed": "decision_tree",
-      "vertical_speed": "decision_tree",
-      "pitch": "decision_tree"
+  "models_by_aircraft_type": {
+    "trainer": {
+      "phase": "random_forest",
+      "detector": "phase_z",
+      "version": 2,
+      "horizon_s": 5,
+      "seed": 9841,
+      "window_s": 30,
+      "forecast": {
+        "altitude": "decision_tree",
+        "fuel_rate": "decision_tree",
+        "airspeed": "decision_tree",
+        "ground_speed": "decision_tree",
+        "vertical_speed": "decision_tree",
+        "pitch": "decision_tree"
+      },
+      "threshold": 5.18211432342372,
+      "pooled_threshold": 8.337994642726253,
+      "calibration_profile": "trainer",
+      "sklearn_version": "1.10.0",
+      "training_source": "synthetic",
+      "artifact_sha256": "698831f889b47f00c0e3c30ea3e31ada4ec88ab2ef4ba2f018e7de33411d650b"
     },
-    "threshold": 8.337994642726253,
-    "sklearn_version": "1.10.0",
-    "training_source": "synthetic",
-    "artifact_sha256": "698831f889b47f00c0e3c30ea3e31ada4ec88ab2ef4ba2f018e7de33411d650b"
+    "commuter": {
+      "phase": "random_forest",
+      "detector": "phase_z",
+      "version": 2,
+      "horizon_s": 5,
+      "seed": 9841,
+      "window_s": 30,
+      "forecast": {
+        "altitude": "decision_tree",
+        "fuel_rate": "decision_tree",
+        "airspeed": "decision_tree",
+        "ground_speed": "decision_tree",
+        "vertical_speed": "decision_tree",
+        "pitch": "decision_tree"
+      },
+      "threshold": 10.603877851093,
+      "pooled_threshold": 8.337994642726253,
+      "calibration_profile": "commuter",
+      "sklearn_version": "1.10.0",
+      "training_source": "synthetic",
+      "artifact_sha256": "698831f889b47f00c0e3c30ea3e31ada4ec88ab2ef4ba2f018e7de33411d650b"
+    }
   },
   "seed": 47000,
   "flights": 1000,
@@ -57,15 +83,15 @@
     14639.0
   ],
   "timings_s": {
-    "generate_and_normalize_s": 11.826612400473095,
-    "model_inference_s": 66.73995080008171,
-    "summarize_and_archive_s": 50.91296580154449,
-    "fleet_statistics_s": 0.7069117999635637,
-    "cluster_comparison_s": 0.21340150001924485,
-    "leave_one_out_baseline_s": 1.5921184999169782
+    "generate_and_normalize_s": 12.080131499911658,
+    "model_inference_s": 69.58236579992808,
+    "summarize_and_archive_s": 51.01763139932882,
+    "fleet_statistics_s": 0.7735260999761522,
+    "cluster_comparison_s": 0.23113770002964884,
+    "leave_one_out_baseline_s": 1.6300756999989972
   },
-  "wall_s": 132.41297010006383,
-  "peak_resident_bytes": 258899968,
+  "wall_s": 135.7673193999799,
+  "peak_resident_bytes": 258994176,
   "parquet_bytes": 71857454,
   "catalog_bytes": 5881856,
   "baseline_peer_count": 166,

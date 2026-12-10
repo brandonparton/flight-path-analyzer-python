@@ -112,21 +112,21 @@ For cohorts above 1,000 flights, a repeatable sample of 1,000 controls pairwise 
 
 ## End-to-end inference and historical analytics benchmark
 
-The second scale experiment ran the trained v2 model on 1,000 synthetic flights with independent seeds, before summarizing and archiving each flight. It included two aircraft profiles, three routes, 20-minute to four-hour missions, sampling intervals of 2–30 seconds, missing airspeed and fuel channels, irregular gaps and controlled disturbances. Five hundred recordings included an explicit simulated UTC calendar. The two aircraft profiles had different clock availability in this workload. [Machine-readable timings, candidate models and environment](../experiments/history_inference.json)
+The second scale experiment ran the trained v2 model on 1,000 synthetic flights with independent seeds, before summarizing and archiving each flight. It included two aircraft profiles, three routes, 20-minute to four-hour missions, sampling intervals of 2–30 seconds, missing airspeed and fuel channels, irregular gaps and controlled disturbances. Each archive records its applied aircraft calibration. The trainer detector threshold was 5.182 and the commuter threshold was 10.604. Five hundred recordings included an explicit simulated UTC calendar. The two aircraft profiles had different clock availability in this workload. [Machine-readable timings, candidate models and environment](../experiments/history_inference.json)
 
 | Measurement | Executed result |
 | --- | ---: |
 | Observations scored for phases and anomalies | 526,830 |
 | Flights with an inserted gap | 333 |
 | Altitude predictions with a matched five-second target | 84,250 |
-| Generation and normalization | 11.83 s |
-| Inference, including forecast alignment and grouping | 66.74 s |
-| Summary and archival | 50.91 s |
-| Collection statistics for all flights | 0.71 s |
-| Cluster model comparison across all six cohorts | 0.21 s |
-| Leave-one-out baseline with 166 candidate peers | 1.59 s |
-| Wall time | 132.41 s |
-| Peak process working set, including native libraries | 258.90 MB |
+| Generation and normalization | 12.08 s |
+| Inference, including forecast alignment and grouping | 69.58 s |
+| Summary and archival | 51.02 s |
+| Collection statistics for all flights | 0.77 s |
+| Cluster model comparison across all six cohorts | 0.23 s |
+| Leave-one-out baseline with 166 candidate peers | 1.63 s |
+| Wall time | 135.77 s |
+| Peak process working set, including native libraries | 258.99 MB |
 | SQLite catalog and normalized Parquet files | 77.74 MB |
 
 Across the six cohorts the selected K-means silhouettes were 0.602–0.638, Ward 0.604–0.638, and DBSCAN 0.545–0.701 on its retained flights. DBSCAN classified 3–25 flights as noise per cohort. The synthetic scenarios explicitly vary mission duration, producing structure that can drive all three algorithms. No operational cluster interpretation was validated. The detector produced 16,474 candidate events in these mixed-cadence recordings. This workload measures execution cost. Counted events include false alarms and cannot establish detector accuracy. Coarse clocks also restrict the number of usable five-second forecasts.

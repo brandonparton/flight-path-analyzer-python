@@ -100,7 +100,7 @@ def run(directory, model_path, flights, seed):
     with model_path.open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
     model = load_model(model_path)
-    info = model_metadata(model, digest)
+    profile_info = {p: model_metadata(model, digest, aircraft_type=p) for p in PROFILES}
     times: dict[str, float] = defaultdict(float)
     scenarios: Counter[int] = Counter()
     counts: Counter[str] = Counter()
@@ -126,7 +126,7 @@ def run(directory, model_path, flights, seed):
                 phases=result.phase,
                 events=events if scored.any() else None,
                 scored=scored,
-                analysis_model=info,
+                analysis_model=profile_info[flight.metadata["aircraft_type"]],
             )
             times["generate_and_normalize_s"] += generated - begin
             times["model_inference_s"] += inferred - generated
@@ -158,7 +158,7 @@ def run(directory, model_path, flights, seed):
             "python": platform.python_version(),
             **{n: version(n) for n in ("scikit-learn", "numpy", "pandas", "pyarrow")},
         },
-        "model": info,
+        "models_by_aircraft_type": profile_info,
         "seed": seed,
         "flights": flights,
         "scenarios": dict(scenarios),
