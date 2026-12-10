@@ -1,0 +1,300 @@
+{
+  "dataset": "synthetic",
+  "study": "Forecast horizon sensitivity on the previously examined reference test flights",
+  "reference_manifest_sha256": "fb8e141fba837dfcb509d27b2cd94cedd2a7ffa025e58a5dbf8b3492291d57e1",
+  "splits": {
+    "train": {
+      "flights": 32,
+      "rows": 10607,
+      "labeled_events": 0
+    },
+    "validation": {
+      "flights": 12,
+      "rows": 4622,
+      "labeled_events": 27
+    },
+    "test": {
+      "flights": 18,
+      "rows": 5729,
+      "labeled_events": 42
+    }
+  },
+  "environment": {
+    "python": "3.14.7",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "sklearn": "1.10.0"
+  },
+  "window_s": 30,
+  "interval_nominal_coverage": 0.9,
+  "horizons": [
+    {
+      "seconds": 5,
+      "targets": {
+        "altitude": {
+          "train_pairs": 10575,
+          "normal_validation_pairs": 4069,
+          "test_pairs": 5711,
+          "methods": {
+            "persistence": {
+              "validation_mae": 44.9110484401838,
+              "interval_half_width": 122.1440525776352,
+              "mae": 46.74717471115675,
+              "rmse": 65.2799643363331,
+              "r2": 0.9998093403551549,
+              "interval_coverage": 0.8977412011906847
+            },
+            "ridge": {
+              "validation_mae": 5.0580028548523135,
+              "interval_half_width": 10.658321714523483,
+              "mae": 5.84577876374047,
+              "rmse": 14.680428051647592,
+              "r2": 0.9999903577941138,
+              "interval_coverage": 0.8765540185606724
+            },
+            "training_mean": {
+              "validation_mae": 3687.331754956182,
+              "interval_half_width": 9056.21508362343,
+              "mae": 4537.813477141863,
+              "rmse": 5666.469113073872,
+              "r2": -0.43656080969594613,
+              "interval_coverage": 0.8494134127123095
+            }
+          }
+        },
+        "fuel_rate": {
+          "train_pairs": 10575,
+          "normal_validation_pairs": 4069,
+          "test_pairs": 5711,
+          "methods": {
+            "persistence": {
+              "validation_mae": 5.377515832050117,
+              "interval_half_width": 12.963238536618967,
+              "mae": 5.755747949973853,
+              "rmse": 21.860210982218632,
+              "r2": 0.9881749864254753,
+              "interval_coverage": 0.8931885834354754
+            },
+            "ridge": {
+              "validation_mae": 6.422774869339692,
+              "interval_half_width": 13.332526317395237,
+              "mae": 6.945179104198405,
+              "rmse": 21.75712606548614,
+              "r2": 0.9882862485174201,
+              "interval_coverage": 0.8826825424619156
+            },
+            "training_mean": {
+              "validation_mae": 185.47893994433434,
+              "interval_half_width": 323.1880115348417,
+              "mae": 186.1837194526028,
+              "rmse": 201.60040264964334,
+              "r2": -0.0057168811842194245,
+              "interval_coverage": 0.896515496410436
+            }
+          }
+        }
+      }
+    },
+    {
+      "seconds": 15,
+      "targets": {
+        "altitude": {
+          "train_pairs": 10511,
+          "normal_validation_pairs": 4045,
+          "test_pairs": 5675,
+          "methods": {
+            "persistence": {
+              "validation_mae": 132.7837156900504,
+              "interval_half_width": 366.34308795101805,
+              "mae": 137.84193514426642,
+              "rmse": 194.310277893466,
+              "r2": 0.9983068099664134,
+              "interval_coverage": 0.9014977973568282
+            },
+            "ridge": {
+              "validation_mae": 16.4385873696747,
+              "interval_half_width": 31.936481242524266,
+              "mae": 18.234981380831183,
+              "rmse": 39.38179227296532,
+              "r2": 0.9999304487224269,
+              "interval_coverage": 0.8770044052863436
+            },
+            "training_mean": {
+              "validation_mae": 3683.2553531739463,
+              "interval_half_width": 9056.883152957247,
+              "mae": 4551.705028689841,
+              "rmse": 5679.022103834143,
+              "r2": -0.44630962305126953,
+              "interval_coverage": 0.8484581497797357
+            }
+          }
+        },
+        "fuel_rate": {
+          "train_pairs": 10511,
+          "normal_validation_pairs": 4045,
+          "test_pairs": 5675,
+          "methods": {
+            "persistence": {
+              "validation_mae": 11.074563665385904,
+              "interval_half_width": 24.93683329240699,
+              "mae": 11.665826319930096,
+              "rmse": 38.30583206044126,
+              "r2": 0.963780405293462,
+              "interval_coverage": 0.8997356828193832
+            },
+            "ridge": {
+              "validation_mae": 13.995578793777897,
+              "interval_half_width": 27.38437836986028,
+              "mae": 15.104532237628401,
+              "rmse": 37.7055748062564,
+              "r2": 0.9649066427673237,
+              "interval_coverage": 0.8916299559471366
+            },
+            "training_mean": {
+              "validation_mae": 185.811982157961,
+              "interval_half_width": 324.3733156913659,
+              "mae": 186.53972567991644,
+              "rmse": 201.92109028926868,
+              "r2": -0.006415115383867409,
+              "interval_coverage": 0.8981497797356828
+            }
+          }
+        }
+      }
+    },
+    {
+      "seconds": 30,
+      "targets": {
+        "altitude": {
+          "train_pairs": 10415,
+          "normal_validation_pairs": 4009,
+          "test_pairs": 5621,
+          "methods": {
+            "persistence": {
+              "validation_mae": 264.64919370452037,
+              "interval_half_width": 730.9354437881376,
+              "mae": 275.1819281799316,
+              "rmse": 388.0483203959164,
+              "r2": 0.9932218611610327,
+              "interval_coverage": 0.9016189290161893
+            },
+            "ridge": {
+              "validation_mae": 42.541858861149265,
+              "interval_half_width": 83.47000408402747,
+              "mae": 45.19508753602531,
+              "rmse": 87.58796242287907,
+              "r2": 0.9996546752618718,
+              "interval_coverage": 0.8861412560042697
+            },
+            "training_mean": {
+              "validation_mae": 3677.0423634054805,
+              "interval_half_width": 9057.590130491728,
+              "mae": 4572.875785553438,
+              "rmse": 5698.098616736198,
+              "r2": -0.4614998225316065,
+              "interval_coverage": 0.8470023127557375
+            }
+          }
+        },
+        "fuel_rate": {
+          "train_pairs": 10415,
+          "normal_validation_pairs": 4009,
+          "test_pairs": 5621,
+          "methods": {
+            "persistence": {
+              "validation_mae": 16.96464020029689,
+              "interval_half_width": 33.95751553074621,
+              "mae": 17.910499023376534,
+              "rmse": 53.83600387196401,
+              "r2": 0.9287179751658655,
+              "interval_coverage": 0.898772460416296
+            },
+            "ridge": {
+              "validation_mae": 22.8066848410186,
+              "interval_half_width": 41.64221528418724,
+              "mae": 24.74841661190447,
+              "rmse": 51.90031754496289,
+              "r2": 0.9337517475739604,
+              "interval_coverage": 0.8838285002668564
+            },
+            "training_mean": {
+              "validation_mae": 186.30891848095214,
+              "interval_half_width": 324.94328461945867,
+              "mae": 187.07114157070717,
+              "rmse": 202.4039720086953,
+              "r2": -0.007563573901231857,
+              "interval_coverage": 0.8989503647037893
+            }
+          }
+        }
+      }
+    },
+    {
+      "seconds": 60,
+      "targets": {
+        "altitude": {
+          "train_pairs": 10223,
+          "normal_validation_pairs": 3937,
+          "test_pairs": 5513,
+          "methods": {
+            "persistence": {
+              "validation_mae": 532.2558300010633,
+              "interval_half_width": 1459.2442414386533,
+              "mae": 554.6913977124751,
+              "rmse": 774.9759881487503,
+              "r2": 0.9727391282880998,
+              "interval_coverage": 0.904770542354435
+            },
+            "ridge": {
+              "validation_mae": 112.76041540053686,
+              "interval_half_width": 229.8878467861348,
+              "mae": 116.44726954427125,
+              "rmse": 198.69178323127616,
+              "r2": 0.9982080616628204,
+              "interval_coverage": 0.8962452385271177
+            },
+            "training_mean": {
+              "validation_mae": 3664.3467063946227,
+              "interval_half_width": 9059.455666134309,
+              "mae": 4616.46113099316,
+              "rmse": 5737.201061854401,
+              "r2": -0.494043994589338,
+              "interval_coverage": 0.8440050789044078
+            }
+          }
+        },
+        "fuel_rate": {
+          "train_pairs": 10223,
+          "normal_validation_pairs": 3937,
+          "test_pairs": 5513,
+          "methods": {
+            "persistence": {
+              "validation_mae": 23.932907198164948,
+              "interval_half_width": 45.259049953755664,
+              "mae": 25.798051409014228,
+              "rmse": 72.05589872831997,
+              "r2": 0.8727600245012594,
+              "interval_coverage": 0.8978777435153275
+            },
+            "ridge": {
+              "validation_mae": 34.71888543438955,
+              "interval_half_width": 96.84441962238336,
+              "mae": 36.57620377312064,
+              "rmse": 62.828338766625556,
+              "r2": 0.9032623235941329,
+              "interval_coverage": 0.8953382913114457
+            },
+            "training_mean": {
+              "validation_mae": 186.97206388735947,
+              "interval_half_width": 325.28853819401013,
+              "mae": 187.83811607149084,
+              "rmse": 202.96685092508883,
+              "r2": -0.009566021508191191,
+              "interval_coverage": 0.8991474696172683
+            }
+          }
+        }
+      }
+    }
+  ]
+}

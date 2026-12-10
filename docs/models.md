@@ -77,6 +77,25 @@ The selected phase Z-score had point precision .728, recall .333, false-positive
 
 Validation-selected interval half-widths were 10.66 ft and 12.96 kg/h. Fuel-flow ridge had a slightly smaller test RMSE despite higher MAE. The deployed method follows the previously specified validation MAE criterion. Absolute forecast residuals alone yielded AP .184 for altitude and .103 for fuel flow. The multichannel detector better ranked this mixture of categories. Fuel percentage alone cannot supply the kg/h target. [Forecast distributions and metrics](../experiments/benchmark.json)
 
+### Sensitivity to the forecast horizon
+
+We repeated the forecast comparison at 5, 15, 30 and 60 seconds using the same 32 training, 12 validation and 18 previously examined test flights. The script verifies the content digest and membership of every flight before fitting. Each horizon gets its own ridge fit with the same feature set, training-only scaling, regularization and sampling policy. All three methods are evaluated on identical observed origin–target pairs. Each method's interval half-width comes from its own 90th percentile absolute residual on normal validation target rows. The test includes injected disturbances. This sensitivity study does not select a new deployment horizon. [Executed results, including all interval widths, coverages, RMSE and R²](../experiments/horizons.json)
+
+| Horizon | Valid test pairs per target | Altitude MAE in ft, persistence / ridge / mean | Fuel flow MAE in kg/h, persistence / ridge / mean |
+| ---: | ---: | --- | --- |
+| 5 s | 5,711 | 46.75 / 5.85 / 4,537.81 | 5.76 / 6.95 / 186.18 |
+| 15 s | 5,675 | 137.84 / 18.24 / 4,551.71 | 11.67 / 15.11 / 186.54 |
+| 30 s | 5,621 | 275.18 / 45.20 / 4,572.88 | 17.91 / 24.75 / 187.07 |
+| 60 s | 5,513 | 554.69 / 116.45 / 4,616.46 | 25.80 / 36.58 / 187.84 |
+
+Ridge reduced altitude MAE at every horizon. Over 60 seconds it captured much of the altitude trend, but error grew to 116.45 ft. Fuel-flow persistence retained lower MAE at every horizon. Ridge altitude interval coverage rose from 87.7% at five seconds to 89.6% at 60 seconds. Fuel-flow persistence interval coverage stayed between 89.3% and 90.0%. A longer horizon removes pairs near the end of each flight, so counts and target distributions differ slightly across horizons.
+
+Reproduce the compact JSON and an offline interactive comparison with the following command. The top panels use logarithmic MAE axes to show the training-mean baseline alongside both time-dependent forecasts.
+
+```bash
+python scripts/benchmark_horizons.py --output work/horizons.json --html work/horizons.html
+```
+
 ## Error analysis and future research
 
 On clean commuter flight `sim-1736-1f88ffb2a439` at 110 seconds, the classifier correctly identified climb. A rapid vertical-speed change pushed the anomaly score to 12.55 above the 8.22 threshold. The false event spanned 105–110 seconds. On `sim-1734-24b67d80d654`, a pitch excursion with signed amplitude +8.16 degrees lasted 50 seconds from 490 to 540 seconds. Its peak score was only 3.42. The feature set uses pitch change, so a smooth excursion can produce small per-sample changes even with a sizeable total offset.

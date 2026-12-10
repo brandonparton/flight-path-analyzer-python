@@ -199,7 +199,17 @@ def detection_scores(model: ModelBundle, x: pd.DataFrame, phases: np.ndarray, na
     return scores, z
 
 
-def _fit_forecasts(samples: list[Sample], horizon_s: float):
+@dataclass
+class ForecastModel:
+    horizon_s: float
+    regressors: dict
+    forecast_fill: pd.Series
+
+
+def fit_forecast_model(samples: list[Sample], horizon_s: float) -> ForecastModel:
+    """Fit only the forecast estimators using exact origin and target time pairs."""
+    if not samples or not np.isfinite(horizon_s) or horizon_s <= 0:
+        raise ValueError("Forecast training requires flights and a positive finite horizon")
     origins, deltas = [], []
     for sample in samples:
         ix, iy = future_rows(sample.frame.time.to_numpy(), horizon_s)
@@ -219,10 +229,12 @@ def _fit_forecasts(samples: list[Sample], horizon_s: float):
         if mask.sum() >= 3:
             reg = make_pipeline(StandardScaler(), Ridge(alpha=10))
             regressors[target] = reg.fit(inputs.loc[mask].fillna(fill), changes[mask, i])
-    return regressors, fill
+    return ForecastModel(horizon_s, regressors, fill)
 
 
-def forecast_arrays(model: ModelBundle, x: pd.DataFrame, time: np.ndarray, target: str):
+def forecast_arrays(
+    model: ModelBundle | ForecastModel, x: pd.DataFrame, time: np.ndarray, target: str
+):
     ix, iy = future_rows(time, model.horizon_s)
     baseline = np.full(len(time), np.nan)
     predicted = baseline.copy()
@@ -281,7 +293,7 @@ def fit_model(
         ),
         "one_class_svm": OneClassSVM(nu=0.025, gamma="scale").fit(subset),
     }
-    regressors, forecast_fill = _fit_forecasts(train, horizon_s)
+    forecasts = fit_forecast_model(train, horizon_s)
     raw = x[list(ANOMALY_FEATURES)]
     means = raw.groupby(phases).mean()
     stds = raw.groupby(phases).std(ddof=0).clip(lower=SCALE_FLOOR, axis=1)
@@ -296,8 +308,8 @@ def fit_model(
         centers,
         scales,
         forest,
-        forecast_fill,
-        regressors,
+        forecasts.forecast_fill,
+        forecasts.regressors,
         novelty_models,
         means.loc["all"],
         stds.loc["all"],
@@ -321,7 +333,7 @@ def fit_model(
     if not model.validation_ap:
         raise ValueError("validation needs scorable normal telemetry")
     model.detector = max(model.validation_ap, key=lambda name: model.validation_ap[name])
-    for target in regressors:
+    for target in forecasts.regressors:
         errors: dict[str, list] = {"persistence": [], "ridge": []}
         for s in validation:
             predictions = forecast_arrays(model, s.x, s.frame.time.to_numpy(), target)

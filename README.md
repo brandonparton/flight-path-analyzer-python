@@ -84,6 +84,8 @@ The reference experiment used **32 training, 12 validation and 18 held-out synth
 
 The simulator controls both flight dynamics and labels. Its classification accuracy does not establish reliability on measured aircraft data. A detector score describes unusual telemetry relative to a learned reference. Operational fault diagnosis and real-time flight control are outside the evaluated scope. [Technical research report](docs/models.md) · [Model card](MODEL_CARD.md) · [Machine-readable evidence](experiments/benchmark.json)
 
+On the same frozen split, ridge altitude MAE increased from 5.85 ft at five seconds to 116.45 ft at 60 seconds. Persistence remained the most accurate fuel-flow method by MAE at all four tested horizons. This follow-up measures sensitivity to horizon on previously examined flights. [Four-horizon study](experiments/horizons.json)
+
 On the documented Windows CPU environment, median import of a 100,000-row three-column throughput fixture took **160 ms from CSV** and **8.6 ms from Parquet**, across five reads with OS caching permitted. The Parquet file occupied 2.09 MB and CSV 4.25 MB. These timings include reading, hashing, normalization and quality checks. [Benchmark settings and individual timings](experiments/storage.json)
 
 A separate collection benchmark archived **1,000 synthetic flights and 140,580 observations**. It retrieved 167 matching flights in a median 6.56 ms and found the three named flight records in 0.46 ms. The full library occupied 35.24 MB. The archive benchmark used generator phase labels and excluded model inference. [Collection benchmark and query plan](experiments/collection.json)

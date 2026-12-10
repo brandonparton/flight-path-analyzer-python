@@ -19,6 +19,7 @@ from flight_analyzer.models import (
     analyze,
     detection_scores,
     event_groups,
+    fit_forecast_model,
     fit_model,
     forecast_arrays,
     future_rows,
@@ -27,6 +28,7 @@ from flight_analyzer.models import (
     save_model,
 )
 from flight_analyzer.simulation import generate_flight
+from flight_analyzer.telemetry import normalize_flight
 
 
 @pytest.fixture(scope="module")
@@ -283,3 +285,34 @@ def test_content_digest_has_documented_float_precision_and_canonical_keys():
     assert flight_content_digest(data) == flight_content_digest(same)
     same["altitude"] += 0.000001
     assert flight_content_digest(data) != flight_content_digest(same)
+
+
+def test_utc_clock_change_and_missing_origins_respect_physical_horizon(flights):
+    _, splits = flights
+    frame = normalize_flight(
+        pd.DataFrame(
+            {
+                "timestamp": [
+                    "2025-11-02T01:59:55-05:00",
+                    "2025-11-02T01:00:00-06:00",
+                    "2025-11-02T01:00:15-06:00",
+                    "2025-11-02T01:00:25-06:00",
+                ],
+                "altitude": [1000, None, 1030, 1050],
+            }
+        ),
+        flight_id="fall-clock",
+    ).frame
+    np.testing.assert_allclose(frame.time, [0, 5, 20, 30])
+    x = flight_features(frame)
+    schedule = {
+        5: [np.nan, 1000, np.nan, np.nan],
+        15: [np.nan, np.nan, np.nan, np.nan],
+        30: [np.nan, np.nan, np.nan, 1000],
+        60: [np.nan] * 4,
+    }
+    for horizon, expected in schedule.items():
+        fit = fit_forecast_model(splits["train"], horizon)
+        forecasts = forecast_arrays(fit, x, frame.time.to_numpy(), "altitude")
+        np.testing.assert_allclose(forecasts["persistence"], expected, equal_nan=True)
+        np.testing.assert_array_equal(np.isfinite(forecasts["ridge"]), np.isfinite(expected))
