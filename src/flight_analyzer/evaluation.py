@@ -5,7 +5,10 @@ import hashlib
 import json
 import os
 import platform
+import sqlite3
+import stat
 from collections import Counter
+from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
@@ -346,8 +349,115 @@ def evaluate(model, train, test):
     }
 
 
+def _regular_entry(path, *, directory=False):
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return False
+    reparse = getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+    expected = stat.S_ISDIR if directory else stat.S_ISREG
+    return expected(info.st_mode) and not reparse
+
+
+def _file_digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def check_experiment_destination(directory: Path) -> None:
+    """Protect prior outputs and finish a model-only run left by a stopped publisher."""
+    directory = Path(directory).resolve()
+    model = directory / "model.joblib"
+    report = directory / "benchmark.json"
+    if not os.path.lexists(model) and not os.path.lexists(report):
+        return
+    if os.path.lexists(model) and not os.path.lexists(report) and _regular_entry(model):
+        for stage in directory.glob(".flight-run-*"):
+            staged_model = stage / model.name
+            staged_report = stage / report.name
+            guard = stage / "publisher.sqlite3"
+            try:
+                if not _regular_entry(stage, directory=True) or not all(
+                    _regular_entry(path) for path in (staged_model, staged_report, guard)
+                ):
+                    continue
+                if not staged_model.samefile(model) or guard.stat().st_nlink != 1:
+                    continue
+                # The owner holds this OS-backed SQLite lock only while linking
+                # the two final files. A process exit automatically releases it.
+                with closing(
+                    sqlite3.connect(guard.as_uri() + "?mode=rw", uri=True, timeout=0)
+                ) as lock:
+                    marker = lock.execute(
+                        "SELECT stage, model_digest, report_digest FROM flight_publication"
+                    ).fetchall()
+                    if len(marker) != 1 or marker[0][0] != stage.name:
+                        continue
+                    lock.execute("BEGIN IMMEDIATE")
+                    if os.path.lexists(report):
+                        break
+                    if (_file_digest(model), _file_digest(staged_report)) != marker[0][1:]:
+                        raise ValueError(
+                            "Interrupted experiment files differ from the publisher's recorded checksums"
+                        )
+                    os.link(staged_report, report)
+            except (FileNotFoundError, sqlite3.DatabaseError):
+                continue
+            # Only files from the verified, abandoned stage belong to us.
+            for path in (staged_model, staged_report, guard):
+                path.unlink(missing_ok=True)
+            if not any(stage.iterdir()):
+                stage.rmdir()
+            raise FileExistsError(
+                f"Recovered the completed experiment at {directory}; choose a new output directory"
+            )
+    raise FileExistsError(
+        f"Choose a new directory to preserve the existing experiment at {directory}"
+    )
+
+
+def _publish_experiment(directory: Path, model, result) -> None:
+    directory = Path(directory).resolve()
+    directory.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=directory, prefix=".flight-run-") as workspace:
+        stage = Path(workspace)
+        staged_model = stage / "model.joblib"
+        staged_report = stage / "benchmark.json"
+        save_model(model, staged_model)
+        result["model_sha256"] = _file_digest(staged_model)
+        staged_report.write_text(
+            json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+        )
+        model_path = directory / staged_model.name
+        report_path = directory / staged_report.name
+        with closing(sqlite3.connect(stage / "publisher.sqlite3")) as lock:
+            lock.execute(
+                "CREATE TABLE flight_publication (stage TEXT, model_digest TEXT, report_digest TEXT)"
+            )
+            lock.execute(
+                "INSERT INTO flight_publication VALUES (?, ?, ?)",
+                (stage.name, result["model_sha256"], _file_digest(staged_report)),
+            )
+            lock.commit()
+            lock.execute("BEGIN IMMEDIATE")
+            try:
+                os.link(staged_model, model_path)
+                os.link(staged_report, report_path)
+            except BaseException:
+                # All bytes and the digest were staged before the claim. Never
+                # remove a final model if its corresponding report was linked.
+                if (
+                    model_path.exists()
+                    and model_path.samefile(staged_model)
+                    and (not report_path.exists() or not report_path.samefile(staged_report))
+                ):
+                    model_path.unlink()
+                raise
+
+
 def run_experiment(output_dir: Path, config_path: Path | None = None) -> dict:
     """Train, calibrate, score and serialize one registered synthetic experiment."""
+    check_experiment_destination(output_dir)
     config = DEFAULT_CONFIG.copy()
     if config_path is not None:
         overrides = json.loads(Path(config_path).read_text(encoding="utf-8-sig"))
@@ -363,6 +473,7 @@ def run_prepared_experiment(
     output_dir, config, splits, manifest, preparation_s, *, dataset="synthetic", kind="generated"
 ):
     """Fit and score pre-partitioned flights with the same benchmark protocol."""
+    check_experiment_destination(output_dir)
     fit_start = perf_counter()
     m = fit_model(
         splits["train"],
@@ -422,24 +533,7 @@ def run_prepared_experiment(
         },
         **metrics,
     }
-    directory = Path(output_dir)
-    directory.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=directory) as stage:
-        staged_model = Path(stage) / "model.joblib"
-        staged_report = Path(stage) / "benchmark.json"
-        save_model(m, staged_model)
-        result["model_sha256"] = hashlib.sha256(staged_model.read_bytes()).hexdigest()
-        staged_report.write_text(
-            json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8"
-        )
-        model_path = directory / "model.joblib"
-        os.link(staged_model, model_path)
-        try:
-            os.link(staged_report, directory / "benchmark.json")
-        except OSError:
-            if model_path.exists() and model_path.samefile(staged_model):
-                model_path.unlink()
-            raise
+    _publish_experiment(output_dir, m, result)
     return result
 
 

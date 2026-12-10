@@ -38,7 +38,7 @@ python scripts/prepare_demo.py work/gallery
 | Re-score the saved model | `flight-intel evaluate work/study` |
 | Analyze an individual flight | `flight-intel analyze work/flight.parquet --model work/study/model.joblib` |
 | Inspect grouped events | `flight-intel detect work/flight.json --model work/study/model.joblib` |
-| Export a report | `flight-intel report work/flight.json work/report.html --model work/study/model.joblib` |
+| Export and open an interactive report | `flight-intel report work/flight.json work/report.html --model work/study/model.joblib --open` |
 | Add a flight to local history | `flight-intel archive work/flight.json work/library --model work/study/model.joblib` |
 | Find comparable flights | `flight-intel search work/library --route valley --aircraft-type trainer` |
 | Visualize a selection | `flight-intel compare work/library --source synthetic --output work/comparison.html` |

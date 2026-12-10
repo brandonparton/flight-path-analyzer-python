@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import sys
+import webbrowser
 from pathlib import Path
 from typing import Any
 
@@ -64,6 +65,9 @@ def parser() -> argparse.ArgumentParser:
     perf = commands.add_parser("performance", help="Render charts from an executed benchmark")
     perf.add_argument("benchmark", type=Path)
     perf.add_argument("output", type=Path)
+    perf.add_argument(
+        "--open", action="store_true", help="Open the saved HTML in the local browser"
+    )
     for name, help_text in [
         ("analyze", "Print the flight summary as JSON"),
         ("detect", "Print grouped anomaly events"),
@@ -75,6 +79,9 @@ def parser() -> argparse.ArgumentParser:
         _model_option(sub)
         if name == "report":
             sub.add_argument("output", type=Path)
+            sub.add_argument(
+                "--open", action="store_true", help="Open the saved HTML in the local browser"
+            )
         if name == "archive":
             sub.add_argument("directory", type=Path)
     for name in ["search", "compare"]:
@@ -96,6 +103,9 @@ def parser() -> argparse.ArgumentParser:
                 help="Select an ID, repeat to compare multiple flights",
             )
             sub.add_argument("--output", type=Path, help="Standalone HTML dashboard")
+            sub.add_argument(
+                "--open", action="store_true", help="Open the saved HTML in the local browser"
+            )
     return root
 
 
@@ -174,8 +184,6 @@ def run(args: argparse.Namespace) -> object:
 
         return run_curated(args.manifest, args.directory, reevaluate=command == "evaluate")
     if command == "train":
-        if any((args.directory / name).exists() for name in ("model.joblib", "benchmark.json")):
-            raise FileExistsError("Choose a new directory to preserve the existing experiment")
         result = run_experiment(args.directory, args.config)
         return {
             "splits": result["splits"],
@@ -244,7 +252,12 @@ def run(args: argparse.Namespace) -> object:
 def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
     try:
+        launch = getattr(args, "open", False)
+        if launch and (args.output is None or args.output.suffix.lower() != ".html"):
+            raise ValueError("--open requires an HTML output path")
         print(_json(run(args)))
+        if launch and not webbrowser.open(args.output.resolve().as_uri()):
+            print(f"Open the saved report at {args.output.resolve()}", file=sys.stderr)
     except (OSError, ValueError, KeyError, EOFError) as exc:
         print(f"flight-intel: {exc}", file=sys.stderr)
         return 1

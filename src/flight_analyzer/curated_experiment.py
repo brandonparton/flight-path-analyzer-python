@@ -10,7 +10,13 @@ from time import perf_counter
 import numpy as np
 import pandas as pd
 
-from .evaluation import DEFAULT_CONFIG, EXPERIMENT_VERSION, evaluate, run_prepared_experiment
+from .evaluation import (
+    DEFAULT_CONFIG,
+    EXPERIMENT_VERSION,
+    check_experiment_destination,
+    evaluate,
+    run_prepared_experiment,
+)
 from .features import CHANNELS, flight_features
 from .models import PHASES, Sample, load_model
 from .telemetry import Flight, load_flight
@@ -217,6 +223,8 @@ def prepare_manifest(manifest_path: Path):
 
 def run_curated(manifest_path: Path, output: Path, *, reevaluate: bool = False):
     output = Path(output)
+    if not reevaluate:
+        check_experiment_destination(output)
     start = perf_counter()
     dataset, config, splits, manifest = prepare_manifest(manifest_path)
     model_path = output / "model.joblib"
@@ -239,8 +247,6 @@ def run_curated(manifest_path: Path, output: Path, *, reevaluate: bool = False):
         if hashlib.sha256(model_path.read_bytes()).hexdigest() != result["model_sha256"]:
             raise ValueError("Model checksum differs from the curated experiment")
         return evaluate(load_model(model_path), splits["train"], splits["test"])
-    if model_path.exists() or result_path.exists():
-        raise FileExistsError("Choose a new directory for the curated training run")
     return run_prepared_experiment(
         output, config, splits, manifest, perf_counter() - start, dataset=dataset, kind="curated"
     )

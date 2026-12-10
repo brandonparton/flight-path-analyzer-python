@@ -180,3 +180,18 @@ def test_directional_summary_wraps_at_north_and_abstains_for_opposing_angles():
     assert abs(stats["roll"]["circular_mean"]) == pytest.approx(180)
     assert "circular_mean" not in stats["yaw"]
     assert report["correlations"]["fields"] == []
+
+
+def test_launch_only_opens_completed_local_html(tmp_path, monkeypatch):
+    launches = []
+    monkeypatch.setattr(
+        "flight_analyzer.cli.webbrowser.open", lambda url: launches.append(url) or True
+    )
+    raw = tmp_path / "flight.csv"
+    raw.write_text("time,airspeed\n0,20\n")
+    out = tmp_path / "offline report.html"
+    assert main(["report", str(raw), str(out), "--open"]) == 0
+    assert launches == [out.as_uri()]
+    assert out.is_file()
+    assert main(["report", str(raw), str(tmp_path / "table.csv"), "--open"]) == 1
+    assert len(launches) == 1
