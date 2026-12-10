@@ -5,22 +5,31 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "flight-path-analyzer"
-version = "2.0.0"
-description = "Interactive flight telemetry analyzer using Python and Plotly"
+version = "3.0.0.dev0"
+description = "Offline flight telemetry visualization, modeling and historical analysis"
+readme = "README.md"
 authors = [
     {name = "Brandon Parton"}
 ]
 requires-python = ">=3.11"
 
 dependencies = [
-    "pandas",
-    "plotly",
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "plotly>=6",
+    "pyarrow>=16",
+    "scikit-learn>=1.5",
+    "joblib>=1.4",
 ]
 
 
 [project.optional-dependencies]
 dev = [
-    "pytest",
+    "pytest>=8",
+    "pytest-cov",
+    "ruff",
+    "mypy",
+    "build",
 ]
 
 
@@ -30,3 +39,18 @@ flight-analyzer = "flight_analyzer.main:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+check_untyped_defs = true
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.coverage.run]
+source = ["flight_analyzer"]
+
+[tool.setuptools.package-data]
+flight_analyzer = ["assets/*"]
