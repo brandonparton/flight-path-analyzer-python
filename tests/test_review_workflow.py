@@ -100,6 +100,17 @@ def test_edit_compare_reconcile_and_export(source, tmp_path):
             page.goto(left_html.as_uri())
             page.wait_for_selector("#plot .js-plotly-plot, #plot.js-plotly-plot")
             assert not page.locator("#reference-panel").is_visible()
+            page.click("#unreviewed")
+            assert page.locator("#start").input_value() == "3.25"
+            assert page.locator("#end").input_value() == "5.5"
+            page.locator("#uncertain").check()
+            page.click("#save")
+            assert "1 uncertain interval" in page.locator("#coverage").inner_text()
+            page.click("#unreviewed")
+            assert (
+                page.locator("#start").input_value() == page.locator("#end").input_value() == "16.5"
+            )
+            page.locator("#ledger button", has_text="Remove").click()
             page.select_option("#kind", "events")
             page.fill("#category", "speed change")
             page.click("#save")
@@ -107,6 +118,8 @@ def test_edit_compare_reconcile_and_export(source, tmp_path):
             page.select_option("#kind", "event_coverage")
             page.click("#full")
             page.click("#save")
+            page.click("#unreviewed")
+            assert "every observation" in page.locator("#notice").inner_text()
             # Isolated samples have no horizontal duration; verify both types paint a stroke.
             for kind in ("phases", "events"):
                 page.select_option("#kind", kind)

@@ -9,7 +9,7 @@
 <section class="panel entry"><h2 id="form-heading">Annotate interval</h2><form id="editor">
 <label>Annotation <select id="kind"><option value="phases">Flight phase</option><option value="event_coverage">Event review coverage</option><option value="events">Observed event</option></select></label>
 <div class="bounds"><label>Start (s)<input id="start" type="number" step="any" required></label><label>End (s)<input id="end" type="number" step="any" required></label></div>
-<button id="full" type="button">Use full recording</button>
+<div class="buttons"><button id="unreviewed" type="button">Find unreviewed interval</button><button id="full" type="button">Use full recording</button></div>
 <label id="phase-label">Phase <select id="phase"></select></label>
 <label id="category-label" hidden>Event category <input id="category" type="text" placeholder="e.g. airspeed excursion"></label>
 <fieldset id="evidence"><legend>Evidence channels</legend><div id="evidence-fields"></div></fieldset>

@@ -4,7 +4,7 @@ A review records one person's reference labels for one recording and one parent 
 
 ## Review a recording
 
-The local editor charts observed channels for manual review. Select a start and end observation, enter the phase or event category, and record the supporting channel and uncertainty. Use the event coverage control to affirm which observations you assessed for possible anomalies. Download the review as a new JSON file. Resume a draft by opening it against the same original recording.
+The local editor charts observed channels for manual review. Select a start and end observation, enter the phase or event category, and record the supporting channel and uncertainty. Use the event coverage control to affirm which observations you assessed for possible anomalies. Choose **Find unreviewed interval** to zoom to the earliest uncovered phase or event-review range. The selection stops at a gap longer than three median sampling intervals. Inspect or narrow the range before applying a label. The ledger counts uncertain intervals separately. Download the review as a new JSON file. Resume a draft by opening it against the same original recording.
 
 ```bash
 flight-intel review start recording.csv reviewer-a.html --reviewer Analyst-A --parent sortie-001
