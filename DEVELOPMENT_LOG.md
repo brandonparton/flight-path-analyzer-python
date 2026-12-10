@@ -1,5 +1,9 @@
 # Development log
 
+## Full-product implementation
+
+Resumed from `97ca594`. Re-ran the legacy viewer and baseline suite on Windows (263 passed, two platform skips). Work in this pass covers independent labeled flight data, six forecast targets, matched historical cohorts, linked phase analysis, workbook import and offline PDF export.
+
 ## Foundation baseline
 
 - Confirmed GitHub repository ID 1089266602, public visibility, default branch `main`, and 15 commits through `d7ca43d`. Created the development branch from that commit.

@@ -15,6 +15,7 @@ requires-python = ">=3.11"
 
 dependencies = [
     "numpy>=2.0",
+    "openpyxl>=3.1",
     "pandas>=2.2",
     "plotly>=6",
     "pyarrow>=16",

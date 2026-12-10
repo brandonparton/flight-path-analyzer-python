@@ -4,7 +4,7 @@
 
 ```mermaid
 flowchart LR
-    JSON[JSON / CSV / Parquet] --> L[telemetry.load_flight]
+    JSON[JSON / CSV / XLSX / Parquet] --> L[telemetry.load_flight]
     NOAA[NOAA HDOB adapter] --> F[Flight]
     L --> F
     F --> X[features.flight_features]
@@ -84,3 +84,7 @@ python scripts/capture_gallery.py work/gallery docs/screenshots
 ```
 
 Pass `--experiment work/study` to reuse a locally trained bundle. Use `--channel chrome` or `--channel msedge` to capture with an installed Chromium browser. The gallery renders local files, blocks HTTP/S requests, checks playback and filters, selects a detected event and captures the actual report views. Generated HTML includes Plotly inline and can be opened directly from disk.
+
+### Excel worksheets
+
+Use `flight-intel import recording.xlsx recording.parquet --sheet Flight1 --source measured`. Each sheet contains one flight with canonical column headers. Multi-sheet files require a sheet name. Supply elapsed seconds or ISO timestamps with UTC offsets. Save spreadsheet formulas as recorded values before importing. The archive records the worksheet name and SHA-256 of the entire source workbook.

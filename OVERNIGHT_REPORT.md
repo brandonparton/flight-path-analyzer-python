@@ -1,5 +1,9 @@
 # Overnight development report
 
+## Full-product follow-up
+
+The previous candidate and benchmark are recorded below. The follow-up started at `97ca594` with 263 tests passing locally and two Windows symlink skips. Independent validation, multi-target modeling, collection analytics and report interaction are in development.
+
 **Flight Path Analyzer 3.0 · December 9–10, 2026 · development candidate 3.0.0.dev0**
 
 ## Executive summary

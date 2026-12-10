@@ -24,7 +24,8 @@ def _model_option(parser: argparse.ArgumentParser) -> None:
 
 
 def _input(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("input", type=Path, help="Single-flight JSON, CSV or Parquet path")
+    parser.add_argument("input", type=Path, help="Single-flight JSON, CSV, Parquet or XLSX path")
+    parser.add_argument("--sheet", help="Worksheet name for multi-sheet Excel workbooks")
     parser.add_argument("--flight-id", help="Flight identifier for input without an ID")
     parser.add_argument("--source", help="Source declaration for unlabeled input, e.g. simulated")
 
@@ -210,7 +211,7 @@ def run(args: argparse.Namespace) -> object:
     if command in ("search", "compare"):
         return _collection(args)
 
-    batch = load_flight(args.input, flight_id=args.flight_id, source=args.source)
+    batch = load_flight(args.input, flight_id=args.flight_id, source=args.source, sheet=args.sheet)
     if command == "validate":
         return {
             "flight_id": batch.flight_id,

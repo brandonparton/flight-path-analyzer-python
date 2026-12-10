@@ -307,13 +307,19 @@ def _read_csv(stream: BinaryIO) -> pd.DataFrame:
 
 
 def load_flight(
-    path: str | Path, *, flight_id: str | None = None, source: str | None = None
+    path: str | Path,
+    *,
+    flight_id: str | None = None,
+    source: str | None = None,
+    sheet: str | None = None,
 ) -> Flight:
-    """Import a JSON/CSV/Parquet file from the supplied path, retaining a source digest."""
+    """Import a JSON/CSV/Parquet/XLSX file from the supplied path, retaining a source digest."""
     path = Path(path)
     extension = path.suffix.lower()
     descriptor: dict[str, Any] = {}
     archived = False
+    if sheet is not None and extension != ".xlsx":
+        raise ValueError("--sheet applies only to an Excel workbook")
     with path.open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
         stream.seek(0)
@@ -323,6 +329,11 @@ def load_flight(
             )
         elif extension == ".csv":
             frame = _read_csv(stream)
+        elif extension == ".xlsx":
+            from .workbook import read_workbook
+
+            frame, selected = read_workbook(stream, sheet)
+            descriptor["metadata"] = {"worksheet": selected}
         elif extension == ".parquet":
             table = pq.ParquetFile(stream).read()
             archive = (table.schema.metadata or {}).get(ARCHIVE_KEY)
@@ -332,7 +343,7 @@ def load_flight(
             frame = table.to_pandas()
         else:
             raise ValueError(
-                f"Unsupported telemetry format '{extension}', use JSON, CSV or Parquet"
+                f"Unsupported telemetry format '{extension}', use JSON, CSV, Parquet or XLSX"
             )
     identifier = _identity(
         "flight_id",
