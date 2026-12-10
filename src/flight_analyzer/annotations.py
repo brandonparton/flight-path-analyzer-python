@@ -45,6 +45,9 @@ def _recording(flight: Flight) -> dict:
         "aircraft_id": flight.metadata.get("aircraft_id"),
         "aircraft_type": flight.metadata.get("aircraft_type"),
     }
+    for convention in ("gallon_standard", "airspeed_reference"):
+        if convention in flight.metadata:
+            header[convention] = flight.metadata[convention]
     h.update(_json(header).encode("utf-8"))
     for field in fields:
         values = flight.frame[field].to_numpy(dtype="<f8", copy=True)
@@ -495,9 +498,8 @@ def adjudicate_review(flight: Flight, decision: dict, left: dict, right: dict) -
     return result
 
 
-def export_review(flight: Flight, adjudicated: dict, output: str | Path) -> dict:
-    """Write a new reference Parquet and return a manifest entry for its parent split."""
-    recording = _recording(flight)
+def reference_labels(flight: Flight, adjudicated: dict, recording: dict) -> tuple[list, list]:
+    """Validate a complete adjudication and materialize its ordered phase and event labels."""
     phases, _, scorable, events = _labels(flight, adjudicated, recording)
     if adjudicated["adjudication"] is None or not np.all(phases >= 0) or not scorable.all():
         raise ValueError(
@@ -507,13 +509,22 @@ def export_review(flight: Flight, adjudicated: dict, output: str | Path) -> dict
         raise ValueError(
             "Import the original source before exporting a reviewed archive with source provenance"
         )
+    return [PHASES[i] for i in phases], [
+        {"start_s": item["start_s"], "end_s": item["end_s"], "category": category}
+        for _, _, category, item in events
+    ]
+
+
+def export_review(flight: Flight, adjudicated: dict, output: str | Path) -> dict:
+    """Write a new reference Parquet and return a manifest entry for its parent split."""
+    phase_labels, labels = reference_labels(flight, adjudicated, _recording(flight))
     frame = flight.frame.copy()
     if "flight_phase" in frame:
         name = "source_flight_phase"
         while name in frame:
             name = "source_" + name
         frame = frame.rename(columns={"flight_phase": name})
-    frame["flight_phase"] = [PHASES[i] for i in phases]
+    frame["flight_phase"] = phase_labels
     meta = deepcopy(flight.metadata)
     audit = {
         "review": deepcopy(adjudicated),
@@ -522,10 +533,6 @@ def export_review(flight: Flight, adjudicated: dict, output: str | Path) -> dict
     }
     meta.setdefault("processing", []).append({"operation": "apply_adjudicated_review", **audit})
     meta["parent_flight_id"] = adjudicated["parent_flight_id"]
-    labels = [
-        {"start_s": item["start_s"], "end_s": item["end_s"], "category": category}
-        for _, _, category, item in events
-    ]
     batch = normalize_flight(
         frame, flight_id=flight.flight_id, source=flight.source, metadata=meta, events=labels
     )

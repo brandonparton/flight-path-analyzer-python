@@ -36,6 +36,9 @@ UNITS = {
     "fuel": "%",
     "fuel_kg": "kg",
     "fuel_rate": "kg/h",
+    "fuel_flow_gph": "gal/h",
+    "fuel_left_gal": "gal",
+    "fuel_right_gal": "gal",
     "acceleration": "m/s²",
     "engine_rpm": "rpm",
     "temperature": "°C",
@@ -70,6 +73,9 @@ BOUNDS = {
     "ground_speed": (0.0, np.inf),
     "airspeed": (0.0, np.inf),
     "fuel_rate": (0.0, np.inf),
+    "fuel_flow_gph": (0.0, np.inf),
+    "fuel_left_gal": (0.0, np.inf),
+    "fuel_right_gal": (0.0, np.inf),
     "fuel_kg": (0.0, np.inf),
 }
 PROVENANCE = {"measured", "calculated", "estimated", "synthetic", "unknown"}
@@ -312,6 +318,7 @@ def load_flight(
     flight_id: str | None = None,
     source: str | None = None,
     sheet: str | None = None,
+    expected_sha256: str | None = None,
 ) -> Flight:
     """Import a JSON/CSV/Parquet/XLSX file from the supplied path, retaining a source digest."""
     path = Path(path)
@@ -322,6 +329,8 @@ def load_flight(
         raise ValueError("--sheet applies only to an Excel workbook")
     with path.open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        if expected_sha256 is not None and expected_sha256 != digest:
+            raise ValueError(f"Input file checksum differs from the manifest for {path.name}")
         stream.seek(0)
         if extension == ".json":
             frame, descriptor = _json_frame(

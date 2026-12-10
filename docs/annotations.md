@@ -1,6 +1,6 @@
 # Independent telemetry reviews
 
-A review records one person's reference labels for one recording and one parent sortie. Start each reviewer from a fresh template. Assign parent identifiers and any train, validation and test splits before inspecting predictions. Reviewers can mark intervals uncertain and leave observations unreviewed. Keep separate copies of their original sidecars for adjudication.
+A review records one person's reference labels for one recording and one parent sortie. Start each reviewer from a fresh template. Assign parent identifiers and any train, validation and test splits before inspecting predictions. Reviewers can mark intervals uncertain and leave observations unreviewed. Keep separate copies of their original sidecars for adjudication. [Reserve a study cohort and materialize its training manifest](review-cohorts.md)
 
 ## Review a recording
 

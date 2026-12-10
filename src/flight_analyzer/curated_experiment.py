@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import re
 from collections import defaultdict
 from pathlib import Path
 from time import perf_counter
@@ -43,16 +44,20 @@ def _identity(entry, flight: Flight, *keys: str) -> str | None:
     return next(iter(values), None)
 
 
-def _check_aircraft_intervals(intervals: dict) -> None:
-    # Running maximum by partition catches nested intervals as well as adjacent overlaps.
+def _check_aircraft_intervals(intervals: dict, *, grouping: str = "splits") -> None:
+    # After each successful check all still-active intervals belong to one group.
+    # Retain their latest end so contained intervals cannot hide a later overlap.
     for aircraft, spans in intervals.items():
-        latest: dict[str, pd.Timestamp] = {}
+        latest_end: pd.Timestamp | None = None
+        active_group = None
         for start, end, split in sorted(spans):
-            if any(other != split and previous >= start for other, previous in latest.items()):
+            if latest_end is not None and latest_end >= start and active_group != split:
                 raise ValueError(
-                    f"Overlapping UTC flight intervals for aircraft {aircraft} across splits"
+                    f"Overlapping UTC flight intervals for aircraft {aircraft} across {grouping}"
                 )
-            latest[split] = max(end, latest.get(split, end))
+            if latest_end is None or end > latest_end:
+                latest_end = end
+                active_group = split
 
 
 def _labels(events, time: pd.Series) -> list[dict]:
@@ -92,6 +97,37 @@ def _fingerprint(flight: Flight) -> str:
     return hashlib.sha256(hashes.to_numpy(dtype="<u8").tobytes()).hexdigest()
 
 
+def claim_recording(
+    flight: Flight, raw_sources: dict[str, set[str | None]], normalized_hashes: set[str]
+) -> str:
+    """Reject repeated source recordings and repeated signals across archive formats."""
+    raw = flight.metadata.get("raw_sha256")
+    sheet = flight.metadata.get("worksheet")
+    if not isinstance(raw, str) or not re.fullmatch(r"[0-9a-f]{64}", raw):
+        raise ValueError("Invalid source digest in normalized flight")
+    if sheet is not None and (not isinstance(sheet, str) or not sheet.strip()):
+        raise ValueError("Invalid worksheet identity in normalized flight")
+    fingerprint = _fingerprint(flight)
+    previous = raw_sources.get(raw, set())
+    if fingerprint in normalized_hashes or (
+        previous and (sheet is None or None in previous or sheet in previous)
+    ):
+        raise ValueError("Duplicate source digest or normalized telemetry across manifest entries")
+    raw_sources.setdefault(raw, set()).add(sheet)
+    normalized_hashes.add(fingerprint)
+    return fingerprint
+
+
+def check_provenance(flight: Flight, dataset: str) -> None:
+    if flight.source in ("synthetic", "measured", "simulated") and flight.source != dataset:
+        raise ValueError("Flight source conflicts with the declared dataset provenance")
+    provenance = set(flight.metadata["provenance"].values())
+    if (dataset == "measured" and "synthetic" in provenance) or (
+        dataset != "measured" and "measured" in provenance
+    ):
+        raise ValueError("Conflicting synthetic and measured provenance in experiment")
+
+
 def _settings(spec):
     options = spec.get("config", {})
     if not isinstance(options, dict) or set(options) - set(TRAIN_SETTINGS):
@@ -111,6 +147,11 @@ def _settings(spec):
 def prepare_manifest(manifest_path: Path):
     manifest_path = Path(manifest_path)
     spec = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
+    return prepare_manifest_spec(spec, manifest_path.parent)
+
+
+def prepare_manifest_spec(spec: dict, directory: Path):
+    """Prepare a local manifest relative to its directory, validating all split requirements."""
     if not isinstance(spec, dict) or spec.get("dataset") not in (
         "measured",
         "synthetic",
@@ -119,11 +160,16 @@ def prepare_manifest(manifest_path: Path):
         raise ValueError("Manifest must declare dataset as measured, simulated or synthetic")
     if not isinstance(spec.get("splits"), dict) or set(spec["splits"]) != set(SPLITS):
         raise ValueError("Manifest requires train, validation and test splits")
+    if "assignment_sha256" in spec and (
+        not isinstance(spec["assignment_sha256"], str)
+        or not re.fullmatch(r"[0-9a-f]{64}", spec["assignment_sha256"])
+    ):
+        raise ValueError("Invalid cohort assignment checksum")
     dataset = spec["dataset"]
     config = _settings(spec)
     identifiers: set[str] = set()
     paths: set[Path] = set()
-    raw_hashes: set[str] = set()
+    raw_sources: dict[str, set[str | None]] = {}
     normalized_hashes: set[str] = set()
     parent_splits: dict[str, str] = {}
     intervals: dict[str, list] = defaultdict(list)
@@ -141,12 +187,16 @@ def prepare_manifest(manifest_path: Path):
             ):
                 raise ValueError("Every flight needs an explicit flight_id and local path")
             identifier = entry["flight_id"]
-            path = (manifest_path.parent / entry["path"]).resolve()
+            path = (directory / entry["path"]).resolve()
             if identifier in identifiers or path in paths:
                 raise ValueError(
                     "Duplicate flight identifier or input path across manifest entries"
                 )
-            flight = load_flight(path, flight_id=identifier)
+            if "archive_sha256" in entry and not isinstance(entry["archive_sha256"], str):
+                raise ValueError("archive_sha256 must be a hexadecimal checksum")
+            flight = load_flight(
+                path, flight_id=identifier, expected_sha256=entry.get("archive_sha256")
+            )
             parent = _identity(entry, flight, "parent_flight_id", "sortie_id")
             if parent is None:
                 raise ValueError(
@@ -158,13 +208,7 @@ def prepare_manifest(manifest_path: Path):
             if aircraft is not None and "timestamp" in flight.frame:
                 utc = flight.frame.timestamp
                 intervals[aircraft.casefold()].append((utc.iloc[0], utc.iloc[-1], split))
-            if flight.source in ("synthetic", "measured", "simulated") and flight.source != dataset:
-                raise ValueError("Flight source conflicts with the declared dataset provenance")
-            provenance = set(flight.metadata["provenance"].values())
-            if (dataset == "measured" and "synthetic" in provenance) or (
-                dataset != "measured" and "measured" in provenance
-            ):
-                raise ValueError("Conflicting synthetic and measured provenance in experiment")
+            check_provenance(flight, dataset)
             frame = flight.frame
             if "flight_phase" not in frame or not frame.flight_phase.isin(PHASES).all():
                 raise ValueError(f"{identifier} requires a reference flight_phase on every row")
@@ -175,18 +219,9 @@ def prepare_manifest(manifest_path: Path):
                 raise ValueError(f"{identifier} manifest labels conflict with embedded events")
             if split == "train" and events:
                 raise ValueError("Training flights must be labeled normal")
-            raw = flight.metadata["raw_sha256"]
-            if not isinstance(raw, str) or len(raw) != 64:
-                raise ValueError("Invalid source digest in normalized flight")
-            fingerprint = _fingerprint(flight)
-            if raw in raw_hashes or fingerprint in normalized_hashes:
-                raise ValueError(
-                    "Duplicate source digest or normalized telemetry across manifest entries"
-                )
+            fingerprint = claim_recording(flight, raw_sources, normalized_hashes)
             identifiers.add(identifier)
             paths.add(path)
-            raw_hashes.add(raw)
-            normalized_hashes.add(fingerprint)
             samples.append(
                 Sample(
                     identifier,
@@ -203,7 +238,7 @@ def prepare_manifest(manifest_path: Path):
                     "aircraft_id": aircraft,
                     "source": flight.source,
                     "rows": len(frame),
-                    "raw_sha256": raw,
+                    "raw_sha256": flight.metadata["raw_sha256"],
                     "telemetry_sha256": fingerprint,
                     "events": events,
                     "phase_sha256": hashlib.sha256(
@@ -211,6 +246,10 @@ def prepare_manifest(manifest_path: Path):
                     ).hexdigest(),
                 }
             )
+            if "archive_sha256" in entry:
+                records[-1]["archive_sha256"] = entry["archive_sha256"]
+            if "assignment_sha256" in spec:
+                records[-1]["assignment_sha256"] = spec["assignment_sha256"]
         labels = np.concatenate([s.labels for s in samples])
         if split in ("validation", "test") and (not labels.any() or labels.all()):
             raise ValueError(f"{split} requires both normal and labeled anomalous observations")
