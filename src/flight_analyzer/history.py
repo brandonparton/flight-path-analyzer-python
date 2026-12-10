@@ -8,6 +8,7 @@ import sqlite3
 import tempfile
 from collections.abc import Sequence
 from contextlib import closing
+from copy import deepcopy
 from itertools import groupby
 from pathlib import Path
 
@@ -111,6 +112,7 @@ def summarize_flight(
     phases: Sequence[str] | None = None,
     events: Sequence[dict] | None = None,
     scored: Sequence[bool] | None = None,
+    analysis_model: dict | None = None,
 ) -> dict:
     """Summarize supported adjacent intervals, retaining units, method and coverage."""
     frame = flight.frame
@@ -153,6 +155,8 @@ def summarize_flight(
     altitude = _values(frame, "altitude")
     meta = flight.metadata
     summary = _interval_summary(dt, distance, mass, percent)
+    if analysis_model is not None and not isinstance(analysis_model, dict):
+        raise ValueError("analysis_model must describe the analysis as a JSON object")
     return {
         "flight_id": flight.flight_id,
         "source": flight.source,
@@ -174,6 +178,12 @@ def summarize_flight(
         "phase_summary": phase_summary,
         "phase_durations_s": {phase: item["duration_s"] for phase, item in phase_summary.items()},
         "anomaly_events": None if events is None else len(events),
+        "analysis_model": deepcopy(analysis_model)
+        if analysis_model is not None
+        else {
+            "phase": "rules" if phases is None else "supplied",
+            "detector": None if events is None else "supplied",
+        },
         **_event_exposure(t, usable, events, scored),
         "quality": {
             **flight.quality,
@@ -209,6 +219,18 @@ def _display_segments(values, indices, discontinuity):
     return np.insert(selected, insert_at, np.nan, axis=0)
 
 
+def _stored_summary(payload):
+    summary = json.loads(payload)
+    summary.setdefault(
+        "analysis_model",
+        {
+            "phase": "unknown",
+            "detector": "unknown" if summary.get("anomaly_events") is not None else None,
+        },
+    )
+    return summary
+
+
 class FlightLibrary:
     def __init__(self, directory: str | Path):
         self.directory = Path(directory)
@@ -226,9 +248,19 @@ class FlightLibrary:
                 "CREATE INDEX IF NOT EXISTS flights_context ON flights (source, aircraft_type, route)"
             )
 
-    def add(self, flight: Flight, *, phases=None, events=None, scored=None) -> dict:
+    def add(
+        self,
+        flight: Flight,
+        *,
+        phases=None,
+        events=None,
+        scored=None,
+        analysis_model: dict | None = None,
+    ) -> dict:
         """Publish the archive before its catalog row. Reanalysis can refresh the summary."""
-        summary = summarize_flight(flight, phases=phases, events=events, scored=scored)
+        summary = summarize_flight(
+            flight, phases=phases, events=events, scored=scored, analysis_model=analysis_model
+        )
         with tempfile.TemporaryDirectory(dir=self.archives) as workspace:
             staging = Path(workspace) / "flight.parquet"
             save_parquet(flight, staging)
@@ -257,19 +289,8 @@ class FlightLibrary:
                         )
                     archive = previous_path
                     digest = old[0]
-                if old:
-                    previous = json.loads(old[1])
-                    if events is None:
-                        for name in (
-                            "anomaly_events",
-                            "scored_duration_s",
-                            "rate_event_count",
-                            "anomaly_events_per_scored_hour",
-                        ):
-                            summary[name] = previous.get(name)
-                    if phases is None:
-                        for name in ("phase_summary", "phase_durations_s"):
-                            summary[name] = previous[name]
+                if old and all(part is None for part in (phases, events, scored, analysis_model)):
+                    summary = _stored_summary(old[1])
                 summary["archive"] = archive.relative_to(self.directory).as_posix()
                 payload = json.dumps(summary, allow_nan=False)
                 if not archive.exists():
@@ -295,6 +316,7 @@ class FlightLibrary:
         aircraft_type=None,
         route=None,
         source=None,
+        phase=None,
         min_duration_s=None,
         max_duration_s=None,
     ) -> list[dict]:
@@ -313,6 +335,12 @@ class FlightLibrary:
         for bound in (min_duration_s, max_duration_s):
             if bound is not None and (not np.isfinite(bound) or bound < 0):
                 raise ValueError("Duration bounds must be finite nonnegative seconds")
+        if phase is not None:
+            conditions.append(
+                "EXISTS (SELECT 1 FROM json_each(summary_json, '$.phase_durations_s') "
+                "WHERE key = ? AND value > 0)"
+            )
+            parameters.append(phase)
         if (
             min_duration_s is not None
             and max_duration_s is not None
@@ -322,7 +350,7 @@ class FlightLibrary:
         where = " WHERE " + " AND ".join(conditions) if conditions else ""
         with closing(sqlite3.connect(self.database)) as db:
             return [
-                json.loads(row[0])
+                _stored_summary(row[0])
                 for row in db.execute(
                     "SELECT summary_json FROM flights" + where + " ORDER BY flight_id", parameters
                 )
@@ -338,7 +366,7 @@ class FlightLibrary:
                 ).fetchone()
                 if row is None:
                     raise ValueError(f"Unknown flight ID '{identifier}'")
-                rows.append(json.loads(row[0]))
+                rows.append(_stored_summary(row[0]))
         return rows
 
     def profiles(self, rows, *, channel="altitude", points=51) -> list[dict]:

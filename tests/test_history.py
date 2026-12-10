@@ -1,4 +1,7 @@
+import json
+import sqlite3
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 
 import numpy as np
 import pandas as pd
@@ -103,6 +106,41 @@ def test_catalog_retries_conflict_and_filters(tmp_path):
         lib.compare(["missing"])
     with pytest.raises(ValueError, match="Minimum duration"):
         lib.search(min_duration_s=20, max_duration_s=10)
+
+
+def test_reanalysis_replaces_all_results_and_bare_retry_preserves_old_snapshots(tmp_path):
+    lib = FlightLibrary(tmp_path)
+    recording = flight(altitude=[1, 3, 6])
+    model = {"phase": "random_forest", "detector": "phase_mad", "artifact_sha256": "d" * 64}
+    detected = lib.add(
+        recording,
+        phases=["climb"] * 3,
+        events=[{"start_s": 5}],
+        scored=[True] * 3,
+        analysis_model=model,
+    )
+    assert detected["analysis_model"] == model
+    assert detected["anomaly_events_per_scored_hour"] == 360
+    assert lib.add(recording) == detected
+    rules = {"phase": "rules", "detector": None}
+    replaced = lib.add(recording, analysis_model=rules)
+    assert replaced["analysis_model"] == rules
+    assert replaced["phase_durations_s"] == {"unknown": 10}
+    assert all(
+        replaced[k] is None
+        for k in (
+            "anomaly_events",
+            "scored_duration_s",
+            "rate_event_count",
+            "anomaly_events_per_scored_hour",
+        )
+    )
+    del detected["analysis_model"]
+    with closing(sqlite3.connect(lib.database)) as db, db:
+        db.execute("UPDATE flights SET summary_json = ?", (json.dumps(detected),))
+    old = lib.search()[0]
+    assert old["analysis_model"] == {"phase": "unknown", "detector": "unknown"}
+    assert old == lib.compare(["a"])[0] == lib.add(recording)
 
 
 def test_profiles_skip_gaps_and_keep_sources_separate(tmp_path):

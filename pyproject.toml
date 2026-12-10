@@ -25,6 +25,7 @@ dependencies = [
 
 
 [project.optional-dependencies]
+browser = ["playwright", "pillow"]
 dev = [
     "pytest>=8",
     "pytest-cov",

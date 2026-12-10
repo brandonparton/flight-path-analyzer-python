@@ -21,6 +21,7 @@ const phaseColors = {
   approach: "#8559a5",
   landing: "#b95c70",
   unknown: "#87949b",
+  unobserved: "#c3cbd1",
 };
 const colors = (p) => phaseColors[p] || "#647784";
 const chartConfig = { responsive: true, displaylogo: false };
@@ -150,21 +151,46 @@ function view(name) {
 document
   .querySelectorAll("[data-view]")
   .forEach((b) => (b.onclick = () => view(b.dataset.view)));
-const groups = [];
-a.phase.forEach((p, i) => {
-  if (i === 0 || a.phase[i - 1] !== p) groups.push({ p, start: i, end: i });
-  else groups[groups.length - 1].end = i;
-});
-const hasPath =
-  ["latitude", "longitude", "altitude"].every((k) => d[k]) &&
-  time.some((_, i) =>
-    [d.latitude[i], d.longitude[i], d.altitude[i]].every(Number.isFinite),
-  );
-const coords = (i) => ({
-  x: [d.longitude[i]],
-  y: [d.latitude[i]],
-  z: [d.altitude[i]],
-});
+// gapBefore[i] describes the interval ending at i, exactly as in the summary.
+const gapBefore = time.map((t, i) => i > 0 && t - time[i - 1] > summaries.quality.gap_limit_s);
+const intervals = [];
+for (let i = 0; i < n - 1; i++) {
+  const p = gapBefore[i + 1] ? "unobserved" : a.phase[i];
+  const previous = intervals[intervals.length - 1];
+  if (previous?.p === p) previous.end = i + 1;
+  else intervals.push({ p, start: i, end: i + 1 });
+}
+const signalIndices = [];
+for (let i = 0; i < n; i++) {
+  if (gapBefore[i]) signalIndices.push(null);
+  signalIndices.push(i);
+}
+const seriesAt = (values, indices) => indices.map(i => i === null ? null : values[i]);
+const signalTimes = seriesAt(time, signalIndices);
+const validPosition = time.map((_, i) =>
+  Number.isFinite(d.latitude?.[i]) && Math.abs(d.latitude[i]) <= 90 &&
+  Number.isFinite(d.longitude?.[i]) && Math.abs(d.longitude[i]) <= 180
+);
+const hasPath = validPosition.some((valid, i) => valid && Number.isFinite(d.altitude?.[i]));
+const coords = (i) => {
+  const valid = validPosition[i] && Number.isFinite(d.altitude?.[i]);
+  return {x: [valid ? d.longitude[i] : null], y: [valid ? d.latitude[i] : null], z: [valid ? d.altitude[i] : null]};
+};
+function trajectory(altitude, phase) {
+  const indices = [];
+  const matches = (i) => phase === "all" || a.phase[i] === phase;
+  for (let i = 0; i < n; i++) {
+    if (!validPosition[i] || !Number.isFinite(altitude[i])) continue;
+    const previous = indices[indices.length - 1];
+    const connected = i > 0 && previous === i - 1 && matches(i - 1) &&
+      !gapBefore[i] && Math.abs(d.longitude[i] - d.longitude[i - 1]) <= 180;
+    if (!connected && !matches(i)) continue;
+    if (!connected && indices.length) indices.push(null);
+    indices.push(i);
+  }
+  return {x: seriesAt(d.longitude, indices), y: seriesAt(d.latitude, indices),
+          z: seriesAt(altitude, indices), customdata: seriesAt(time, indices), connectgaps: false};
+}
 let pointTrace = -1,
   active = 0;
 function path() {
@@ -179,31 +205,11 @@ function path() {
     traces = [];
   for (const phase of phases) {
     if (selected !== "all" && phase !== selected) continue;
-    const x = [],
-      y = [],
-      z = [],
-      t = [];
-    for (const g of groups.filter((g) => g.p === phase)) {
-      const stop = Math.min(g.end + 1, n - 1);
-      for (let i = g.start; i <= stop; i++) {
-        x.push(d.longitude[i]);
-        y.push(d.latitude[i]);
-        z.push(d.altitude[i]);
-        t.push(time[i]);
-      }
-      x.push(null);
-      y.push(null);
-      z.push(null);
-      t.push(null);
-    }
     traces.push({
       type: "scatter3d",
       mode: "lines+markers",
       name: pretty(phase),
-      x,
-      y,
-      z,
-      customdata: t,
+      ...trajectory(d.altitude, phase),
       line: { width: 6, color: colors(phase) },
       marker: { size: 2, color: colors(phase) },
       hovertemplate:
@@ -212,7 +218,7 @@ function path() {
   }
   const eventRows = r.events
     .map((e) => time.indexOf(e.peak_s ?? e.start_s))
-    .filter((i) => i >= 0 && (selected === "all" || a.phase[i] === selected));
+    .filter((i) => i >= 0 && validPosition[i] && Number.isFinite(d.altitude[i]) && (selected === "all" || a.phase[i] === selected));
   if (eventRows.length)
     traces.push({
       type: "scatter3d",
@@ -230,12 +236,9 @@ function path() {
       traces.push({
         type: "scatter3d",
         name: "Expected altitude at observed position",
-        mode: "lines",
-        x: d.longitude,
-        y: d.latitude,
-        z: a.expected_altitude.map((v, i) =>
-          selected === "all" || a.phase[i] === selected ? v : null,
-        ),
+        mode: "lines+markers",
+        ...trajectory(a.expected_altitude, selected),
+        marker: { size: 2, color: "#7b61ac" },
         line: { color: "#7b61ac", dash: "dot", width: 5 },
       });
   }
@@ -279,17 +282,19 @@ function seek(i) {
   active = i;
   byId("clock").value = String(i);
   message("clocktime", num(time[i]) + " s");
-  if (pointTrace >= 0 && byId("path").data)
+  if (pointTrace >= 0 && byId("path").data) {
+    const point = coords(i);
     Plotly.restyle(
       "path",
       {
-        x: [[d.longitude[i]]],
-        y: [[d.latitude[i]]],
-        z: [[d.altitude[i]]],
+        x: [point.x],
+        y: [point.y],
+        z: [point.z],
         customdata: [[time[i]]],
       },
       [pointTrace],
     );
+  }
 }
 byId("clock").max = String(n - 1);
 byId("clock").oninput = (e) => seek(Number(e.target.value));
@@ -329,16 +334,16 @@ if (hasPath)
       }
     }
   });
-const timeline = groups.map((g) => ({
+const timeline = intervals.map((g) => ({
   type: "bar",
   orientation: "h",
   y: ["Phase"],
   base: [time[g.start]],
-  x: [time[Math.min(n - 1, g.end + 1)] - time[g.start]],
+  x: [time[g.end] - time[g.start]],
   marker: { color: colors(g.p) },
   name: pretty(g.p),
   customdata: [g.start],
-  hovertemplate: pretty(g.p) + " · %{base:g} s<extra></extra>",
+  hovertemplate: pretty(g.p) + " · %{x:g} s from %{base:g} s<extra></extra>",
   showlegend: false,
 }));
 Plotly.newPlot(
@@ -356,7 +361,7 @@ Plotly.newPlot(
 );
 byId("timeline").on("plotly_click", (e) => {
   const i = e.points[0].customdata;
-  byId("phase").value = a.phase[i];
+  byId("phase").value = e.points[0].data.name === "Unobserved" ? "all" : a.phase[i];
   seek(i);
   path();
 });
@@ -389,6 +394,10 @@ function trailingMean(values, circular) {
     }
   }
   return values.map((v, i) => {
+    if (gapBefore[i]) {
+      left = i;
+      total = x = y = count = 0;
+    }
     while (time[left] <= time[i] - 30) {
       update(values[left++], -1);
     }
@@ -426,10 +435,11 @@ function signals() {
     traces.push({
       ...axes,
       type: "scatter",
-      mode: "lines",
+      mode: "lines+markers",
+      marker: { size: 2.5, color },
       name,
-      x: time,
-      y: mask(values),
+      x: signalTimes,
+      y: seriesAt(mask(values), signalIndices),
       line: { color, width: 1.8 },
       connectgaps: false,
       ...extra,
@@ -566,10 +576,12 @@ function scores() {
     [
       {
         name: "Anomaly score",
-        x: time,
-        y: a.anomaly_score,
+        x: signalTimes,
+        y: seriesAt(a.anomaly_score, signalIndices),
         type: "scatter",
-        mode: "lines",
+        mode: "lines+markers",
+        marker: { size: 2.5 },
+        connectgaps: false,
         line: { color: "#087b74" },
       },
       {

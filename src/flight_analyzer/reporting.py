@@ -16,6 +16,7 @@ from plotly.offline import get_plotlyjs
 
 from .history import summarize_flight
 from .models import ModelBundle, analyze, future_rows
+from .output import write_text
 from .telemetry import UNITS, Flight
 
 
@@ -47,36 +48,7 @@ def _forecast_remaining(flight: Flight, result: pd.DataFrame, horizon_s: float) 
     result["fuel_kg_residual"] = mass - expected
 
 
-def analyze_flight(flight: Flight, model: ModelBundle | None = None) -> tuple[dict, pd.DataFrame]:
-    inference, events = analyze(flight.frame, flight.flight_id, model)
-    if "timestamp" in flight.frame:
-        timestamps = flight.frame.set_index("time").timestamp
-        for event in events:
-            event["start_utc"] = timestamps.loc[event["start_s"]].isoformat()
-            event["end_utc"] = timestamps.loc[event["end_s"]].isoformat()
-    if model:
-        _forecast_remaining(flight, inference, model.horizon_s)
-    scored = bool(inference.anomaly_score.notna().any())
-    summary = summarize_flight(
-        flight,
-        phases=inference.phase,
-        events=events if scored else None,
-        scored=inference.anomaly_score.notna(),
-    )
-    stats = {}
-    for field in UNITS.keys() & set(flight.frame) - {"time"}:
-        values = flight.frame[field].dropna()
-        if not values.empty:
-            stats[field] = dict(
-                unit=UNITS[field],
-                count=len(values),
-                minimum=float(values.min()),
-                maximum=float(values.max()),
-                mean=float(values.mean()),
-            )
-            if field in {"heading", "yaw", "wind_direction"}:
-                # A linear mean across north would give a misleading direction.
-                del stats[field]["mean"]
+def model_metadata(model: ModelBundle | None, artifact_sha256: str | None = None) -> dict:
     info: dict[str, Any] = {
         "phase": "random_forest" if model else "rules",
         "detector": model.detector if model else None,
@@ -92,6 +64,45 @@ def analyze_flight(flight: Flight, model: ModelBundle | None = None) -> tuple[di
             sklearn_version=model.sklearn_version,
             training_source=getattr(model, "training_source", "synthetic"),
         )
+    if artifact_sha256 is not None:
+        info["artifact_sha256"] = artifact_sha256
+    return info
+
+
+def analyze_flight(
+    flight: Flight, model: ModelBundle | None = None, *, artifact_sha256: str | None = None
+) -> tuple[dict, pd.DataFrame]:
+    info = model_metadata(model, artifact_sha256)
+    inference, events = analyze(flight.frame, flight.flight_id, model)
+    if "timestamp" in flight.frame:
+        timestamps = flight.frame.set_index("time").timestamp
+        for event in events:
+            event["start_utc"] = timestamps.loc[event["start_s"]].isoformat()
+            event["end_utc"] = timestamps.loc[event["end_s"]].isoformat()
+    if model:
+        _forecast_remaining(flight, inference, model.horizon_s)
+    scored = bool(inference.anomaly_score.notna().any())
+    summary = summarize_flight(
+        flight,
+        phases=inference.phase,
+        events=events if scored else None,
+        scored=inference.anomaly_score.notna(),
+        analysis_model=info,
+    )
+    stats = {}
+    for field in UNITS.keys() & set(flight.frame) - {"time"}:
+        values = flight.frame[field].dropna()
+        if not values.empty:
+            stats[field] = dict(
+                unit=UNITS[field],
+                count=len(values),
+                minimum=float(values.min()),
+                maximum=float(values.max()),
+                mean=float(values.mean()),
+            )
+            if field in {"heading", "yaw", "wind_direction"}:
+                # A linear mean across north would give a misleading direction.
+                del stats[field]["mean"]
     report = {
         "application_version": version("flight-path-analyzer"),
         "flight_id": flight.flight_id,
@@ -191,10 +202,12 @@ def export_report(flight: Flight, report: dict, inference: pd.DataFrame, output:
             allow_nan=False,
         )
     elif suffix == ".csv":
-        content = pd.concat([flight.frame, inference.add_prefix("analysis_")], axis=1).to_csv(
-            index=False
+        prefix = "analysis_"
+        while any(prefix + field in flight.frame for field in inference):
+            prefix += "analysis_"
+        content = pd.concat([flight.frame, inference.add_prefix(prefix)], axis=1).to_csv(
+            index=False, lineterminator="\n"
         )
     else:
         raise ValueError("Report output must end in .html, .csv or .json")
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(content, encoding="utf-8")
+    write_text(output, content)

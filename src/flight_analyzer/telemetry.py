@@ -177,6 +177,8 @@ def _identity(name: str, *candidates: Any, fallback: str) -> str:
     known = [value for value in candidates if value is not None]
     if any(not isinstance(item, str) or not item.strip() for item in known):
         raise ValueError(f"{name} must be a non-empty string")
+    if name == "source":
+        known = [value for value in known if value != "unknown"]
     if len(set(known)) > 1:
         raise ValueError(f"Conflicting {name} values; import one flight at a time")
     return known[0] if known else fallback
@@ -185,7 +187,12 @@ def _identity(name: str, *candidates: Any, fallback: str) -> str:
 def _column_label(frame: pd.DataFrame, name: str) -> str | None:
     if name not in frame:
         return None
-    labels = frame[name].dropna().drop_duplicates().tolist()
+    values = frame[name].dropna()
+    if any(not isinstance(item, str) or not item.strip() for item in values):
+        raise ValueError(f"{name} must be a non-empty string")
+    if name == "source":
+        values = values[values != "unknown"]
+    labels = values.drop_duplicates().tolist()
     if len(labels) > 1:
         raise ValueError(f"Multiple {name} values; import one flight at a time")
     return labels[0] if labels else None
@@ -219,9 +226,9 @@ def normalize_flight(
     meta = _mapping(metadata if metadata is not None else {}, "metadata")
     if "processing" in meta and not isinstance(meta["processing"], list):
         raise ValueError("metadata.processing must be an array")
-    for field in ("aircraft_id", "aircraft_type", "route"):
+    for field in ("aircraft_id", "aircraft_type", "route", "altitude_reference"):
         value = _column_label(frame, field)
-        if value is not None:
+        if value is not None or meta.get(field) is not None:
             meta[field] = _identity(field, meta.get(field), value, fallback="")
     units = _mapping(meta.get("units", {}), "metadata.units")
     provenance = _mapping(meta.get("provenance", {}), "metadata.provenance")
@@ -371,6 +378,7 @@ def save_parquet(flight: Flight, path: str | Path) -> None:
     metadata = dict(table.schema.metadata or {})
     metadata[ARCHIVE_KEY] = json.dumps(descriptor, allow_nan=False).encode()
     table = table.replace_schema_metadata(metadata)
+    path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
         staging = Path(handle.name)
     try:

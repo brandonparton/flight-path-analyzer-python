@@ -16,12 +16,14 @@ def test_generate_validate_archive_search_and_compare(tmp_path, capsys):
     payload = json.loads(raw.read_text())
     assert main(["generate", str(raw), "--seed", "87"]) == 1
     assert main(["validate", str(raw)]) == 0
-    assert main(["import", str(raw), str(tmp_path / "archive.parquet")]) == 0
+    assert main(["import", str(raw), str(tmp_path / "normalized" / "archive.parquet")]) == 0
     library = str(tmp_path / "collection")
     assert main(["archive", str(raw), library]) == 0
     capsys.readouterr()
-    assert main(["search", library, "--aircraft-type", "trainer"]) == 0
+    assert main(["search", library, "--aircraft-type", "trainer", "--phase", "climb"]) == 0
     assert json.loads(capsys.readouterr().out)[0]["flight_id"] == payload["flight_id"]
+    assert main(["search", library, "--phase", "unobserved"]) == 0
+    assert json.loads(capsys.readouterr().out) == []
     output = tmp_path / "comparison.html"
     assert main(["compare", library, "--output", str(output)]) == 0
     assert "Historical flight comparison" in output.read_text(encoding="utf-8")
@@ -110,3 +112,55 @@ def test_report_model_inference_and_utc_events(tmp_path, monkeypatch):
     )
     report, _ = analyze_flight(flight)
     assert report["events"][0]["end_utc"].endswith("00:00:05+00:00")
+
+
+def test_unknown_source_can_be_declared_after_archiving(tmp_path):
+    from flight_analyzer.telemetry import save_parquet
+
+    raw = tmp_path / "leg.csv"
+    raw.write_text("time,ground_speed\n0,83\n")
+    archive = tmp_path / "leg.parquet"
+    save_parquet(load_flight(raw), archive)
+    assert load_flight(archive, source="measured").source == "measured"
+
+
+def test_csv_preserves_source_columns_in_inference_namespace(tmp_path):
+    src = tmp_path / "flight.csv"
+    src.write_text("time,altitude,analysis_phase\n0,213,source annotation\n")
+    out = tmp_path / "report.csv"
+    assert main(["report", str(src), str(out)]) == 0
+    result = load_flight(out)
+    assert result.frame.analysis_phase.iloc[0] == "source annotation"
+    assert result.frame.analysis_analysis_phase.iloc[0] == "unknown"
+
+
+def test_concurrent_generators_publish_one_complete_flight(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    from flight_analyzer.output import write_text
+
+    path = tmp_path / "same.json"
+    gate = Barrier(2)
+
+    def publish(seed):
+        gate.wait()
+        try:
+            write_text(path, json.dumps({"seed": seed}), exclusive=True)
+            return seed
+        except FileExistsError:
+            return None
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        winners = [value for value in pool.map(publish, [11, 12]) if value is not None]
+    assert winners == [json.loads(path.read_text())["seed"]]
+    assert list(tmp_path.iterdir()) == [path]
+
+
+def test_source_metadata_identity_has_readable_errors(tmp_path, capsys):
+    src = tmp_path / "bad.json"
+    src.write_text(
+        json.dumps({"metadata": {"route": ["missing"]}, "records": [{"time": 0, "pitch": 0}]})
+    )
+    assert main(["validate", str(src)]) == 1
+    assert "route must be a non-empty string" in capsys.readouterr().err

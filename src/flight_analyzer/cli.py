@@ -12,7 +12,8 @@ from typing import Any
 from .evaluation import evaluate_saved, run_experiment
 from .history import FlightLibrary
 from .models import analyze, load_model
-from .reporting import analyze_flight, export_report, figure_html
+from .output import write_text
+from .reporting import analyze_flight, export_report, figure_html, model_metadata
 from .simulation import PROFILES, ROUTES, generate_flight
 from .telemetry import load_flight, save_parquet
 
@@ -49,13 +50,17 @@ def parser() -> argparse.ArgumentParser:
     _input(ingest)
     ingest.add_argument("output", type=Path)
     for name, help_text in [
-        ("train", "Train and benchmark on disjoint synthetic flights"),
+        ("train", "Train and benchmark on synthetic or manifest-listed labeled flights"),
         ("evaluate", "Reproduce the held-out metrics for a saved run"),
     ]:
         sub = commands.add_parser(name, help=help_text)
         sub.add_argument("directory", type=Path, help="Local experiment directory")
+        inputs = sub.add_mutually_exclusive_group()
+        inputs.add_argument(
+            "--manifest", type=Path, help="Curated labeled flights with fixed splits"
+        )
         if name == "train":
-            sub.add_argument("--config", type=Path, help="Optional JSON experiment configuration")
+            inputs.add_argument("--config", type=Path, help="Synthetic experiment configuration")
     perf = commands.add_parser("performance", help="Render charts from an executed benchmark")
     perf.add_argument("benchmark", type=Path)
     perf.add_argument("output", type=Path)
@@ -83,6 +88,7 @@ def parser() -> argparse.ArgumentParser:
         sub.add_argument("--source")
         sub.add_argument("--min-duration", type=float)
         sub.add_argument("--max-duration", type=float)
+        sub.add_argument("--phase", help="Require observed time assigned to the specified phase")
         if name == "compare":
             sub.add_argument(
                 "--flight-id",
@@ -95,11 +101,6 @@ def parser() -> argparse.ArgumentParser:
 
 def _json(value: Any) -> str:
     return json.dumps(value, indent=2, allow_nan=False)
-
-
-def _write(path: Path, value: str) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(value, encoding="utf-8")
 
 
 def _distinct(output: Path, *inputs: Path | None) -> None:
@@ -119,6 +120,7 @@ def _collection(args: argparse.Namespace) -> object:
         aircraft_type=args.aircraft_type,
         route=args.route,
         source=args.source,
+        phase=args.phase,
         min_duration_s=args.min_duration,
         max_duration_s=args.max_duration,
     )
@@ -131,7 +133,7 @@ def _collection(args: argparse.Namespace) -> object:
     if args.output:
         if args.output.suffix.lower() != ".html":
             raise ValueError("Comparison dashboard requires an .html output path")
-        _write(
+        write_text(
             args.output,
             figure_html(
                 "Historical flight comparison",
@@ -161,12 +163,16 @@ def run(args: argparse.Namespace) -> object:
             wind_kt=args.wind_kt,
             fuel_multiplier=args.fuel_multiplier,
         )
-        _write(args.output, _json(flight))
+        write_text(args.output, _json(flight), exclusive=True)
         return {
             "flight_id": flight["flight_id"],
             "rows": len(flight["records"]),
             "output": str(args.output),
         }
+    if command in ("train", "evaluate") and args.manifest:
+        from .curated_experiment import run_curated
+
+        return run_curated(args.manifest, args.directory, reevaluate=command == "evaluate")
     if command == "train":
         if any((args.directory / name).exists() for name in ("model.joblib", "benchmark.json")):
             raise FileExistsError("Choose a new directory to preserve the existing experiment")
@@ -184,7 +190,7 @@ def run(args: argparse.Namespace) -> object:
         if args.output.suffix.lower() != ".html":
             raise ValueError("Model dashboard requires an .html output path")
         benchmark = json.loads(args.benchmark.read_text(encoding="utf-8"))
-        _write(
+        write_text(
             args.output,
             figure_html(
                 "Model evaluation",
@@ -210,6 +216,10 @@ def run(args: argparse.Namespace) -> object:
         save_parquet(batch, args.output)
         return {"flight_id": batch.flight_id, "output": str(args.output)}
     model = load_model(args.model) if args.model else None
+    digest = None
+    if args.model:
+        with args.model.open("rb") as stream:
+            digest = hashlib.file_digest(stream, "sha256").hexdigest()
     if command == "detect" and model is None:
         raise ValueError("detect requires --model from a completed training run")
     if command == "archive":
@@ -219,11 +229,9 @@ def run(args: argparse.Namespace) -> object:
             phases=aligned.phase,
             events=events if aligned.anomaly_score.notna().any() else None,
             scored=aligned.anomaly_score.notna(),
+            analysis_model=model_metadata(model, digest),
         )
-    report, aligned = analyze_flight(batch, model)
-    if args.model:
-        with args.model.open("rb") as stream:
-            report["model"]["artifact_sha256"] = hashlib.file_digest(stream, "sha256").hexdigest()
+    report, aligned = analyze_flight(batch, model, artifact_sha256=digest)
     if command == "analyze":
         return report
     if command == "detect":
