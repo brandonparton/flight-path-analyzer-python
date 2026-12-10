@@ -14,7 +14,7 @@ flight-intel review resume recording.csv a.json a-next.html
 flight-intel review compare recording.csv a.json b.json
 ```
 
-Use a local recording or a normalized Parquet exported from it. For Excel, supply the same worksheet on each invocation. Treat downloaded reviewer files as study records. A pseudonymous reviewer ID can be used where the research team keeps its own attribution register.
+Use a local recording or a normalized Parquet exported from it. For Excel, supply the same worksheet on each invocation. Treat downloaded reviewer files as study records. Use neutral flight identifiers, filenames and worksheet names when blinding analysts to the source outcome. A pseudonymous reviewer ID can be used where the research team keeps its own attribution register.
 
 ## Interval contract
 
@@ -41,6 +41,8 @@ Event comparison uses observations both reviewers covered and treats uncertain e
 A designated analyst reviews the differences and creates a separate decision sidecar for the same recording and parent flight. Explicitly confirm the entire event review period for an event-free recording. Neither the agreement calculation nor adjudication chooses labels automatically. Each adjudicated observation must have received both independent reviews. Uncertain calls can be settled by the adjudicator.
 
 ```bash
+flight-intel review reconcile recording.csv a.json b.json decision-editor.html --reviewer Adjudicator --open
+# Download the adjudicator's decision as decision.json.
 flight-intel review adjudicate recording.csv decision.json a.json b.json adjudicated.json
 flight-intel review export recording.csv adjudicated.json reference.parquet
 ```

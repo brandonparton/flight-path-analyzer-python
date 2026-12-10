@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reference annotation | Flight Path Analyzer</title><style><!--STYLE--></style><script><!--PLOTLY--></script></head>
+<body><header><span class="brand">Flight Path Analyzer</span><span class="release">3.0 &nbsp; / &nbsp; Independent review</span></header>
+<main><div class="top"><div><h1 id="title">Reference annotation</h1><div id="identity" class="sub"></div></div><button id="download" class="primary">Download review JSON</button></div>
+<div class="review-workspace"><section class="panel"><h2>Recorded telemetry</h2>
+<div class="controls"><label>Measurement <select id="primary"></select></label><label>Compare with <select id="companion"></select></label></div>
+<div id="plot"></div><p class="help">Drag across the plot to select observations. Use the plot toolbar to zoom.</p></section>
+<section class="panel entry"><h2 id="form-heading">Annotate interval</h2><form id="editor">
+<label>Annotation <select id="kind"><option value="phases">Flight phase</option><option value="event_coverage">Event review coverage</option><option value="events">Observed event</option></select></label>
+<div class="bounds"><label>Start (s)<input id="start" type="number" step="any" required></label><label>End (s)<input id="end" type="number" step="any" required></label></div>
+<button id="full" type="button">Use full recording</button>
+<label id="phase-label">Phase <select id="phase"></select></label>
+<label id="category-label" hidden>Event category <input id="category" type="text" placeholder="e.g. airspeed excursion"></label>
+<fieldset id="evidence"><legend>Evidence channels</legend><div id="evidence-fields"></div></fieldset>
+<label id="uncertain-label"><input id="uncertain" type="checkbox"> Uncertain label</label>
+<label id="note-label">Reviewer note <textarea id="note" rows="2"></textarea></label>
+<p id="guidance" class="help"></p><div class="buttons"><button type="submit" id="save" class="primary">Add interval</button><button type="button" id="cancel" hidden>Cancel edit</button></div>
+</form><p id="notice" role="status" aria-live="polite"></p></section></div>
+<section id="reference-panel" class="panel" hidden><h2>Independent reviews</h2><p id="agreement" class="sub"></p><div id="reference-intervals"></div></section>
+<section class="panel"><h2>Review ledger</h2><p id="coverage" class="sub"></p><div id="ledger"></div></section>
+</main><script type="application/json" id="review-data"><!--PAYLOAD--></script><script><!--SCRIPT--></script></body></html>

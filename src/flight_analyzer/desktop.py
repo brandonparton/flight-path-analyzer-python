@@ -180,6 +180,26 @@ def launch(directory: Path, model: Path | None = None) -> None:
 
         root.after(100, poll)
 
+    def choose_sheet(path):
+        if path.suffix.lower() != ".xlsx":
+            return True, None
+        from openpyxl import load_workbook
+
+        try:
+            book = load_workbook(path, read_only=True)
+            try:
+                names = book.sheetnames
+            finally:
+                book.close()
+        except Exception as exc:
+            raise ValueError(f"Cannot read {path.name}: {exc}") from exc
+        if len(names) == 1:
+            return True, names[0]
+        sheet = simpledialog.askstring(
+            "Worksheet", "Worksheet name (" + ", ".join(names) + ")", parent=root
+        )
+        return sheet is not None, sheet
+
     def add():
         paths = filedialog.askopenfilenames(
             title="Import recorded flights",
@@ -188,23 +208,13 @@ def launch(directory: Path, model: Path | None = None) -> None:
         items = []
         failures: list[str] = []
         for name in paths:
-            sheet = None
-            if name.lower().endswith(".xlsx"):
-                from openpyxl import load_workbook
-
-                try:
-                    book = load_workbook(name, read_only=True)
-                    names = book.sheetnames
-                    book.close()
-                except Exception as exc:
-                    failures.append(f"{Path(name).name}: {exc}")
-                    continue
-                if len(names) > 1:
-                    sheet = simpledialog.askstring(
-                        "Worksheet", "Worksheet name (" + ", ".join(names) + ")", parent=root
-                    )
-                    if sheet is None:
-                        return
+            try:
+                confirmed, sheet = choose_sheet(Path(name))
+            except ValueError as exc:
+                failures.append(str(exc))
+                continue
+            if not confirmed:
+                return
             items.append((Path(name), sheet))
 
         def import_items():
@@ -258,6 +268,59 @@ def launch(directory: Path, model: Path | None = None) -> None:
             output if save else None,
         )
 
+    def review_recording():
+        filename = filedialog.askopenfilename(
+            title="Choose recording for independent review",
+            filetypes=[("Telemetry", "*.json *.csv *.xlsx *.parquet")],
+        )
+        if not filename:
+            return
+        path = Path(filename)
+        try:
+            confirmed, worksheet = choose_sheet(path)
+        except ValueError as exc:
+            messagebox.showerror("Workbook", str(exc), parent=root)
+            return
+        if not confirmed:
+            return
+        recording_id = simpledialog.askstring(
+            "Recording ID",
+            "Flight ID from the cohort reservation, if applicable. Leave blank to use the recording's ID.",
+            parent=root,
+        )
+        if recording_id is None:
+            return
+        reviewer = simpledialog.askstring(
+            "Reviewer", "Reviewer identifier or study pseudonym", parent=root
+        )
+        if not reviewer:
+            return
+        parent_id = simpledialog.askstring(
+            "Parent mission",
+            "Original sortie identifier shared by clips of this mission",
+            initialvalue=path.stem,
+            parent=root,
+        )
+        if not parent_id:
+            return
+        output = workspace.new_output()
+        task(
+            "Opening independent review…",
+            lambda: workspace.command(
+                "review",
+                "start",
+                str(path),
+                str(output),
+                "--reviewer",
+                reviewer,
+                "--parent",
+                parent_id,
+                *(["--flight-id", recording_id] if recording_id else []),
+                *(["--sheet", worksheet] if worksheet else []),
+            ),
+            output,
+        )
+
     def compare():
         ids = list(tree.selection()) or list(tree.get_children())
         if not ids:
@@ -294,6 +357,7 @@ def launch(directory: Path, model: Path | None = None) -> None:
         ("Export", lambda: report(True)),
         ("Compare flights", compare),
         ("Model evaluation", performance),
+        ("Annotate recording", review_recording),
     ]:
         button = ttk.Button(tools, text=label, command=callback)
         button.pack(side="left", padx=(0, 6))

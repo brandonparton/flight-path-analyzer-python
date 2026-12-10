@@ -35,6 +35,15 @@ def parser() -> argparse.ArgumentParser:
         prog="flight-intel", description="Offline flight telemetry research"
     )
     commands = root.add_subparsers(dest="command", required=True)
+    from .interval_fuel_cli import configure as configure_interval_fuel
+    from .review_cli import register_reviews
+
+    register_reviews(commands, _input)
+    configure_interval_fuel(
+        commands.add_parser(
+            "estimate-fuel", help="Estimate interval fuel mass using historical aircraft records"
+        )
+    )
     gen = commands.add_parser("generate", help="Generate a labeled synthetic flight")
     gen.add_argument("output", type=Path, help="Destination .json file")
     gen.add_argument("--seed", type=int, required=True)
@@ -57,6 +66,27 @@ def parser() -> argparse.ArgumentParser:
     ingest = commands.add_parser("import", help="Archive a normalized flight as Parquet")
     _input(ingest)
     ingest.add_argument("output", type=Path)
+    garmin = commands.add_parser(
+        "import-garmin", help="Convert a native Garmin recorder CSV with fuel telemetry to Parquet"
+    )
+    garmin.add_argument("input", type=Path)
+    garmin.add_argument("output", type=Path)
+    garmin.add_argument("--flight-id", help="Flight identifier, defaults to the filename stem")
+    garmin.add_argument("--aircraft-type", help="Declared aircraft type for historical comparison")
+    garmin.add_argument("--aircraft-id", help="Declared airframe identifier")
+    garmin.add_argument("--route", help="Route identifier shared by comparable flights")
+    garmin.add_argument(
+        "--gallon-standard",
+        choices=["us_liquid", "imperial"],
+        help="Recorder volume convention when independently known",
+    )
+    garmin.add_argument(
+        "--source",
+        choices=["unknown", "measured", "simulated", "synthetic"],
+        default="unknown",
+        help="Provenance of the recording",
+    )
+
     for name, help_text in [
         ("train", "Train and benchmark on synthetic or manifest-listed labeled flights"),
         ("evaluate", "Reproduce the held-out metrics for a saved run"),
@@ -209,6 +239,34 @@ def _collection(args: argparse.Namespace) -> object:
 
 def run(args: argparse.Namespace) -> object:
     command = args.command
+    if command == "estimate-fuel":
+        from .interval_fuel_cli import run as estimate_interval_fuel
+
+        return estimate_interval_fuel(args)
+    if command == "import-garmin":
+        from .measured_fuel import read_garmin_log
+
+        batch = read_garmin_log(
+            args.input,
+            flight_id=args.flight_id or args.input.stem,
+            source=args.source,
+            metadata={
+                k: getattr(args, k)
+                for k in ("aircraft_type", "aircraft_id", "route", "gallon_standard")
+                if getattr(args, k)
+            },
+        )
+        save_parquet(batch, args.output)
+        return {
+            "flight_id": batch.flight_id,
+            "source": batch.source,
+            "rows": len(batch.frame),
+            "output": str(args.output),
+        }
+    if command == "review":
+        from .review_cli import run_review
+
+        return run_review(args)
     if command == "benchmark":
         from .benchmark import benchmark as measure_flight
 

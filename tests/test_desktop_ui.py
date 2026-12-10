@@ -56,12 +56,23 @@ def test_native_desktop_actions(tmp_path, monkeypatch):
     notices, opened = [], []
     selection = [str(first), str(broken), str(second)]
     monkeypatch.setattr(filedialog, "askopenfilenames", lambda **kw: selection)
-    monkeypatch.setattr(simpledialog, "askstring", lambda *args, **kw: "Telemetry")
+    review_ids = iter(["b", ""])
+
+    def answer(title, *args, **kw):
+        if title == "Recording ID":
+            return next(review_ids)
+        return {"Reviewer": "Fixture", "Parent mission": "mission-b", "Worksheet": "Telemetry"}[
+            title
+        ]
+
+    monkeypatch.setattr(simpledialog, "askstring", answer)
     monkeypatch.setattr(filedialog, "asksaveasfilename", lambda **kw: str(dest))
 
     def choose_file(**kwargs):
         if kwargs["title"] == "Open a completed benchmark":
             return str(Path(__file__).resolve().parents[1] / "experiments" / "benchmark.json")
+        if kwargs["title"] == "Choose recording for independent review":
+            return str(second)
         return str(tmp_path / "example-model.joblib")
 
     monkeypatch.setattr(filedialog, "askopenfilename", choose_file)
@@ -112,15 +123,36 @@ def test_native_desktop_actions(tmp_path, monkeypatch):
             wait_for(root, lambda: len(opened) == 2)
             click("Model evaluation")
             wait_for(root, lambda: len(opened) == 3)
+            click("Annotate recording")
+            wait_for(root, lambda: len(opened) == 4)
+            click("Annotate recording")
+            wait_for(root, lambda: len(opened) == 5)
             html = [
                 Path(url2pathname(urlparse(uri).path)).read_text(encoding="utf-8") for uri in opened
             ]
             assert all(
                 expected in output
                 for expected, output in zip(
-                    ["alpha", "Historical flight comparison", "Model evaluation"], html, strict=True
+                    [
+                        "alpha",
+                        "Historical flight comparison",
+                        "Model evaluation",
+                        "Reference annotation",
+                        "Reference annotation",
+                    ],
+                    html,
+                    strict=True,
                 )
             )
+            binding = []
+            for rendered in html[-2:]:
+                data = rendered.split('<script type="application/json" id="review-data">', 1)[
+                    1
+                ].split("</script>", 1)[0]
+                binding.append(json.loads(data)["review"]["recording"])
+            assert [item["flight_id"] for item in binding] == ["b", "bravo"]
+            assert binding[0]["worksheet"] == binding[1]["worksheet"] == "Telemetry"
+            assert binding[0]["raw_sha256"] == binding[1]["raw_sha256"]
             click("Choose model")
             assert "Model: example-model.joblib" in labels()
             assert len(notices) == 1
