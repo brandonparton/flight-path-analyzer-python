@@ -9,7 +9,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Iterable
 
-from .annotations import _digest, _parent, _recording, reference_labels
+from .annotations import _digest, _parent, _recording, reference_labels, review_recording_identity
 from .curated_experiment import (
     SPLITS,
     _check_aircraft_intervals,
@@ -213,7 +213,7 @@ def materialize_manifest(reservation: Path, exports: Iterable[Path], output: Pat
             raise ValueError(f"Unexpected or duplicate archive for {identifier}")
         split, member = expected[identifier]
         binding = _recording(flight)
-        if binding != member["recording"]:
+        if binding != review_recording_identity(member["recording"]):
             raise ValueError(f"Source recording differs from the reservation for {identifier}")
         history = flight.metadata.get("processing", [])
         audit = history[-1] if isinstance(history, list) and history else None

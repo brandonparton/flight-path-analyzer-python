@@ -5,7 +5,7 @@ from pathlib import Path
 
 from plotly.offline import get_plotlyjs
 
-from .annotations import compare_reviews, validate_review
+from .annotations import compare_reviews, review_recording_identity, validate_review
 from .output import write_text
 from .reporting import _asset, _script_json
 from .simulation import PHASES
@@ -22,6 +22,9 @@ def review_html(
     validate_review(flight, review)
     if review["adjudication"] is not None:
         raise ValueError("Adjudicated reviews are sealed. Open an independent draft to edit.")
+    # Old sidecars can contain a provider's verbatim source declaration.
+    # Keep the original artifact intact when reopening it in the offline editor.
+    visible_review = {**review, "recording": review_recording_identity(review["recording"])}
     channels = [
         k for k in UNITS if k != "time" and k in flight.frame and flight.frame[k].notna().any()
     ]
@@ -32,14 +35,14 @@ def review_html(
     # Preserve float64 time round-trips for the reviewer's selected sample boundaries.
     payload = {
         "flight_id": flight.flight_id,
-        "source": flight.source,
+        "source": visible_review["recording"]["source"],
         "time": flight.frame.time.astype(float).tolist(),
         "channels": values,
         "evidence_channels": [k for k in UNITS if k in flight.frame],
         "units": {k: UNITS[k] for k in channels},
         "phases": PHASES,
         "median_interval_s": flight.quality.get("median_interval_s"),
-        "review": review,
+        "review": visible_review,
     }
     if reference_reviews is not None:
         left, right = reference_reviews

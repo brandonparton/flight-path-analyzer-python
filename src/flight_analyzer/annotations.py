@@ -30,6 +30,22 @@ def _is_digest(value) -> bool:
     return isinstance(value, str) and re.fullmatch(r"[a-f0-9]{64}", value) is not None
 
 
+def review_recording_identity(identity: dict) -> dict:
+    """Hide a provider's free-text source while retaining exact source equality in a review."""
+    source = identity.get("source")
+    if (
+        isinstance(source, str)
+        and source not in ("measured", "simulated", "synthetic", "unknown")
+        and "source_sha256" not in identity
+    ):
+        return {
+            **identity,
+            "source": "unknown",
+            "source_sha256": hashlib.sha256(source.encode("utf-8")).hexdigest(),
+        }
+    return identity
+
+
 def _recording(flight: Flight) -> dict:
     """Bind original bytes, worksheet, clock and normalized canonical measurements."""
     raw = flight.metadata.get("raw_sha256")
@@ -57,16 +73,18 @@ def _recording(flight: Flight) -> dict:
     if "timestamp" in flight.frame:
         for instant in flight.frame.timestamp:
             h.update(instant.isoformat().encode("ascii") + b"\n")
-    return {
-        "flight_id": flight.flight_id,
-        "source": flight.source,
-        "worksheet": flight.metadata.get("worksheet"),
-        "raw_sha256": raw,
-        "telemetry_sha256": h.hexdigest(),
-        "rows": len(flight.frame),
-        "first_s": float(flight.frame.time.iloc[0]),
-        "last_s": float(flight.frame.time.iloc[-1]),
-    }
+    return review_recording_identity(
+        {
+            "flight_id": flight.flight_id,
+            "source": flight.source,
+            "worksheet": flight.metadata.get("worksheet"),
+            "raw_sha256": raw,
+            "telemetry_sha256": h.hexdigest(),
+            "rows": len(flight.frame),
+            "first_s": float(flight.frame.time.iloc[0]),
+            "last_s": float(flight.frame.time.iloc[-1]),
+        }
+    )
 
 
 def _text(value, name) -> str:
@@ -205,7 +223,8 @@ def _labels(flight, review, recording):
         raise ValueError("Unsupported review version")
     identity = review["recording"]
     if (
-        identity != recording
+        not isinstance(identity, dict)
+        or review_recording_identity(identity) != recording
         or type(identity["rows"]) is not int
         or any(type(identity[k]) not in (float, int) for k in ("first_s", "last_s"))
     ):

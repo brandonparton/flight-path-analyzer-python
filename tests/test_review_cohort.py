@@ -212,6 +212,27 @@ def test_workbook_duplicate_guards(candidates):
         claim_recording(f, raws, normalized)
 
 
+def test_plaintext_legacy_reservation_matches_the_original_archived_source(candidates, tmp_path):
+    source = "fixture / historical outcome B"
+    for entry in read(candidates)["recordings"]:
+        path = tmp_path / entry["path"]
+        write(path, {**read(path), "source": source})
+    spec = reserve(candidates)
+    assert source not in (tmp_path / "assignment.json").read_text()
+    paths = export_all(candidates, spec)
+    for members in spec["splits"].values():
+        for member in members:
+            identity = member["recording"]
+            assert identity["source"] == "unknown"
+            identity.pop("source_sha256")
+            identity["source"] = source
+    spec["assignment_sha256"] = _digest({k: v for k, v in spec.items() if k != "assignment_sha256"})
+    original = write(tmp_path / "legacy.json", spec)
+    manifest = materialize_manifest(original, paths, tmp_path / "training.json")
+    assert manifest["assignment_sha256"] == spec["assignment_sha256"]
+    assert load_flight(paths[0]).source == source
+
+
 @pytest.mark.parametrize(
     "abnormal,withhold,error",
     [(True, False, "training member.*ineligible"), (False, True, "requires both normal")],

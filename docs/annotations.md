@@ -14,7 +14,7 @@ flight-intel review resume recording.csv a.json a-next.html
 flight-intel review compare recording.csv a.json b.json
 ```
 
-Use a local recording or a normalized Parquet exported from it. For Excel, supply the same worksheet on each invocation. Treat downloaded reviewer files as study records. Use neutral flight identifiers, filenames and worksheet names when blinding analysts to the source outcome. A pseudonymous reviewer ID can be used where the research team keeps its own attribution register.
+Use a local recording or a normalized Parquet exported from it. For Excel, supply the same worksheet on each invocation. Treat downloaded reviewer files as study records. Use neutral flight identifiers, parent sortie identifiers, filenames and worksheet names in blinded studies. These identifiers are visible to analysts. A pseudonymous reviewer ID can be used where the research team keeps its own attribution register.
 
 ## Interval contract
 
@@ -26,7 +26,9 @@ Version 1 uses the recording's `time` in seconds, retaining any nonzero starting
 | `event_coverage` | `start_s`, `end_s` | Explicitly affirms assessment for events over these rows. Coverage periods may be adjacent and cannot overlap. An empty event list represents reviewed normal observations **only inside** these periods. |
 | `events` | `start_s`, `end_s`, `category` and optional `uncertain`, `evidence`, `note` | The analyst supplies a nonempty category. Every affected observation must fall inside declared coverage. Different categories may coincide. Same-category intervals within a review must be disjoint. |
 
-`evidence` is a list of distinct observed canonical telemetry columns such as `airspeed` or `pitch`. Notes accept free text. A new review starts with all three arrays empty. It copies the flight ID, source declaration, source digest, worksheet, row count, first/last clock times and normalized telemetry digest into its recording identity. The telemetry digest covers canonical channel names, units, measurement provenance, numeric values, observation order, the UTC clock when present and aircraft/altitude conventions. Model predictions and existing reference labels are excluded from this digest. Reopening against different normalized measurements or a different worksheet fails validation. A normalized in-memory flight without an original source digest can be reviewed. Archival export requires an imported source with a raw digest.
+`evidence` is a list of distinct observed canonical telemetry columns such as `airspeed` or `pitch`. Notes accept free text. A new review starts with all three arrays empty. It records the flight ID, source identity, original file digest, worksheet, row count, clock endpoints and normalized telemetry digest. The telemetry digest covers canonical channel names, units, measurement provenance, numeric values, observation order, the UTC clock when present and aircraft/altitude conventions. Model predictions and existing reference labels are excluded from this digest. Reopening against different normalized measurements or a different worksheet fails validation. A normalized in-memory flight without an original source digest can be reviewed. Archival export requires an imported source with a raw digest.
+
+Review files use the standard source classes `measured`, `simulated`, `synthetic` and `unknown`. A free-text provider source uses the neutral display class `unknown` and a `source_sha256` checksum of its exact UTF-8 declaration. The HTML and its downloadable draft carry that checksum. The original recording and archival Parquet retain the provider declaration. Opening an older plaintext draft against its original recording produces a redacted editor and download. Preserve the original sidecar if its digest already appears in an adjudication. Source checksums permit equality checks across recordings and cannot establish anonymity for easily guessed labels.
 
 ## Interpret reviewer agreement
 

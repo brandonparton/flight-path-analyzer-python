@@ -8,6 +8,8 @@ from flight_analyzer.annotations import load_review
 from flight_analyzer.cli import main
 from flight_analyzer.telemetry import load_flight
 
+PROVIDER_SOURCE = "fixture cohort / HARD_LANDING_CASE"
+
 
 @pytest.fixture
 def source(tmp_path):
@@ -16,7 +18,7 @@ def source(tmp_path):
         json.dumps(
             {
                 "flight_id": "training-fixture",
-                "source": "synthetic",
+                "source": PROVIDER_SOURCE,
                 "metadata": {"private_note": "PROVIDER_META"},
                 "records": [
                     {
@@ -46,7 +48,13 @@ def test_cli_checks_recorder_identity_and_protects_outputs(source, tmp_path, cap
     body = html.read_text(encoding="utf8")
     assert all(
         name not in body
-        for name in ("PROVIDER_META", "PROVIDER_LABEL", "MODEL_LABEL", "PROVIDER_EVENT")
+        for name in (
+            "PROVIDER_META",
+            "PROVIDER_LABEL",
+            "MODEL_LABEL",
+            "PROVIDER_EVENT",
+            PROVIDER_SOURCE,
+        )
     )
     assert run("start", source, html, "--reviewer", "Independent B", "--parent", "mission") == 1
     assert run("start", source, source, "--reviewer", "A", "--parent", "mission") == 1
@@ -132,18 +140,34 @@ def test_edit_compare_reconcile_and_export(source, tmp_path):
             page.fill("#category", "speed change")
             page.click("#save")
             download(left)
+            assert PROVIDER_SOURCE not in page.content() and PROVIDER_SOURCE not in left.read_text()
             assert load_review(load_flight(source), left)["events"][0]["start_s"] == 4.25
             # Two scripted reviewers exercise the file contract on a synthetic fixture.
             b = json.loads(left.read_text())
             b["reviewer"] = "reviewer-b"
             b["phases"][0]["phase"] = "climb"
+            # Reopen an old plaintext sidecar; its downloadable copy must use the safe binding.
+            b["recording"].pop("source_sha256")
+            b["recording"]["source"] = PROVIDER_SOURCE
             right.write_text(json.dumps(b))
+            resumed = tmp_path / "resumed.html"
+            assert run("resume", source, right, resumed) == 0
+            page.goto(resumed.as_uri())
+            assert PROVIDER_SOURCE not in page.content()
+            migrated = tmp_path / "resumed.review.json"
+            download(migrated)
+            assert (
+                PROVIDER_SOURCE not in migrated.read_text() and PROVIDER_SOURCE in right.read_text()
+            )
+            assert load_review(load_flight(source), migrated)["phases"] == b["phases"]
             diff = tmp_path / "agreement.json"
             assert run("compare", source, left, right, "--output", diff) == 0
             assert json.loads(diff.read_text())["phases"]["joint_rows"] == 4
+            assert PROVIDER_SOURCE not in diff.read_text()
             editor = tmp_path / "reconcile.html"
             assert run("reconcile", source, left, right, editor, "--reviewer", "adjudicator") == 0
             page.goto(editor.as_uri())
+            assert PROVIDER_SOURCE not in page.content()
             assert page.locator("#reference-panel").is_visible()
             group = page.locator("#reference-intervals details").first
             # Enter a deliberate decision for each interval, including explicit event review.
@@ -151,12 +175,14 @@ def test_edit_compare_reconcile_and_export(source, tmp_path):
                 group.locator("tr", has_text=text).get_by_role("button", name="Use in form").click()
                 page.click("#save")
             download(decision)
+            assert PROVIDER_SOURCE not in decision.read_text()
             assert not failures
     sealed = tmp_path / "sealed.json"
     assert run("adjudicate", source, decision, left, right, sealed) == 0
     out = tmp_path / "labeled.parquet"
     assert run("export", source, sealed, out) == 0
     result = load_flight(out)
+    assert result.source == PROVIDER_SOURCE
     assert result.frame.flight_phase.tolist() == ["cruise"] * 4
     assert result.events[0]["category"] == "speed change"
     assert run("resume", source, sealed, tmp_path / "leak.html") == 1

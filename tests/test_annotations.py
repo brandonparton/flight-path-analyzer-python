@@ -1,3 +1,4 @@
+import hashlib
 import json
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
@@ -114,6 +115,43 @@ def test_recording_clock_sheet_and_source_attribution(tmp_path):
     one.frame.loc[1, "time"] = 2.0
     with pytest.raises(ValueError, match="recording differs"):
         validate_review(one, draft)
+
+
+def test_hidden_source_is_bound_even_for_the_same_original_bytes(flight):
+    flight.source = "Fixture provider / cohort B"
+    clean = new_review(flight, flight.flight_id, "scripted")
+    assert clean["recording"]["source"] == "unknown"
+    assert clean["recording"]["source_sha256"] == hashlib.sha256(flight.source.encode()).hexdigest()
+    legacy = deepcopy(clean)
+    legacy["recording"].pop("source_sha256")
+    legacy["recording"]["source"] = flight.source
+    validate_review(flight, legacy)
+    changed = deepcopy(clean)
+    changed["recording"].pop("source_sha256")
+    with pytest.raises(ValueError, match="recording differs"):
+        validate_review(flight, changed)
+    flight.source = "Fixture provider / cohort A"
+    for review in (clean, legacy):
+        with pytest.raises(ValueError, match="recording differs"):
+            validate_review(flight, review)
+
+
+def test_legacy_plaintext_sealed_decision_keeps_its_original_provenance_and_hash(flight, tmp_path):
+    flight.source = "fixture / historical provider"
+    drafts = [review(flight, who) for who in ("legacy-A", "legacy-B", "legacy-decision")]
+    for draft in drafts:
+        draft["recording"].pop("source_sha256")
+        draft["recording"]["source"] = flight.source
+    sealed = adjudicate_review(flight, drafts[2], drafts[0], drafts[1])
+    decision_hash = sealed["adjudication"]["decision_sha256"]
+    output = tmp_path / "legacy.parquet"
+    export_review(flight, sealed, output)
+    result = load_flight(output)
+    assert result.source == flight.source
+    audit = result.metadata["processing"][-1]["review"]
+    assert audit["recording"]["source"] == flight.source
+    assert audit["adjudication"]["decision_sha256"] == decision_hash
+    validate_review(result, audit)
 
 
 @pytest.mark.parametrize(

@@ -27,7 +27,7 @@ The check rejects repeated signal content across containers and repeated workboo
 
 ## Review and materialize
 
-Give each reviewer the original input and the assigned recording and parent identifiers. Use the candidate's `--flight-id` whenever an input lacks an embedded ID, and supply the same worksheet throughout the review. The review binds the source declaration returned by the importer. For a candidate with an unknown source declaration, keep the same declaration through export. The study's dataset origin is recorded separately in the manifest. [Review and adjudication commands](annotations.md)
+Use neutral flight IDs, parent mission IDs, filenames and worksheet names when allocating blinded studies. Give each reviewer the offline editor for their assigned recording. Use the candidate's `--flight-id` whenever an input lacks an embedded ID, and supply the same worksheet throughout the review. The review binds the source declaration returned by the importer. A new reservation identifies free-text provider sources by checksum. Older reservations remain valid against the original declaration and retain their original assignment digests. For a candidate with an unknown source declaration, keep the same declaration through export. The study's dataset origin is recorded separately in the manifest. [Review and adjudication commands](annotations.md)
 
 After every reserved recording has an independently reviewed and adjudicated Parquet export, create a training manifest using all the archives. Their argument order is immaterial.
 
