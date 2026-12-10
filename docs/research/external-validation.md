@@ -1,5 +1,7 @@
 # Independent measured-flight import
 
+The independent transfer study scores predictions against researcher-annotated phases, experimenter-recorded fault onsets and logged future targets. The NOAA case below exercises sparse-data import. [Measured-flight model evaluation and annotation protocol](independent-transfer.md)
+
 The public NOAA National Hurricane Center archive contains a 1,434-byte segment of NOAA3 mission 1902A into Hurricane Beryl. Bulletin 22 covers July 4, 2024, 11:30:00–11:39:30 UTC. On December 10, 2026, the adapter retrieved the file without an account, converted it into a local Parquet archive, reloaded it and ran both the summary and trained model paths. The bulletin contains atmospheric and position measurements from an actual reconnaissance flight. [Archived bulletin](https://www.nhc.noaa.gov/archive/recon/2024/AHONT1/AHONT1-KWBC.202407041139.txt) · [NHC mission context](https://www.nhc.noaa.gov/archive/2024/al02/al022024.discus.024.shtml)
 
 | Source identity | Value |
