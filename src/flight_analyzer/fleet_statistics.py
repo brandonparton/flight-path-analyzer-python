@@ -26,11 +26,16 @@ METRICS = {
 }
 
 
-def archive_statistics(flight, dt, usable):
+def archive_statistics(flight, dt, usable, *, interval_phases=None):
     """Encode exposure once; no interpolation across nulls or cadence breaks."""
     frame = flight.frame
     histograms = {}
     means = {}
+    phase_channels: dict[str, dict] = {}
+    phase_codes = None
+    if interval_phases is not None:
+        phase_codes, names = pd.factorize(interval_phases, sort=False)
+        phase_channels = {phase: {} for phase in names}
     for channel, edges in BANDS.items():
         if channel not in frame:
             continue
@@ -50,9 +55,22 @@ def archive_statistics(flight, dt, usable):
         )
         histograms[channel] = counts.tolist()
         means[channel] = float(np.average(midpoint, weights=exposure))
+        if phase_codes is not None:
+            codes = phase_codes[eligible]
+            covered = np.bincount(codes, weights=exposure, minlength=len(phase_channels))
+            integral = np.bincount(
+                codes, weights=midpoint * exposure, minlength=len(phase_channels)
+            )
+            for i, phase in enumerate(phase_channels):
+                if covered[i] > 0:
+                    phase_channels[phase][channel] = {
+                        "mean": float(integral[i] / covered[i]),
+                        "coverage_s": float(covered[i]),
+                    }
     return {
         "start_utc": frame.timestamp.iloc[0].isoformat() if "timestamp" in frame else None,
         "band_exposure_s": histograms,
+        **({"phase_channels": phase_channels} if interval_phases is not None else {}),
         "mean_altitude_ft": means.get("altitude"),
         "mean_airspeed_kt": means.get("airspeed"),
         "channel_provenance": dict(flight.metadata.get("provenance", {})),
@@ -77,7 +95,8 @@ def metric_signature(row, metric):
         return ("elapsed",)
     provenance = row.get("channel_provenance", {})
     if metric == "anomaly_events_per_scored_hour":
-        artifact = row.get("analysis_model", {}).get("artifact_sha256")
+        info = row.get("analysis_model", {})
+        artifact = info.get("detector_signature") or info.get("artifact_sha256")
         return ("detector", artifact) if artifact and row.get("scored_duration_s", 0) else None
     channel = {
         "mean_altitude_ft": "altitude",

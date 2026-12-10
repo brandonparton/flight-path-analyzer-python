@@ -158,7 +158,8 @@ def summarize_flight(
         "flight_id": flight.flight_id,
         "source": flight.source,
         **summary,
-        **archive_statistics(flight, dt, usable),
+        **archive_statistics(flight, dt, usable, interval_phases=interval_phase),
+        **({"phase_rules_version": 1} if phases is None else {}),
         "aircraft_id": meta.get("aircraft_id"),
         "aircraft_type": meta.get("aircraft_type"),
         "route": meta.get("route"),
@@ -510,6 +511,12 @@ class FlightLibrary:
     def fleet(self, rows=None):
         """Comparable telemetry exposure, calendar trends, flight-level correlations and quality."""
         return collection_statistics(self._analytic_rows(rows))
+
+    def phase_comparison(self, rows, phase):
+        """Compare intervals already classified as this phase, retaining archival provenance."""
+        from .phase_history import compare_phase
+
+        return compare_phase(self._analytic_rows(rows), phase)
 
     def fleet_figure(self, rows=None):
         from .fleet_plots import collection_figure

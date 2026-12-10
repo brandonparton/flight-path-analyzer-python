@@ -144,6 +144,9 @@ def run(directory, model_path, flights, seed):
         fleet = lib.fleet(rows)
         times["fleet_statistics_s"] = perf_counter() - begin
         begin = perf_counter()
+        cruise = lib.phase_comparison(rows, "cruise")
+        times["cruise_phase_comparison_s"] = perf_counter() - begin
+        begin = perf_counter()
         clusters = lib.similarity(rows)
         times["cluster_comparison_s"] = perf_counter() - begin
         begin = perf_counter()
@@ -170,6 +173,10 @@ def run(directory, model_path, flights, seed):
         "peak_resident_bytes": peak_resident_bytes(),
         "parquet_bytes": sum(p.stat().st_size for p in lib.archives.glob("*.parquet")),
         "catalog_bytes": lib.database.stat().st_size,
+        "cruise_comparison": {
+            "phase_rows": sum(r["status"] == "recorded" for r in cruise["flights"]),
+            "comparable_metric_groups": len(cruise["cohorts"]),
+        },
         "baseline_peer_count": len(baseline["peer_ids"]),
         "cohorts": [
             {

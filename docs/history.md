@@ -102,6 +102,25 @@ The new archive summaries cache UTC recording start, channel provenance, time-ba
 
 ![Selected synthetic flight and leave-one-out baseline](screenshots/fleet-baseline.png)
 
+## Comparing a flight phase across recordings
+
+Use `flight-intel compare work/library --phase cruise --output work/cruise.html` to compare the intervals classified as cruise. The phase comparison chart shows one selected measure at a time, its per-flight supported seconds and medians for eligible cohorts. The other collection panels describe the complete recordings selected by the phase filter.
+
+The interval uses the classification at its starting observation. Altitude, airspeed and ground speed each use a trapezoidal average over covered seconds with both endpoints present. Fuel mass and fuel flow reuse the archive's fuel method, and percentage-point depletion has a separate unit. A gap longer than three median sample intervals is assigned to `unobserved`. The individual table preserves partial coverage and shows the phase model and recording context.
+
+Cohort medians give equal weight to flights with complete coverage for the selected measure. They require at least two flights sharing source, aircraft type, route, altitude datum, phase classifier identity and measurement provenance. Altitude comparisons also require a known datum. Model-based assignments use the trained artifact digest. Built-in rules have an explicit revision. Imported phase assignments can declare a shared `analysis_model.phase_reference_id`. An unidentified method remains available for inspecting one flight. Records classified as `unknown` or `unobserved` have individual entries only.
+
+Older catalog entries preserve the phase durations and fuel totals already calculated. **Legacy duration and fuel only** marks entries where the historical per-phase altitude and speed measurements were never archived. A missing number of covered seconds indicates unavailable historical evidence. Zero covered seconds means that the calculation ran and found no supported interval. To obtain the new measurements from an older model run, reanalyze its archive with the original trusted phase-model artifact. Source annotations are preserved separately.
+
+```python
+from flight_analyzer.history import FlightLibrary
+
+library = FlightLibrary("work/library")
+cruise = library.phase_comparison(library.search(), "cruise")
+```
+
+![Cruise altitude medians and individual covered measurements from synthetic recordings](screenshots/phase-comparison.png)
+
 ## Comparing clustering methods
 
 K-means, Ward agglomerative clustering and DBSCAN share the same standardized, comparable per-flight inputs. Duration, the observed peak altitude and eligible speed, distance and fuel metrics can contribute. Observed peak altitude depends on sampling and track coverage. PCA supplies a two-dimensional view with explained variance on each axis. Every clustering candidate is evaluated in the full input space.
@@ -119,15 +138,16 @@ The second scale experiment ran the trained v2 model on 1,000 synthetic flights 
 | Observations scored for phases and anomalies | 526,830 |
 | Flights with an inserted gap | 333 |
 | Altitude predictions with a matched five-second target | 84,250 |
-| Generation and normalization | 12.08 s |
-| Inference, including forecast alignment and grouping | 69.58 s |
-| Summary and archival | 51.02 s |
-| Collection statistics for all flights | 0.77 s |
-| Cluster model comparison across all six cohorts | 0.23 s |
-| Leave-one-out baseline with 166 candidate peers | 1.63 s |
-| Wall time | 135.77 s |
-| Peak process working set, including native libraries | 258.99 MB |
-| SQLite catalog and normalized Parquet files | 77.74 MB |
+| Generation and normalization | 11.94 s |
+| Inference, including forecast alignment and grouping | 68.31 s |
+| Summary and archival | 43.00 s |
+| Collection statistics for all flights | 0.90 s |
+| Cruise interval comparison for 1,000 flights and 42 matched metric groups | 0.18 s |
+| Cluster model comparison across all six cohorts | 0.24 s |
+| Leave-one-out baseline with 166 candidate peers | 1.75 s |
+| Wall time | 126.76 s |
+| Peak process working set, including native libraries | 273.78 MB |
+| SQLite catalog and normalized Parquet files | 78.89 MB |
 
 Across the six cohorts the selected K-means silhouettes were 0.602–0.638, Ward 0.604–0.638, and DBSCAN 0.545–0.701 on its retained flights. DBSCAN classified 3–25 flights as noise per cohort. The synthetic scenarios explicitly vary mission duration, producing structure that can drive all three algorithms. No operational cluster interpretation was validated. The detector produced 16,474 candidate events in these mixed-cadence recordings. This workload measures execution cost. Counted events include false alarms and cannot establish detector accuracy. Coarse clocks also restrict the number of usable five-second forecasts.
 

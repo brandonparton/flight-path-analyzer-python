@@ -430,3 +430,133 @@ def baseline_figure(baseline):
         margin=dict(t=95),
     )
     return fig
+
+
+def phase_comparison_figure(comparison):
+    """Plot cohort medians and individual measurement evidence for the selected metric."""
+    from html import escape
+    from textwrap import wrap
+
+    from .phase_history import PHASE_METRICS
+
+    fig = make_subplots(
+        rows=2,
+        cols=1,
+        specs=[[{}], [{"type": "table"}]],
+        row_heights=[0.40, 0.60],
+        vertical_spacing=0.13,
+        subplot_titles=("Matched cohort medians", "Individual phase measurements"),
+    )
+    views: list[tuple[str, list[str]]] = []
+    for metric, (name, unit) in PHASE_METRICS.items():
+        label = f"{name} ({unit})"
+        groups = [r for r in comparison["cohorts"] if r["metric"] == metric]
+        ticks = [f"{r['context'][1]} / {r['context'][2]}" for r in groups]
+        evidence = [
+            [
+                len(r["flight_ids"]),
+                r["coverage_s"],
+                ", ".join(r["inputs"]),
+                r["phase_method_id"],
+                " / ".join(r["context"]) + " · " + r["phase_method"],
+            ]
+            for r in groups
+        ]
+        fig.add_trace(
+            go.Scatter(
+                x=[r["median"] for r in groups],
+                y=list(range(len(groups))),
+                mode="markers",
+                marker={"size": 11, "color": "#087b74"},
+                showlegend=False,
+                visible=not views,
+                customdata=evidence,
+                hovertemplate="%{customdata[4]}<br>Median %{x:.3f} "
+                + unit
+                + "<br>%{customdata[0]} flights · %{customdata[1]:.1f} covered seconds<br>%{customdata[2]}<br>%{customdata[3]}<extra></extra>",
+            ),
+            row=1,
+            col=1,
+        )
+        detail = []
+        for row in comparison["flights"]:
+            value = row["metrics"][metric]
+            wrapped_id = "<br>".join(escape(part) for part in wrap(row["flight_id"], 19))
+            detail.append(
+                [
+                    wrapped_id,
+                    "<br>".join(escape(v) for v in row["context"]),
+                    escape(row["phase_method"])
+                    + "<br>"
+                    + escape((row["phase_method_id"] or "unidentified")[:12]),
+                    row["status"],
+                    _formatted(row["metrics"]["duration_s"]["value"]),
+                    _formatted(value["value"]),
+                    _formatted(value["coverage_s"]),
+                    ", ".join(value["inputs"]),
+                ]
+            )
+        table = _table(
+            [
+                "Flight",
+                "Recording context",
+                "Phase method",
+                "Phase evidence",
+                "Duration (s)",
+                label,
+                "Covered (s)",
+                "Inputs",
+            ],
+            detail,
+        )
+        table.visible = not views
+        table.columnwidth = [1.55, 1.4, 1.15, 1.1, 0.95, 1.1, 0.95, 1.15]
+        fig.add_trace(table, row=2, col=1)
+        views.append((label, ticks))
+
+    def axis_update(label, ticks):
+        return {
+            "xaxis.title.text": label,
+            "yaxis.tickvals": list(range(len(ticks))),
+            "yaxis.ticktext": ticks,
+            "yaxis.autorange": True,
+            "xaxis.autorange": True,
+            "annotations[0].text": (
+                "Matched cohort medians"
+                if ticks
+                else "No matched cohort with two fully covered flights for this metric"
+            ),
+        }
+
+    buttons = [
+        dict(
+            label=label,
+            method="update",
+            args=[
+                {"visible": [j // 2 == i for j in range(len(fig.data))]},
+                axis_update(label, ticks),
+            ],
+        )
+        for i, (label, ticks) in enumerate(views)
+    ]
+    fig.update_xaxes(title_text=views[0][0], row=1, col=1)
+    fig.update_yaxes(
+        tickmode="array",
+        tickvals=list(range(len(views[0][1]))),
+        ticktext=views[0][1],
+        automargin=True,
+        row=1,
+        col=1,
+    )
+    if not views[0][1]:
+        fig.layout.annotations[
+            0
+        ].text = "No matched cohort with two fully covered flights for this metric"
+    fig.update_layout(
+        title="Phase comparison · " + escape(comparison["phase"]),
+        height=820,
+        margin=dict(t=135, b=35),
+        template="plotly_white",
+        updatemenus=[dict(buttons=buttons, x=0, y=1.16, xanchor="left", yanchor="top")],
+    )
+    return fig

@@ -83,17 +83,22 @@
     14639.0
   ],
   "timings_s": {
-    "generate_and_normalize_s": 12.080131499911658,
-    "model_inference_s": 69.58236579992808,
-    "summarize_and_archive_s": 51.01763139932882,
-    "fleet_statistics_s": 0.7735260999761522,
-    "cluster_comparison_s": 0.23113770002964884,
-    "leave_one_out_baseline_s": 1.6300756999989972
+    "generate_and_normalize_s": 11.941056401235983,
+    "model_inference_s": 68.30737159936689,
+    "summarize_and_archive_s": 43.00296870118473,
+    "fleet_statistics_s": 0.8971580000361428,
+    "cruise_phase_comparison_s": 0.18271950003691018,
+    "cluster_comparison_s": 0.24396979995071888,
+    "leave_one_out_baseline_s": 1.750298299943097
   },
-  "wall_s": 135.7673193999799,
-  "peak_resident_bytes": 258994176,
+  "wall_s": 126.7626745000016,
+  "peak_resident_bytes": 273776640,
   "parquet_bytes": 71857454,
-  "catalog_bytes": 5881856,
+  "catalog_bytes": 7028736,
+  "cruise_comparison": {
+    "phase_rows": 1000,
+    "comparable_metric_groups": 42
+  },
   "baseline_peer_count": 166,
   "cohorts": [
     {
