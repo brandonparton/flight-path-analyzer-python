@@ -16,6 +16,7 @@ Resumed from `97ca594`. Re-ran the legacy viewer and baseline suite on Windows (
 - Added a native flight library, HTML/PDF/JSON/CSV workflows and linked plot controls at `410077b`. Verified all six native controls and fixed partial batch handling at `37de889`. Preserved model-scored history on a subsequent rules-only import.
 - Compared a separately calibrated, past-only rolling detector on independent synthetic challenge flights and added same-phase, per-flight historical comparisons. The desktop and CLI now share a phase filter. Published at `e6cde9f` and `4baaa0c`.
 - Final local suite passed 315 tests with two Windows symlink skips. Package statement coverage was 96%, expanded core coverage 98%. Ruff lint and formatting, mypy on 32 modules and the isolated wheel and source build passed.
+- GitHub Actions exposed a Python 3.11 NumPy typing discrepancy in unscored rolling diagnostics. Fixed it in `3115927`, re-ran the rolling study byte-for-byte and repeated the full Windows suite. Both Ubuntu Python 3.11 and 3.14 passed all 317 tests and the complete CI workflow, including 98% core coverage. [Verified run](https://github.com/brandonparton/flight-path-analyzer-python/actions/runs/48558144364)
 
 ## Foundation baseline
 
