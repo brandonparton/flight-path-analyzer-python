@@ -29,6 +29,7 @@ from flight_analyzer.models import (
     save_model,
     stabilize_phases,
     threshold_for,
+    transition_counts,
 )
 from flight_analyzer.simulation import generate_flight
 from flight_analyzer.telemetry import normalize_flight
@@ -102,6 +103,13 @@ def test_phase_confirmation_uses_elapsed_consecutive_evidence():
     confirmed = stabilize_phases(raw, gaps, 5, 30)
     assert confirmed.tolist() == ["climb"] * 5 + ["cruise", "unknown", "descent", "ground"]
     np.testing.assert_array_equal(stabilize_phases(raw, gaps, 0, 30), raw)
+
+
+def test_repeated_phase_boundaries_preserve_one_to_one_compatible_matches():
+    time = np.arange(51)
+    truth = np.where(np.isin(time, [20, 21, 40, 41]), "climb", "cruise")
+    predicted = np.where(np.isin(time, [7, 8, 25, 26]), "climb", "cruise")
+    assert transition_counts(time, truth, predicted, 15) == (4, 4, 4)
 
 
 def test_validation_grid_and_conditional_thresholds_match_data(flights):
@@ -226,6 +234,19 @@ def test_event_grouping_respects_samples_and_recording_gaps():
     )
     assert [g.tolist() for g in groups] == [[0, 1], [3], [4, 5]]
     assert event_groups(np.array([1]), np.array([False]), 30) == []
+
+
+def test_submicrosecond_horizons_cannot_read_current_or_future_measurements():
+    time = np.array([0.0, 1e-8, 2e-8, 2.5e-8])
+    source, target = future_rows(time, 1e-8)
+    np.testing.assert_array_equal(source, [0, 1])
+    np.testing.assert_array_equal(target, [1, 2])
+    assert (source < target).all()
+    assert not len(future_rows(time, 1e-9)[0])
+    with pytest.raises(ValueError, match="horizon"):
+        future_rows(time, 0)
+    with pytest.raises(ValueError, match="increasing"):
+        future_rows(time[::-1], 1)
 
 
 def test_all_detectors_score_novel_flights_and_thresholds_use_validation(flights):

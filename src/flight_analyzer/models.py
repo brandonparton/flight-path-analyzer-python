@@ -1,5 +1,6 @@
 """Train and apply CPU models to a single, time-ordered flight at a time."""
 
+from collections import defaultdict, deque
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -87,13 +88,24 @@ INPUT_FIELDS = {
 
 
 def future_rows(time: np.ndarray, horizon_s: float) -> tuple[np.ndarray, np.ndarray]:
-    """Return origin/target index pairs with the specified clock-time separation."""
-    desired = time + horizon_s
-    target = np.searchsorted(time, desired - 1e-7)
-    origin = np.flatnonzero(target < len(time))
-    exact = np.isclose(time[target[origin]], desired[origin], atol=1e-7, rtol=0)
-    origin = origin[exact]
-    return origin, target[origin]
+    """Match each target only to an earlier observation one physical horizon away."""
+    time = np.asarray(time, dtype=float)
+    if not np.isfinite(horizon_s) or horizon_s <= 0:
+        raise ValueError("Forecast horizon must be positive and finite")
+    if time.ndim != 1 or not np.isfinite(time).all() or np.any(np.diff(time) <= 0):
+        raise ValueError("Forecast times must be finite and strictly increasing")
+    target = np.arange(1, len(time))
+    # Search backward from the target so appending future observations cannot
+    # alter a published forecast, even on irregular or very fine sample clocks.
+    desired = time[target] - horizon_s
+    right = np.minimum(np.searchsorted(time, desired), target - 1)
+    left = np.maximum(right - 1, 0)
+    left_error = np.abs((time[target] - time[left]) - horizon_s)
+    right_error = np.abs((time[target] - time[right]) - horizon_s)
+    origin = np.where(left_error < right_error, left, right)
+    tolerance = min(1e-7, 1e-7 * horizon_s)
+    matched = np.minimum(left_error, right_error) <= tolerance
+    return origin[matched], target[matched]
 
 
 @dataclass
@@ -324,19 +336,23 @@ def forecast_arrays(
 
 
 def transition_counts(time, truth, predictions, tolerance_s=15):
-    """One-to-one match of transition destinations within a fixed clock tolerance."""
+    """Maximum one-to-one matches by destination within the clock tolerance."""
     true_ix = np.flatnonzero(truth[1:] != truth[:-1]) + 1
     pred_ix = np.flatnonzero(predictions[1:] != predictions[:-1]) + 1
-    unmatched = set(pred_ix)
+    candidates: dict[str, deque[float]] = defaultdict(deque)
+    for i in pred_ix:
+        candidates[predictions[i]].append(time[i])
+    matches = 0
     for j in true_ix:
-        matches = [
-            k
-            for k in unmatched
-            if predictions[k] == truth[j] and abs(time[j] - time[k]) <= tolerance_s
-        ]
-        if matches:
-            unmatched.remove(min(matches, key=lambda k: (abs(time[k] - time[j]), k)))
-    return len(pred_ix) - len(unmatched), len(true_ix), len(pred_ix)
+        queue = candidates[truth[j]]
+        while queue and queue[0] < time[j] - tolerance_s:
+            queue.popleft()
+        # Earliest compatible prediction preserves later candidates for subsequent
+        # transitions into the same phase during circuits or go-arounds.
+        if queue and queue[0] <= time[j] + tolerance_s:
+            queue.popleft()
+            matches += 1
+    return matches, len(true_ix), len(pred_ix)
 
 
 def select_phase_model(train_x, train_y, validation, fill, trees, seed, window_s):
