@@ -75,9 +75,7 @@ def _disturb(frame: pd.DataFrame, rng: np.random.Generator, count: int) -> list[
                 "end_s": float(times.iloc[-1]),
                 "duration_s": float(times.iloc[-1] - times.iloc[0]),
                 "severity": severity,
-                "signed_amplitude": None
-                if kind == "missing_telemetry"
-                else float(magnitude),
+                "signed_amplitude": None if kind == "missing_telemetry" else float(magnitude),
                 "samples": len(rows),
             }
         )
@@ -101,9 +99,7 @@ def generate_flight(
     if profile not in PROFILES or route not in ROUTES:
         raise ValueError("Choose a documented aircraft profile and route")
     if not 300 <= duration_s <= 21600 or not 1 <= step_s <= min(30, duration_s // 80):
-        raise ValueError(
-            "Use 300–21600 seconds and a 1–30 s step with at least 80 observations"
-        )
+        raise ValueError("Use 300–21600 seconds and a 1–30 s step with at least 80 observations")
     if not 1 <= event_count <= len(DISTURBANCES) or not 0.5 <= fuel_multiplier <= 1.5:
         raise ValueError("Use 1–12 events and a fuel multiplier between 0.5 and 1.5")
     settings = dict(
@@ -118,9 +114,7 @@ def generate_flight(
         fuel_multiplier=fuel_multiplier,
         event_count=event_count,
     )
-    digest = hashlib.sha256(json.dumps(settings, sort_keys=True).encode()).hexdigest()[
-        :12
-    ]
+    digest = hashlib.sha256(json.dumps(settings, sort_keys=True).encode()).hexdigest()[:12]
     rng = np.random.default_rng(seed)
     speed, climb, flow, capacity = PROFILES[profile]
     lat0, lon0, elevation, course = ROUTES[route]
@@ -147,17 +141,13 @@ def generate_flight(
     heights = climb * ascent / 60 * rng.uniform(0.83, 1.12)
     height = heights if cruise_height_ft is None else float(cruise_height_ft)
     if not 100 <= height <= climb * ascent / 60 * 1.75:
-        raise ValueError(
-            "Cruise height exceeds this profile and climb time, or is below 100 ft"
-        )
+        raise ValueError("Cruise height exceeds this profile and climb time, or is below 100 ft")
     phase_num = np.searchsorted(boundaries[1:-1], times, side="right")
     airborne = (phase_num >= 1) & (phase_num <= 6)
     altitude = elevation + np.interp(
         times, boundaries, height * np.array([0, 0, 0.025, 1, 1, 0.20, 0.018, 0])
     )
-    noise = np.convolve(
-        rng.normal(size=len(times) + 4), np.ones(5) / np.sqrt(5), "valid"
-    )
+    noise = np.convolve(rng.normal(size=len(times) + 4), np.ones(5) / np.sqrt(5), "valid")
     altitude += noise * np.where(phase_num == 3, 12, 3)
     vs = 60 * np.diff(altitude, prepend=altitude[0]) / np.maximum(dt, 1)
     speed_knots = speed * rng.uniform(0.92, 1.06)
@@ -170,9 +160,7 @@ def generate_flight(
     wind = float(rng.uniform(-12, 12) if wind_kt is None else wind_kt)
     if not np.isfinite(wind) or abs(wind) > 35:
         raise ValueError("Synthetic along-track wind must be within +/-35 kt")
-    ground_speed = np.maximum(
-        0, air + wind * np.minimum(1, air / (0.7 * speed)) + noise * 0.2
-    )
+    ground_speed = np.maximum(0, air + wind * np.minimum(1, air / (0.7 * speed)) + noise * 0.2)
     track = course + 14 * np.sin(2 * np.pi * times / duration_s) + 3 * noise
     bearing = np.deg2rad((track[1:] + track[:-1]) / 2)
     nm = (ground_speed[:-1] + ground_speed[1:]) * dt[1:] / 7200
@@ -181,23 +169,15 @@ def generate_flight(
         lon0
         + np.r_[
             0,
-            np.cumsum(
-                nm
-                * np.sin(bearing)
-                / (60 * np.cos(np.deg2rad((lat[1:] + lat[:-1]) / 2)))
-            ),
+            np.cumsum(nm * np.sin(bearing) / (60 * np.cos(np.deg2rad((lat[1:] + lat[:-1]) / 2)))),
         ]
     )
-    throttle = np.clip(
-        np.take([12, 97, 87, 67, 42, 45, 20], phase_num) + 2 * noise, 0, 100
-    )
+    throttle = np.clip(np.take([12, 97, 87, 67, 42, 45, 20], phase_num) + 2 * noise, 0, 100)
     fuel_rate = flow * fuel_multiplier * (0.14 + 0.013 * throttle) * (1 + 0.012 * noise)
     burned = np.r_[0, np.cumsum((fuel_rate[:-1] + fuel_rate[1:]) * dt[1:] / 7200)]
     if burned[-1] > 0.96 * capacity:
         raise ValueError("Flight exceeds the configured synthetic fuel capacity")
-    remaining = (
-        capacity * rng.uniform(max(0.65, burned[-1] / capacity + 0.03), 1) - burned
-    )
+    remaining = capacity * rng.uniform(max(0.65, burned[-1] / capacity + 0.03), 1) - burned
     frame = pd.DataFrame(
         {
             "time": times,

@@ -17,9 +17,7 @@ def test_scenario_reproducibility_and_identity():
 
 @pytest.mark.parametrize("profile", ["trainer", "commuter"])
 def test_undisturbed_fuel_navigation_and_phase_consistency(profile):
-    flight = generate_flight(
-        18, profile=profile, route="plateau", anomalies=False, wind_kt=12
-    )
+    flight = generate_flight(18, profile=profile, route="plateau", anomalies=False, wind_kt=12)
     df = pd.DataFrame(flight["records"])
     assert set(df.flight_phase) == set(PHASES)
     assert df.time.iloc[-1] == 1800
