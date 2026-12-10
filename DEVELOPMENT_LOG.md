@@ -31,3 +31,10 @@
 - Preserved coherent model attribution when refreshing archive summaries. Added phase filtering, atomic synthetic-file publication, collision-safe CSV headers and a regression for Windows CSV round trips.
 - Benchmarked 1,000 flights, 140,580 observations and a 167-flight cohort. Verified both historical figures rendered in a disconnected browser. [Executed scale run](experiments/collection.json)
 - Opened [draft PR #12](https://github.com/brandonparton/flight-path-analyzer-python/pull/12). Code and documentation commits use the OpenAI Codex author identity. The project's existing author and license information are retained.
+
+## Final review
+
+- Reproduced all held-out scientific metrics using the persisted reference bundle. A separate, deterministic sensitivity study compared 5-, 15-, 30- and 60-second horizons with common valid observation pairs. [Horizon results](experiments/horizons.json)
+- Verified circular means, model table rendering and matching publication of the benchmark and saved artifact, including recovery after an interrupted writer.
+- Final local suite passed 263 tests with two Windows file-symlink privilege skips and zero failures. Package coverage was 95%, core coverage 97%. The wheel and source distribution built, and clean installed-wheel entry points ran outside the checkout.
+- GitHub Actions ran all 265 tests on each of Ubuntu Python 3.11 and 3.14. Both jobs passed at `b637cae`. [Verified CI run](https://github.com/brandonparton/flight-path-analyzer-python/actions/runs/48486706511)
